@@ -1,6 +1,7 @@
 import { getCurrentNetwork } from '@/lib/network-utils'
 import { zkLoginProverNetwork } from '@/lib/zklogin/prover-network'
 import { setZkLoginProofRecovered } from '@/lib/zklogin/auth-busy'
+import { randomZkLoginSalt, requestRecoverySaltChoice } from '@/lib/zklogin/recovery-salt'
 import { clearZkLoginSigner, loadZkLoginSigner, saveZkLoginSigner, type ZkLoginRestoreRecord } from '@/lib/zklogin/persist'
 import { MySoJsonRpcClient } from '@socialproof/myso/jsonRpc'
 import { Ed25519Keypair } from '@socialproof/myso/keypairs/ed25519'
@@ -349,9 +350,8 @@ async function saltFor(accessToken: string, iss: string, aud: string): Promise<s
     const body = (await existing.json()) as { salt?: string }
     if (body.salt) return body.salt
   }
-  const salt = BigInt(
-    `0x${Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('')}`,
-  ).toString()
+  const choice = await requestRecoverySaltChoice()
+  const salt = choice.kind === 'paste' ? choice.salt : randomZkLoginSalt()
   const saved = await fetch('/api/zklogin/salt', {
     method: 'PUT',
     headers,

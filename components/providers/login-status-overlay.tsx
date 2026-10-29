@@ -13,6 +13,8 @@ import {
   loginCelebrationPending,
   subscribeLoginCelebration,
 } from '@/lib/login-celebration'
+import { RecoverySaltPrompt } from '@/components/providers/recovery-salt-prompt'
+import { recoverySaltPromptOpen, subscribeRecoverySaltPrompt } from '@/lib/zklogin/recovery-salt'
 
 const SUCCESS_HOLD_MS = 1400
 const STEP_MS = 1800
@@ -36,6 +38,7 @@ export function LoginStatusOverlay({
   const celebrating = useSyncExternalStore(subscribeLoginCelebration, loginCelebrationPending, () => false)
   const zkLoginBusy = useSyncExternalStore(subscribeZkLoginAuthBusy, zkLoginAuthBusy, () => false)
   const recovered = useSyncExternalStore(subscribeZkLoginAuthBusy, zkLoginProofRecovered, () => false)
+  const saltPrompt = useSyncExternalStore(subscribeRecoverySaltPrompt, recoverySaltPromptOpen, () => false)
   const [recoverHeld, setRecoverHeld] = useState(false)
 
   useEffect(() => {
@@ -75,6 +78,8 @@ export function LoginStatusOverlay({
     }, STEP_MS)
     return () => window.clearInterval(timer)
   }, [cycling])
+
+  if (saltPrompt) return <RecoverySaltPrompt />
 
   if (!celebrating) return null
 
