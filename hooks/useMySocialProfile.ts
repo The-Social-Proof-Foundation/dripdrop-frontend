@@ -1,5 +1,6 @@
 'use client'
 
+import { dripdropPlatformAddress } from '@/lib/dripdrop-platform'
 import { useMemo } from 'react'
 import {
   PROFILE_FULL,
@@ -11,7 +12,7 @@ import { useGraphQLQuery } from '@/hooks/useGraphQLQuery'
 import { useNetwork } from '@/lib/network-context'
 
 export function useMySocialProfile(address: string | null | undefined) {
-  const { isNetworkHydrated } = useNetwork()
+  const { isNetworkHydrated, currentNetwork } = useNetwork()
 
   const {
     data,
@@ -20,9 +21,9 @@ export function useMySocialProfile(address: string | null | undefined) {
     refetch,
     isSuccess,
     isFetched,
-  } = useGraphQLQuery<ProfileFullQueryData, { address: string }>({
+  } = useGraphQLQuery<ProfileFullQueryData, { address: string; platform: string }>({
     query: PROFILE_FULL,
-    variables: address ? { address } : { address: '' },
+    variables: { address: address || '', platform: dripdropPlatformAddress(currentNetwork) },
     skip: !address || !isNetworkHydrated,
     staleTime: PROFILE_FULL_STALE_MS,
     refetchOnWindowFocus: true,

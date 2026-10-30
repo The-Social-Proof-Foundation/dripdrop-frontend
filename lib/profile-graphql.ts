@@ -1,3 +1,4 @@
+import { dripdropPlatformAddress } from '@/lib/dripdrop-platform'
 import { PROFILE_FULL } from '@/lib/graphql/profile-full'
 import { createMySoGraphQLClient } from '@/lib/myso-graphql-client'
 import type { NetworkType } from '@/lib/network-utils'
@@ -199,7 +200,7 @@ export async function fetchProfileByAddressGraphql(
   try {
     const result = await client.query({
       query: PROFILE_FULL,
-      variables: { address },
+      variables: { address, platform: dripdropPlatformAddress(resolvedNetwork) },
     })
 
     if (result.errors && result.errors.length > 0) {

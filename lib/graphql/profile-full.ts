@@ -2,7 +2,7 @@ import gql from 'graphql-tag'
 
 /** Single round-trip profile for auth / nav (no holdings, posts, or PnL). */
 export const PROFILE_FULL = gql`
-  query ProfileFull($address: MySoAddress!) {
+  query ProfileFull($address: MySoAddress!, $platform: MySoAddress!) {
     profile(address: $address) {
       id
       address
@@ -17,7 +17,7 @@ export const PROFILE_FULL = gql`
       profileId
       followersCount
       followingCount
-      postCount
+      postCount(platform: $platform)
       birthdate
       location
       xUsername
@@ -39,6 +39,7 @@ export type ProfileFullQueryData = {
 
 export type ProfileFullVariables = {
   address: string
+  platform: string
 }
 
 export const PROFILE_FULL_STALE_MS = 300_000

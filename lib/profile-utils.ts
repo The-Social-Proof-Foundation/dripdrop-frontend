@@ -1,3 +1,5 @@
+import { dripdropPlatformAddress } from '@/lib/dripdrop-platform'
+import { getCurrentNetwork } from '@/lib/network-utils'
 import { Ed25519Keypair } from '@socialproof/mys/keypairs/ed25519'
 import { fetchProfileByAddressGraphql } from '@/lib/profile-graphql'
 
@@ -69,11 +71,12 @@ function profileLookupUrl(slug: string): string {
     return `/api/profile/${encodeURIComponent(trimmed)}`
   }
 
+  const platform = encodeURIComponent(dripdropPlatformAddress(getCurrentNetwork()))
   if (/^0x[a-fA-F0-9]{64}$/.test(trimmed)) {
-    return `${SOCIAL_INDEX_API}/profiles/address/${trimmed}`
+    return `${SOCIAL_INDEX_API}/profiles/address/${trimmed}?platform_id=${platform}`
   }
 
-  return `${SOCIAL_INDEX_API}/profiles/username/${encodeURIComponent(trimmed)}`
+  return `${SOCIAL_INDEX_API}/profiles/username/${encodeURIComponent(trimmed)}?platform_id=${platform}`
 }
 
 /**

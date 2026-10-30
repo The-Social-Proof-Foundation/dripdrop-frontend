@@ -1,5 +1,7 @@
 'use client'
 
+import { getCurrentNetwork } from '@/lib/network-utils'
+import { dripdropPlatformAddress } from '@/lib/dripdrop-platform'
 import { useEffect, useState, useMemo, useRef } from 'react'
 import { useGoogleAuth } from './useGoogleAuth'
 import { MySocialProfile, fetchMySocialProfile } from '@/lib/profile-utils'
@@ -56,7 +58,7 @@ const SOCIAL_INDEX_API = 'https://mys-social-indexer-testnet.up.railway.app'
 const BASE_CHAIN_ID = 8453
 
 // Cache key for profile data
-const PROFILE_CACHE_KEY = 'mysocial_profile_'
+const PROFILE_CACHE_KEY = 'dripdrop_platform_profile_v2_'
 
 export function useUniversalAuth(): UniversalAuthState {
   const [profile, setProfile] = useState<MySocialProfile | null>(null)
@@ -188,7 +190,7 @@ export function useUniversalAuth(): UniversalAuthState {
       setIsLoadingProfile(true)
       
       // Check cache first
-      const cacheKey = `${PROFILE_CACHE_KEY}${address}`
+      const cacheKey = `${PROFILE_CACHE_KEY}${dripdropPlatformAddress(getCurrentNetwork())}_${address}`
       const cachedProfile = localStorage.getItem(cacheKey)
       if (cachedProfile) {
         try {
@@ -261,7 +263,7 @@ export function useUniversalAuth(): UniversalAuthState {
     
     // Clear cached profile data
     if (currentAddress) {
-      const cacheKey = `${PROFILE_CACHE_KEY}${currentAddress}`
+      const cacheKey = `${PROFILE_CACHE_KEY}${dripdropPlatformAddress(getCurrentNetwork())}_${currentAddress}`
       localStorage.removeItem(cacheKey)
     }
     

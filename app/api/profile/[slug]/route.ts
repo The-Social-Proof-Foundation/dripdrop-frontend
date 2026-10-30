@@ -1,3 +1,5 @@
+import { dripdropPlatformAddress } from '@/lib/dripdrop-platform'
+import { getCurrentNetworkFromCookies } from '@/lib/network-utils'
 import { SOCIAL_INDEX_API } from '@/lib/profile-utils'
 
 function isWalletAddress(slug: string): boolean {
@@ -20,7 +22,9 @@ export async function GET(
     : `/profiles/username/${encodeURIComponent(trimmed)}`
 
   try {
-    const response = await fetch(`${SOCIAL_INDEX_API}${upstreamPath}`, {
+    const network = getCurrentNetworkFromCookies(_request.headers.get('cookie'))
+    const platform = encodeURIComponent(dripdropPlatformAddress(network))
+    const response = await fetch(`${SOCIAL_INDEX_API}${upstreamPath}?platform_id=${platform}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
