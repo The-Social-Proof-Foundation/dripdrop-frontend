@@ -12,7 +12,7 @@ import React, {
 import { flushSync } from 'react-dom'
 import Cookies from 'js-cookie'
 import { resetMySoGraphQLClient } from '@/lib/myso-graphql-client'
-import type { NetworkType } from '@/lib/network-utils'
+import { DEFAULT_NETWORK, NETWORK_LABELS, isNetworkEnabled, parseNetwork, type NetworkType } from '@/lib/network-utils'
 import { toast } from 'sonner'
 
 interface NetworkContextType {
@@ -36,23 +36,26 @@ interface NetworkProviderProps {
 }
 
 export const NetworkProvider: React.FC<NetworkProviderProps> = ({ children }) => {
-  const [currentNetwork, setCurrentNetwork] = useState<NetworkType>('testnet')
+  const [currentNetwork, setCurrentNetwork] = useState<NetworkType>(DEFAULT_NETWORK)
   const [isChangingNetwork, setIsChangingNetwork] = useState(false)
   const [isNetworkHydrated, setIsNetworkHydrated] = useState(false)
 
   useEffect(() => {
-    const savedNetwork = Cookies.get('selectedNetwork')
-    if (savedNetwork === 'mainnet' || savedNetwork === 'testnet' || savedNetwork === 'localnet') {
-      setCurrentNetwork(savedNetwork)
-    } else {
-      Cookies.set('selectedNetwork', 'testnet', { expires: 365 })
-    }
+    const saved = Cookies.get('selectedNetwork')
+    const network = parseNetwork(saved)
+    // Missing, unknown or disabled (mainnet) cookies are rewritten so the server reads the same network.
+    if (saved !== network) Cookies.set('selectedNetwork', network, { expires: 365 })
+    setCurrentNetwork(network)
     setIsNetworkHydrated(true)
   }, [])
 
   const changeNetwork = useCallback(
     async (network: NetworkType) => {
       if (isChangingNetwork || network === currentNetwork) return
+      if (!isNetworkEnabled(network)) {
+        toast.error(`${NETWORK_LABELS[network]} is not available yet`)
+        return
+      }
 
       setIsChangingNetwork(true)
 
@@ -63,13 +66,9 @@ export const NetworkProvider: React.FC<NetworkProviderProps> = ({ children }) =>
           setCurrentNetwork(network)
         })
 
-        const networkNames = {
-          mainnet: 'Mainnet',
-          testnet: 'Testnet',
-          localnet: 'Localnet',
-        }
-
-        toast.success(`Network changed to ${networkNames[network]}`)
+        toast.success(`Network changed to ${NETWORK_LABELS[network]}`)
+        // Chain clock, profile caches and zkLogin state are per network: start the page fresh.
+        setTimeout(() => window.location.reload(), 400)
       } catch (error) {
         console.error('Error changing network:', error)
         toast.error('Failed to change network')

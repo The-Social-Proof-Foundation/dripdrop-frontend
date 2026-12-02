@@ -1,24 +1,29 @@
 "use client"
 
-import { useState } from "react"
-import Script from "next/script"
-import { motion } from "framer-motion"
+// Spline backdrop is disabled for now (see the commented block in the hero).
+// import { useState } from "react"
+// import Script from "next/script"
 import { Footer } from "@/components/footer"
-import { HomeWaitlistCta } from "@/components/waitlist/home-waitlist-cta"
+import { HeroIntro } from "@/components/home/hero-intro"
+import { PhoneFan } from "@/components/home/phone-showcase"
+import { FeatureBento } from "@/components/home/feature-bento"
 import { ScrollSmootherWrapper } from "@/components/scroll-smoother"
-import { getVideoDurationLabel } from "@/lib/video-config"
 
 export default function Home() {
-  const [splineLoaded, setSplineLoaded] = useState(false)
-  const [splineError, setSplineError] = useState(false)
+  // const [splineLoaded, setSplineLoaded] = useState(false)
+  // const [splineError, setSplineError] = useState(false)
 
 
 
   return (
     <ScrollSmootherWrapper>
-      <main className="min-h-screen relative">
-        {/* Spline 3D Scene - Hugging the top */}
-        <div className="w-full h-screen relative">
+      {/* --spline-h: height of the Spline backdrop. --phone-h: height of the hero phones (they fade out at the bottom). */}
+      <main className="relative min-h-screen [--phone-h:min(78vh,100vw,820px)] [--spline-h:76vh]">
+        {/* Hero: Spline backdrop hugging the top, content and phones flowing over it */}
+        <div className="relative w-full overflow-x-clip">
+          {/* Spline backdrop: disabled for now. To bring it back, uncomment this, the imports and the
+              state above, and restore the headline padding below to
+              pt-[clamp(186px,calc(var(--spline-h)*0.4-64px),236px)] (it clears the scene's logo).
           <Script 
             type="module" 
             src="https://cdn.spline.design/@splinetool/hana-viewer@1.0.57/hana-viewer.js"
@@ -40,63 +45,27 @@ export default function Home() {
           />
           {!splineError && splineLoaded ? (
             <div 
-              className="w-full h-full"
+              className="absolute inset-x-0 -top-16 h-[var(--spline-h)]"
               dangerouslySetInnerHTML={{ 
                 __html: '<hana-viewer url="https://prod.spline.design/ZzY5p7kxLBdROiqY-hxL/scene.hanacode" style="width: 100%; height: 100%; display: block;"></hana-viewer>' 
               }} 
             />
           ) : null}
+          */}
           
-          {/* Content Overlaid on Spline Scene */}
-          <motion.div 
-            className="absolute inset-0 -translate-y-[2vh] pointer-events-none"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ 
-              duration: 1.2, 
-              ease: "easeOut",
-              delay: 0.6
-            }}
-          >
-            <div className="flex flex-col items-center justify-center text-center px-4 h-full">
-              {/* Hero Text */}
-              <motion.div 
-                className="mb-8 md:mb-12 lg:mb-6"
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ 
-                  duration: 0.8, 
-                  ease: "easeOut",
-                  delay: 0.9
-                }}
-              >
-                  {/* <h1 className="font-sans font-bold text-3xl md:text-5xl lg:text-6xl xl:text-7xl mb-4 md:mb-6 lg:mb-8 text-foreground select-text pointer-events-auto">
-                    Short-form videos,
-                    <br />  
-                    <span className="font-sans font-bold text-3xl md:text-5xl lg:text-6xl xl:text-7xl">that you actually own.</span>
-                  </h1> */}
-
-                  <p className="font-sans font-semibold pt-[140px] md:pt-0 text-sm md:text-base text-muted-foreground mb-6 max-w-sm md:max-w-xl lg:max-w-2xl mx-auto select-text pointer-events-auto">
-                    We&apos;re building the most fun {getVideoDurationLabel()} video economy, all on-chain. <br className="hidden md:inline" />Featuring Social Proof Tokens, fair ownership, & unlimited ways to earn.
-                  </p>
-              </motion.div>
-
-              {/* Waitlist CTA */}
-              <motion.div 
-                className="pointer-events-auto"
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ 
-                  duration: 0.8, 
-                  ease: "easeOut",
-                  delay: 1.1
-                }}
-              >
-                <HomeWaitlistCta />
-              </motion.div>
+          {/* Content over the Spline scene (the text and button animate in; the phones don't) */}
+          <div className="relative flex flex-col pointer-events-none">
+            <div className="relative z-10 flex flex-col items-center px-4 pt-36 text-center md:pt-44">
+              {/* Headline, subheader and CTA with the GSAP intro */}
+              <HeroIntro />
             </div>
-          </motion.div>
+
+            {/* Mockups: full size, fading into the page at the bottom. */}
+            <PhoneFan className="mt-14 h-[calc(var(--phone-h)*0.85)] md:mt-16" />
+          </div>
         </div>
+
+        <FeatureBento />
 
         <Footer />
       </main>

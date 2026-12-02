@@ -3,6 +3,7 @@ import { getMySocialAuth, resetMySocialAuth } from './mysocial-auth-client'
 import { notifyAuthChanged } from './mysocial-auth-events'
 import { AUTH_SESSION_KEY, LEGACY_SESSION_KEY } from './mysocial-auth-config'
 import { endZkLoginRuntime } from './zklogin/session'
+import { clearStoredAccount } from './account/social-account'
 
 /** SDK session with the wallet address and email resolved for app use. */
 export type MySocialSession = Omit<Session, 'user'> & {
@@ -128,5 +129,6 @@ export async function signOutSession(): Promise<void> {
   migrateLegacySession()
   await getMySocialAuth().signOut()
   endZkLoginRuntime()
+  clearStoredAccount()
   clearSession()
 }

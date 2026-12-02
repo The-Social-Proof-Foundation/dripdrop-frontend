@@ -1,6 +1,6 @@
 import { MySoGraphQLClient } from '@socialproof/myso/graphql'
 import Cookies from 'js-cookie'
-import type { NetworkType } from '@/lib/network-utils'
+import { parseNetwork, type NetworkType } from '@/lib/network-utils'
 
 let graphqlClient: MySoGraphQLClient | null = null
 let cachedNetwork: NetworkType | null = null
@@ -27,11 +27,7 @@ export function getGraphQLEndpointForNetwork(network: NetworkType): string {
 }
 
 export function getGraphQLEndpoint(): string {
-  const network = Cookies.get('selectedNetwork') || 'testnet'
-  if (network === 'mainnet' || network === 'testnet' || network === 'localnet') {
-    return getGraphQLEndpointForNetwork(network)
-  }
-  return getGraphQLEndpointForNetwork('testnet')
+  return getGraphQLEndpointForNetwork(parseNetwork(Cookies.get('selectedNetwork')))
 }
 
 function toSdkNetwork(network: NetworkType): 'mainnet' | 'testnet' | 'localnet' {
@@ -59,11 +55,7 @@ export function createMySoGraphQLClient(network: NetworkType): MySoGraphQLClient
 }
 
 function getNetworkFromCookies(): NetworkType {
-  const saved = Cookies.get('selectedNetwork')
-  if (saved === 'mainnet' || saved === 'testnet' || saved === 'localnet') {
-    return saved
-  }
-  return 'testnet'
+  return parseNetwork(Cookies.get('selectedNetwork'))
 }
 
 export function getMySoGraphQLClient(network?: NetworkType): MySoGraphQLClient {

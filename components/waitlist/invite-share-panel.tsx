@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Check, Copy, Loader2, Ticket } from 'lucide-react'
+import { Check, Copy, Loader2, Share, Ticket } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { InviteCode } from '@/lib/waitlist-types'
 import { truncateAddress } from '@/lib/profile-slug'
@@ -18,6 +18,42 @@ function formatExpiry(iso: string | null): string {
   } catch {
     return 'Unknown'
   }
+}
+
+/** Referral link with the invite code attached (`?ref=…&invite=…`, read by referral-storage). */
+export function inviteShareUrl(shareUrl: string | null, code: string | null): string | null {
+  if (!shareUrl) return null
+  if (!code) return shareUrl
+  try {
+    const url = new URL(shareUrl)
+    url.searchParams.set('invite', code)
+    return url.toString()
+  } catch {
+    return `${shareUrl}${shareUrl.includes('?') ? '&' : '?'}invite=${encodeURIComponent(code)}`
+  }
+}
+
+/**
+ * Opens the share sheet where there is one (phones, Safari), otherwise copies the message.
+ * Returns whether it copied, so the button can say so.
+ */
+export async function shareInvite(shareUrl: string | null, code: string | null): Promise<'shared' | 'copied' | null> {
+  const url = inviteShareUrl(shareUrl, code)
+  const text = code
+    ? `Join me on DripDrop! Use my invite code ${code} to skip the waitlist.`
+    : 'Join me on DripDrop, the most fun short-form social video economy.'
+  if (!url && !code) return null
+  const message = url ? `${text} ${url}` : text
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: 'DripDrop', text, url: url ?? undefined })
+      return 'shared'
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return null
+    }
+  }
+  await navigator.clipboard.writeText(message)
+  return 'copied'
 }
 
 function InviteCodeRow({ invite }: { invite: InviteCode }) {
@@ -92,14 +128,10 @@ function InviteCodeRow({ invite }: { invite: InviteCode }) {
                 variant="ghost"
                 size="icon"
                 className="h-8 w-8 shrink-0"
-                aria-label="Copy invite code"
+                aria-label={`Copy invite code ${invite.inviteCode}`}
                 onClick={handleCopyCode}
               >
-                {copied ? (
-                  <Check className="h-3.5 w-3.5 text-green-500" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" />
-                )}
+                {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
               </Button>
             )}
           </>
@@ -109,7 +141,8 @@ function InviteCodeRow({ invite }: { invite: InviteCode }) {
   )
 }
 
-export function InviteSharePanel() {
+/** Early-access codes with one Share button: it sends the next unused code plus the referral link. */
+export function InviteSharePanel({ shareUrl = null }: { shareUrl?: string | null }) {
   const { invites, activeCount, maxInvites, canManage, isLoading, error } = useInviteCodes(true)
 
   if (isLoading) {
@@ -145,6 +178,7 @@ export function InviteSharePanel() {
         <p className="text-xs text-muted-foreground">
           Your invite codes will show up here once they&apos;re assigned.
         </p>
+        <InviteShareButton shareUrl={shareUrl} code={null} />
         {error && <p className="mt-2 text-xs text-red-500">{error}</p>}
       </div>
     )
@@ -166,7 +200,36 @@ export function InviteSharePanel() {
         ))}
       </div>
 
+      <InviteShareButton
+        shareUrl={shareUrl}
+        code={displayInvites.find((i) => i.status === 'pending')?.inviteCode ?? null}
+      />
+
       {error && <p className="mt-2 text-xs text-red-500">{error}</p>}
     </div>
+  )
+}
+
+/**
+ * The card's single Share: the next unused code with the referral link, or just the link when every
+ * code is used (or none are assigned yet).
+ */
+function InviteShareButton({ shareUrl, code }: { shareUrl: string | null; code: string | null }) {
+  const [copied, setCopied] = useState(false)
+  if (!shareUrl && !code) return null
+  const handle = async () => {
+    const result = await shareInvite(shareUrl, code).catch(() => null)
+    if (result !== 'copied') return
+    setCopied(true)
+    toast.success(code ? 'Invite copied!' : 'Referral link copied!', {
+      description: code ? 'Paste it to a friend: it has your code and link.' : undefined,
+    })
+    setTimeout(() => setCopied(false), 2000)
+  }
+  return (
+    <Button type="button" onClick={handle} className="mt-4 h-10 w-full gap-2 rounded-full text-sm font-semibold">
+      {copied ? <Check className="h-4 w-4" /> : <Share className="h-4 w-4" />}
+      {copied ? 'Copied' : code ? 'Share invite' : 'Share your link'}
+    </Button>
   )
 }

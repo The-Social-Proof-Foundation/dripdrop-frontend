@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
-import { LoginPanel } from '@/components/waitlist/login-panel'
+import { LegalNotice, LoginPanel } from '@/components/waitlist/login-panel'
 import { WaitlistSplitLayout } from '@/components/waitlist/waitlist-split-layout'
 import { useMySocialAuth } from '@/hooks/useMySocialAuth'
 import { getVideoDurationLabel } from '@/lib/video-config'
@@ -61,6 +61,7 @@ export function LoginPageClient() {
     <WaitlistSplitLayout
       title="Sign in"
       subtitle={`Continue with Google or Apple to access the ${getVideoDurationLabel()} video economy.`}
+      footer={<LegalNotice />}
     >
       <LoginPanel error={authError} onSignIn={handleSignIn} variant="page" />
     </WaitlistSplitLayout>

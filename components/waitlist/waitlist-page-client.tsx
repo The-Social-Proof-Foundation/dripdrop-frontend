@@ -6,7 +6,7 @@ import { RequireAuth } from '@/components/waitlist/require-auth'
 import { WaitlistCenteredLayout } from '@/components/waitlist/waitlist-centered-layout'
 import { JoinWaitlistPanel } from '@/components/waitlist/join-waitlist-panel'
 import { WaitingRoom } from '@/components/waitlist/waiting-room'
-import { ApprovedPanel } from '@/components/waitlist/approved-panel'
+import { ApprovedMark, ApprovedPanel } from '@/components/waitlist/approved-panel'
 import { useMySocialAuth } from '@/hooks/useMySocialAuth'
 import { useWaitlist, type WaitlistPhase } from '@/hooks/useWaitlist'
 import { useReferralParams } from '@/hooks/useReferralParams'
@@ -111,7 +111,8 @@ function WaitlistDashboard() {
     <WaitlistCenteredLayout
       title={title}
       subtitle={subtitle}
-      emoji={phase === 'waiting' ? '🎉' : phase === 'approved' ? '✅' : undefined}
+      emoji={phase === 'waiting' ? '🎉' : undefined}
+      icon={phase === 'approved' ? <ApprovedMark /> : undefined}
     >
       {content}
     </WaitlistCenteredLayout>

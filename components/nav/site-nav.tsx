@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { usePathname } from 'next/navigation'
 import { gsap } from 'gsap'
 import { ScrollSmoother } from 'gsap/ScrollSmoother'
@@ -10,6 +11,8 @@ import { ThemeLogo } from '@/components/theme-logo'
 import { HomeAuthNav } from '@/components/profile/home-auth-nav'
 import { LiquidGlassCapsule } from '@/components/nav/liquid-glass-capsule'
 import { NavThemeToggle } from '@/components/nav/nav-theme-toggle'
+import { MobileNavSearch } from '@/components/nav/nav-search'
+import { cn } from '@/lib/utils'
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother)
 
@@ -25,6 +28,18 @@ export function SiteNav() {
   const pathname = usePathname()
   const navShellRef = useRef<HTMLDivElement>(null)
   const scrolledRef = useRef(false)
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
+
+  // iOS Safari only opens the keyboard when focus happens inside the tap itself, so the field
+  // must mount (and autofocus) synchronously within this handler.
+  const openMobileSearch = useCallback(() => {
+    flushSync(() => setMobileSearchOpen(true))
+  }, [])
+  const closeMobileSearch = useCallback(() => setMobileSearchOpen(false), [])
+
+  useEffect(() => {
+    setMobileSearchOpen(false)
+  }, [pathname])
 
   useEffect(() => {
     const shell = navShellRef.current
@@ -87,18 +102,26 @@ export function SiteNav() {
             className="relative flex items-center px-3 py-3 sm:px-4"
             aria-label="Main"
           >
-            <NavThemeToggle />
+            {mobileSearchOpen && (
+              <div className="flex w-full min-w-0 items-center md:hidden">
+                <MobileNavSearch onClose={closeMobileSearch} />
+              </div>
+            )}
 
-            <Link
-              href="/"
-              className="absolute left-1/2 top-1/2 inline-flex -translate-x-1/2 -translate-y-1/2 items-center rounded-full transition-opacity hover:opacity-80"
-              aria-label="DripDrop home"
-            >
-              <ThemeLogo type="silhouette" size={28} alt="DripDrop" />
-            </Link>
+            <div className={cn('contents', mobileSearchOpen && 'max-md:hidden')}>
+              <NavThemeToggle />
 
-            <div className="ml-auto flex shrink-0 items-center">
-              <HomeAuthNav />
+              <Link
+                href="/"
+                className="absolute left-1/2 top-1/2 inline-flex -translate-x-1/2 -translate-y-1/2 items-center rounded-full transition-opacity hover:opacity-80"
+                aria-label="DripDrop home"
+              >
+                <ThemeLogo type="silhouette" size={28} alt="DripDrop" />
+              </Link>
+
+              <div className="ml-auto flex shrink-0 items-center">
+                <HomeAuthNav onOpenMobileSearch={openMobileSearch} />
+              </div>
             </div>
           </nav>
         </LiquidGlassCapsule>

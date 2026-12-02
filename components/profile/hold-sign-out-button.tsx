@@ -1,14 +1,9 @@
 'use client'
 
-import {
-  useRef,
-  useState,
-  type MouseEvent,
-  type ReactNode,
-  type TouchEvent,
-} from 'react'
-import { useTheme } from 'next-themes'
+import { useRef, useState, type MouseEvent, type ReactNode, type TouchEvent } from 'react'
+import { motion, useAnimation } from 'framer-motion'
 import { LogOut } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 type HoldSignOutButtonProps = {
   onConfirm: () => void
@@ -19,6 +14,10 @@ type HoldSignOutButtonProps = {
   className?: string
 }
 
+/**
+ * Press and hold to sign out, as mysocial-frontend's `HoldBtn`: a red fill sweeps across the row
+ * over `holdDuration`, and signing out fires when it reaches the end. Letting go early rewinds it.
+ */
 export function HoldSignOutButton({
   onConfirm,
   holdDuration = 650,
@@ -27,61 +26,36 @@ export function HoldSignOutButton({
   icon = <LogOut className="mx-2 h-4 w-4 shrink-0" />,
   className = '',
 }: Readonly<HoldSignOutButtonProps>) {
-  const { resolvedTheme } = useTheme()
-  const isDark = resolvedTheme === 'dark'
   const [isHolding, setIsHolding] = useState(false)
-  const [progress, setProgress] = useState(0)
-  const actionFiredRef = useRef(false)
-  const isHoldingRef = useRef(false)
-  const startTimeRef = useRef(0)
-  const rafRef = useRef(0)
+  const controls = useAnimation()
+  const holdingRef = useRef(false)
+  const firedRef = useRef(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
 
-  const progressColor = isDark ? 'rgba(248, 113, 113, 0.62)' : 'rgba(220, 38, 38, 0.48)'
-  const holdingBgColor = isDark ? 'rgba(248, 113, 113, 0.16)' : 'rgba(220, 38, 38, 0.14)'
-
-  const clearHold = () => {
-    cancelAnimationFrame(rafRef.current)
-    isHoldingRef.current = false
-    setIsHolding(false)
-    setProgress(0)
-    startTimeRef.current = 0
-  }
-
-  const tick = () => {
-    const elapsed = performance.now() - startTimeRef.current
-    const next = Math.min(100, (elapsed / holdDuration) * 100)
-    setProgress(next)
-    if (next >= 100) {
-      if (!actionFiredRef.current) {
-        actionFiredRef.current = true
-        clearHold()
-        onConfirm()
-      }
-      return
-    }
-    rafRef.current = requestAnimationFrame(tick)
-  }
-
-  const handleHoldStart = (
-    e: MouseEvent<HTMLButtonElement> | TouchEvent<HTMLButtonElement>,
-  ) => {
-    e.preventDefault()
+  const start = (e: MouseEvent<HTMLButtonElement> | TouchEvent<HTMLButtonElement>) => {
     e.stopPropagation()
-    actionFiredRef.current = false
-    isHoldingRef.current = true
+    if ('button' in e && e.button !== 0) return
+    firedRef.current = false
+    holdingRef.current = true
     setIsHolding(true)
-    setProgress(0)
-    startTimeRef.current = performance.now()
-    rafRef.current = requestAnimationFrame(tick)
+    controls.set({ width: '0%' })
+    void controls
+      .start({ width: '100%', transition: { duration: holdDuration / 1000, ease: 'linear' } })
+      .then(() => {
+        if (!holdingRef.current || firedRef.current) return
+        firedRef.current = true
+        holdingRef.current = false
+        onConfirm()
+      })
   }
 
-  const handleHoldEnd = (
-    e: MouseEvent<HTMLButtonElement> | TouchEvent<HTMLButtonElement>,
-  ) => {
+  const end = (e: MouseEvent<HTMLButtonElement> | TouchEvent<HTMLButtonElement>) => {
     e.stopPropagation()
-    if (isHoldingRef.current && !actionFiredRef.current) {
-      clearHold()
+    if (holdingRef.current && !firedRef.current) {
+      holdingRef.current = false
+      setIsHolding(false)
+      controls.stop()
+      void controls.start({ width: '0%', transition: { duration: 0.12, ease: 'easeOut' } })
     }
     buttonRef.current?.blur()
   }
@@ -90,25 +64,22 @@ export function HoldSignOutButton({
     <button
       ref={buttonRef}
       type="button"
-      className={`relative w-full touch-none overflow-hidden ${className}`}
-      style={isHolding ? { backgroundColor: holdingBgColor } : undefined}
-      onMouseDown={handleHoldStart}
-      onMouseUp={handleHoldEnd}
-      onMouseLeave={handleHoldEnd}
-      onTouchStart={handleHoldStart}
-      onTouchEnd={handleHoldEnd}
-      onTouchCancel={handleHoldEnd}
+      className={cn('relative w-full touch-none overflow-hidden', className)}
+      onMouseDown={start}
+      onMouseUp={end}
+      onMouseLeave={end}
+      onTouchStart={start}
+      onTouchEnd={end}
+      onTouchCancel={end}
+      onContextMenu={(e) => e.preventDefault()}
     >
-      <span
+      <motion.span
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-0 z-[1]"
-        style={{
-          width: `${progress}%`,
-          backgroundColor: progressColor,
-          transition: 'width 75ms linear',
-        }}
+        initial={{ width: '0%' }}
+        animate={controls}
+        className="pointer-events-none absolute inset-y-0 left-0 z-0 bg-red-500/25 dark:bg-red-400/25"
       />
-      <span className="relative z-[2] flex w-full select-none items-center gap-2">
+      <span className="relative z-10 flex w-full select-none items-center gap-2.5">
         {icon}
         <span>{isHolding ? holdText : text}</span>
       </span>

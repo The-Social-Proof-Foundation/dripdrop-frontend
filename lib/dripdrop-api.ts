@@ -140,3 +140,245 @@ export async function createInvite(): Promise<{ invite: InviteCode }> {
 export async function fetchInvitePreview(code: string): Promise<InvitePreview> {
   return apiFetch<InvitePreview>(`/invites/${encodeURIComponent(code)}`)
 }
+
+// ── Search (Discover) ───────────────────────────────────────────────────────
+
+/** A badge as the backend returns it on search rows (`ProfileBadgeSelection.selectedBadge`). */
+export type SearchUserBadge = {
+  badgeId: string
+  badgeName: string
+  badgeType?: number | string | null
+  badgeIconUrl?: string | null
+}
+
+/** `GET /discover/search?types=users` row (backend `DiscoverSearchUser`). */
+export type SearchUser = {
+  walletAddress: string
+  username: string | null
+  fullName: string | null
+  profileImage: string | null
+  bio?: string | null
+  selectedBadge?: SearchUserBadge | null
+}
+
+/** People search. Needs a session with platform access (signed in and off the waitlist). */
+export async function searchUsers(
+  q: string,
+  options: { limit?: number; signal?: AbortSignal } = {},
+): Promise<SearchUser[]> {
+  const params = new URLSearchParams({ q, types: 'users', limit: String(options.limit ?? 10) })
+  const data = await apiFetch<{ users?: SearchUser[] }>(`/discover/search?${params}`, {
+    auth: true,
+    signal: options.signal,
+  })
+  return data.users ?? []
+}
+
+type RecentSearchRow = {
+  entityType: string
+  username: string | null
+  walletAddress: string | null
+  fullName: string | null
+  profileImage: string | null
+  profileImageIcon: string | null
+}
+
+/** One page of the signed-in user's recent people searches, newest first (shared with iOS). */
+export async function fetchRecentSearches(
+  page = 1,
+  limit = 8,
+): Promise<{ users: SearchUser[]; hasMore: boolean }> {
+  const data = await apiFetch<{
+    data?: RecentSearchRow[]
+    pagination?: { page?: number; totalPages?: number }
+  }>(`/user/recent-searches?page=${page}&limit=${limit}`, { auth: true })
+  const users = (data.data ?? [])
+    .filter((row) => row.entityType === 'user' && row.walletAddress)
+    .map((row) => ({
+      walletAddress: row.walletAddress!,
+      username: row.username,
+      fullName: row.fullName,
+      profileImage: row.profileImageIcon || row.profileImage,
+    }))
+  return { users, hasMore: page < (data.pagination?.totalPages ?? 1) }
+}
+
+export async function recordRecentSearch(user: SearchUser): Promise<void> {
+  await apiFetch('/user/recent-searches', {
+    method: 'POST',
+    auth: true,
+    body: JSON.stringify({
+      entityType: 'user',
+      walletAddress: user.walletAddress,
+      username: user.username,
+      fullName: user.fullName,
+      profileImage: user.profileImage,
+    }),
+  })
+}
+
+export async function clearRecentSearches(): Promise<void> {
+  await apiFetch('/user/recent-searches', { method: 'DELETE', auth: true })
+}
+
+// ── Platform staff (dripdrop-backend `/staff`, role checked on chain) ─────────────────────────
+
+/** What a staff dialog shows about the wallet it acts on. */
+export type StaffUser = {
+  walletAddress: string
+  /** Has a DripDrop account (signed in at least once). */
+  known: boolean
+  username: string | null
+  fullName: string | null
+  profileImage: string | null
+  waitlistStatus: 'waiting' | 'approved' | null
+  banned: boolean
+}
+
+export type StaffWaitlistConfig = {
+  admissionIntervalHours: number
+  spotsPerBatch: number
+  invitesPerAdmittedUser: number
+  isPaused: boolean
+  isActive: boolean
+  lastBatchAt: string | null
+  nextBatchAt: string | null
+  batchAdmissionEnabled: boolean
+  waitingCount: number
+  approvedCount: number
+}
+
+const staffWallet = (wallet: string) => encodeURIComponent(wallet.trim().toLowerCase())
+
+export function fetchStaffUser(wallet: string): Promise<StaffUser> {
+  return apiFetch<StaffUser>(`/staff/users/${staffWallet(wallet)}`, { auth: true })
+}
+
+/** Lets the wallet past the waitlist now (works before they've signed up). */
+export function staffApproveUser(wallet: string): Promise<unknown> {
+  return apiFetch(`/staff/waitlist/users/${staffWallet(wallet)}/approve`, { method: 'POST', auth: true })
+}
+
+export function staffSetUserInvites(wallet: string, enabled: boolean): Promise<{ invitesEnabled: boolean }> {
+  return apiFetch(`/staff/waitlist/users/${staffWallet(wallet)}/invites`, {
+    method: 'POST',
+    auth: true,
+    body: JSON.stringify({ enabled }),
+  })
+}
+
+export function fetchStaffWaitlistConfig(): Promise<StaffWaitlistConfig> {
+  return apiFetch<StaffWaitlistConfig>('/staff/waitlist/config', { auth: true })
+}
+
+export function staffSetWaitlistPaused(paused: boolean): Promise<unknown> {
+  return apiFetch(`/staff/waitlist/${paused ? 'pause' : 'resume'}`, { method: 'POST', auth: true })
+}
+
+/** Admits the next batch now, even between scheduled runs. */
+export function staffRunWaitlistBatch(): Promise<{ admitted: string[]; skipped?: unknown }> {
+  return apiFetch('/staff/waitlist/run-batch', { method: 'POST', auth: true, body: JSON.stringify({ force: true }) })
+}
+
+export type StaffAnnouncement = {
+  title: string
+  message: string
+  imageUrl?: string
+  /** On-chain post the push opens. */
+  postAddress?: string
+  /** https link the push opens. */
+  webUrl?: string
+}
+
+/**
+ * Pushes a product announcement to every DripDrop member (inbox, badge and push, for people with
+ * announcement pushes on). Resolves once every member has been sent it.
+ */
+export function staffSendAnnouncement(input: StaffAnnouncement): Promise<{ sent: number }> {
+  return apiFetch('/staff/announcement', { method: 'POST', auth: true, body: JSON.stringify(input) })
+}
+
+/** Sends the announcement to one wallet only, to check it before broadcasting. */
+export function staffSendTestAnnouncement(
+  input: StaffAnnouncement & { recipientWallet: string },
+): Promise<{ sent: number; recipientWallet: string }> {
+  return apiFetch('/staff/announcement/test', { method: 'POST', auth: true, body: JSON.stringify(input) })
+}
+
+// ── Settings (same endpoints the iOS app uses) ────────────────────────────────────────────────
+
+/** `GET /user/settings`: key/value rows; a key with no row uses its default. */
+export async function fetchUserSettings(): Promise<Record<string, string>> {
+  const body = await apiFetch<{ settings?: { setting_name: string; setting_value: string }[] }>('/user/settings', {
+    auth: true,
+  })
+  const out: Record<string, string> = {}
+  for (const row of body.settings ?? []) out[row.setting_name] = row.setting_value
+  return out
+}
+
+/** `POST /user/setting`: upsert one setting (iOS `updateSetting`). */
+export async function saveUserSetting(name: string, value: boolean | string): Promise<void> {
+  await apiFetch('/user/setting', {
+    method: 'POST',
+    auth: true,
+    body: JSON.stringify({ settingName: name, settingValue: String(value) }),
+  })
+}
+
+export type BlockedUser = {
+  walletAddress: string
+  username: string | null
+  fullName: string | null
+  profileImage: string | null
+}
+
+/** `GET /user/blocked`: wallets the signed-in user blocked on chain. */
+export async function fetchBlockedUsers(page = 1, limit = 50): Promise<{ users: BlockedUser[]; total: number; hasMore: boolean }> {
+  const body = await apiFetch<{
+    users?: { id: string; username: string | null; fullname: string | null; profile_image_icon: string | null }[]
+    pagination?: { totalCount?: number; hasNextPage?: boolean }
+  }>(`/user/blocked?page=${page}&limit=${limit}`, { auth: true })
+  return {
+    users: (body.users ?? []).map((u) => ({
+      walletAddress: u.id,
+      username: u.username,
+      fullName: u.fullname,
+      profileImage: u.profile_image_icon,
+    })),
+    total: body.pagination?.totalCount ?? body.users?.length ?? 0,
+    hasMore: Boolean(body.pagination?.hasNextPage),
+  }
+}
+
+/** The account email the backend has on file (private; never shown on the profile). */
+export async function fetchAccountEmail(wallet: string): Promise<string | null> {
+  const body = await apiFetch<{ email?: string | null }>(`/user/${encodeURIComponent(wallet)}`, { auth: true })
+  return body.email?.trim() || null
+}
+
+/** `POST /user/update` with the off-chain email (iOS `backendProfileUpdateBody(email:)`). */
+export async function saveAccountEmail(email: string | null): Promise<void> {
+  await apiFetch('/user/update', { method: 'POST', auth: true, body: JSON.stringify({ email }) })
+}
+
+/** `PUT /user/profile-display`: badge ids the owner hides on DripDrop (e.g. the X badge). */
+export async function saveHiddenBadgeIds(hiddenBadgeIds: string[]): Promise<void> {
+  await apiFetch('/user/profile-display', {
+    method: 'PUT',
+    auth: true,
+    body: JSON.stringify({ hiddenBadgeIds }),
+  })
+}
+
+export async function fetchHiddenBadgeIds(wallet: string): Promise<string[]> {
+  const body = await apiFetch<{ hiddenBadgeIds?: unknown }>(`/user/${encodeURIComponent(wallet)}/profile-display`, {
+    auth: true,
+  })
+  return Array.isArray(body.hiddenBadgeIds) ? body.hiddenBadgeIds.filter((v): v is string => typeof v === 'string') : []
+}
+
+/** `POST /images/direct-upload`: a one-time Cloudflare Images upload URL. */
+export function requestImageUploadTicket(): Promise<{ uploadURL: string; draftId: string; variants?: string[] }> {
+  return apiFetch('/images/direct-upload', { method: 'POST', auth: true })
+}

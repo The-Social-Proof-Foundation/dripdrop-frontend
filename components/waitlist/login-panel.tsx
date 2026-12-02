@@ -1,8 +1,11 @@
 'use client'
 
-import { Loader2 } from 'lucide-react'
+import { useState } from 'react'
+import { KeyRound, Loader2 } from 'lucide-react'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
+import { PhraseSignInDialog } from '@/components/waitlist/phrase-sign-in-dialog'
+import { PRIVACY_URL, TERMS_URL } from '@/lib/legal-links'
 import type { MySocialProvider } from '@/lib/mysocial-auth-config'
 
 interface LoginPanelProps {
@@ -23,6 +26,7 @@ function AppleIcon() {
 
 export function LoginPanel({ isLoading, error, onSignIn, variant = 'inline' }: LoginPanelProps) {
   const isPage = variant === 'page'
+  const [phraseOpen, setPhraseOpen] = useState(false)
   const ssoButtonClass =
     'h-10 w-full rounded-md border border-zinc-200 dark:border-zinc-300/80 bg-zinc-50 px-4 text-sm font-medium dark:bg-zinc-100 text-zinc-900 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white dark:hover:text-zinc-900 shadow-sm'
 
@@ -62,6 +66,22 @@ export function LoginPanel({ isLoading, error, onSignIn, variant = 'inline' }: L
         </Button>
       </div>
 
+      <div className="flex items-center gap-3" aria-hidden>
+        <span className="h-px flex-1 bg-border" />
+        <span className="text-xs font-medium text-muted-foreground">OR</span>
+        <span className="h-px flex-1 bg-border" />
+      </div>
+
+      <button
+        type="button"
+        disabled={isLoading}
+        onClick={() => setPhraseOpen(true)}
+        className="mx-auto inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+      >
+        <KeyRound className="h-3.5 w-3.5" />
+        Continue without a social account
+      </button>
+
       {!isPage && (
         <p className="text-xs text-muted-foreground/75 text-center">
           Sign in to join the early access waitlist
@@ -71,6 +91,28 @@ export function LoginPanel({ isLoading, error, onSignIn, variant = 'inline' }: L
       {error && (
         <p className="text-red-500 text-sm text-center">{error}</p>
       )}
+
+      {/* On the page layout the notice sits at the bottom of the column instead (see LoginPageClient). */}
+      {!isPage && <LegalNotice />}
+
+      <PhraseSignInDialog open={phraseOpen} onOpenChange={setPhraseOpen} />
     </div>
+  )
+}
+
+/** "By continuing, you agree to…" with the Terms and Privacy links. */
+export function LegalNotice({ className }: { className?: string }) {
+  return (
+    <p className={`text-center text-[11px] leading-relaxed text-muted-foreground ${className ?? ''}`}>
+      By continuing, you agree to our{' '}
+      <a href={TERMS_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">
+        Terms of Service
+      </a>{' '}
+      and{' '}
+      <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">
+        Privacy Policy
+      </a>
+      .
+    </p>
   )
 }

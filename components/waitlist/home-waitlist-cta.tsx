@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { useMySocialAuth } from '@/hooks/useMySocialAuth'
@@ -13,6 +13,7 @@ import {
 import type { WaitlistUserStatus } from '@/lib/waitlist-types'
 import { getValidSession } from '@/lib/mysocial-session'
 import { useReferralHref } from '@/hooks/useReferralHref'
+import { TESTFLIGHT_URL, TestFlightBadge } from '@/components/testflight-badge'
 
 type CtaState = 'loading' | 'guest' | 'notJoined' | 'waiting' | 'approved' | 'unavailable'
 
@@ -21,7 +22,7 @@ function resolveCta(state: CtaState): { label: string; href: string } {
     case 'waiting':
       return { label: 'View your spot', href: '/waitlist' }
     case 'approved':
-      return { label: 'Early access unlocked', href: '/waitlist' }
+      return { label: 'Get Started', href: TESTFLIGHT_URL }
     case 'notJoined':
     case 'unavailable':
       return { label: 'Join the Waitlist', href: '/waitlist' }
@@ -31,16 +32,69 @@ function resolveCta(state: CtaState): { label: string; href: string } {
   }
 }
 
+/**
+ * Last known CTA state for the account on this browser, so a returning user sees their button
+ * (e.g. TestFlight) straight away instead of "Join the Waitlist" flashing first. The live status
+ * still loads in the background and replaces it.
+ */
+const CTA_CACHE_KEY = 'dripdrop_home_cta'
+const CACHEABLE: CtaState[] = ['notJoined', 'waiting', 'approved']
+
+function readCtaCache(): { wallet: string; state: CtaState } | null {
+  try {
+    const raw = localStorage.getItem(CTA_CACHE_KEY)
+    const parsed = raw ? (JSON.parse(raw) as { wallet?: string; state?: CtaState }) : null
+    if (parsed?.wallet && parsed.state && CACHEABLE.includes(parsed.state)) {
+      return { wallet: parsed.wallet, state: parsed.state }
+    }
+  } catch {
+    /* storage unavailable or bad JSON */
+  }
+  return null
+}
+
+function writeCtaCache(wallet: string | null, state: CtaState) {
+  try {
+    if (wallet && CACHEABLE.includes(state)) {
+      localStorage.setItem(CTA_CACHE_KEY, JSON.stringify({ wallet: wallet.toLowerCase(), state }))
+    } else if (state === 'guest') {
+      localStorage.removeItem(CTA_CACHE_KEY)
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+// useLayoutEffect warns on the server; it only matters in the browser.
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+
 export function HomeWaitlistCta() {
-  const { isAuthenticated, isLoading: authLoading } = useMySocialAuth()
+  const { isAuthenticated, isLoading: authLoading, session } = useMySocialAuth()
+  const wallet = session?.user.address?.toLowerCase() ?? null
   const [state, setState] = useState<CtaState>('loading')
+
+  // Before first paint: show the cached button (the session is usually still restoring here).
+  useIsoLayoutEffect(() => {
+    const cached = readCtaCache()
+    if (cached) setState(cached.state)
+  }, [])
 
   useEffect(() => {
     if (authLoading) return
 
     if (!isAuthenticated) {
       setState('guest')
+      writeCtaCache(null, 'guest')
       return
+    }
+
+    // Cache belongs to another account: don't show their button while this one loads.
+    const cached = readCtaCache()
+    if (!cached || cached.wallet !== wallet) setState('loading')
+
+    const settle = (next: CtaState) => {
+      setState(next)
+      writeCtaCache(wallet, next)
     }
 
     let cancelled = false
@@ -71,7 +125,7 @@ export function HomeWaitlistCta() {
           approved: 'approved',
           none: 'notJoined',
         }
-        setState(map[status.status] ?? 'notJoined')
+        settle(map[status.status] ?? 'notJoined')
       } catch (err) {
         if (cancelled) return
         if (err instanceof DripdropApiError && (err.code === 'network_error' || err.status >= 500)) {
@@ -82,17 +136,22 @@ export function HomeWaitlistCta() {
       }
     }
 
-    setState('loading')
     load()
 
     return () => {
       cancelled = true
     }
-  }, [authLoading, isAuthenticated])
+  }, [authLoading, isAuthenticated, wallet])
 
   const { label, href: baseHref } = resolveCta(state)
   const href = useReferralHref(baseHref)
   const isLoading = authLoading || state === 'loading'
+
+  // Approved: Get Started and TestFlight in one white capsule.
+  if (state === 'approved') return <TestFlightBadge size="pill" />
+
+  // Still finding out (and nothing cached): hold the space rather than guess "Join the Waitlist".
+  if (isLoading && state === 'loading') return <div aria-hidden className="h-12 w-48" />
 
   return (
     <Button

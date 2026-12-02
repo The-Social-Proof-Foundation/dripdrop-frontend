@@ -1,6 +1,7 @@
 import { ApolloClient, InMemoryCache, HttpLink, from, ApolloLink } from '@apollo/client';
 import { onError } from '@apollo/client/link/error';
 import Cookies from 'js-cookie';
+import { parseNetwork } from '@/lib/network-utils';
 
 // Add missing TypeScript declaration for Apollo Client
 declare global {
@@ -12,7 +13,7 @@ declare global {
 // Get endpoint based on network setting from cookies
 export const getGraphQLEndpoint = (): string => {
   // Always get the CURRENT network from cookies, force-read each time
-  const network = Cookies.get('selectedNetwork') || 'localnet';
+  const network = parseNetwork(Cookies.get('selectedNetwork'));
   
   let endpoint = '';
   switch(network) {

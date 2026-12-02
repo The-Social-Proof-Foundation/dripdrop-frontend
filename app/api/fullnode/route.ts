@@ -1,15 +1,15 @@
+import { fullnodeUrlForNetwork, getCurrentNetworkFromCookies } from '@/lib/network-utils'
+
 export async function POST(request: Request) {
     try {
       const body = await request.json()
       
-      // Use HTTP for MySocial testnet to avoid SSL issues
-      const mysocialFullnode =
-        process.env.NEXT_PUBLIC_MYSO_FULLNODE ||
-        process.env.NEXT_PUBLIC_MYS_FULLNODE ||
-        'http://fullnode.testnet.mysocial.network:9000'
+      // The fullnode follows the network toggle (selectedNetwork cookie).
+      const network = getCurrentNetworkFromCookies(request.headers.get('cookie'))
+      const mysocialFullnode = fullnodeUrlForNetwork(network)
       
       console.log('🔍 [Fullnode Proxy] Request Details:')
-      console.log('  Target:', mysocialFullnode)
+      console.log('  Target:', network, mysocialFullnode)
       console.log('  Method:', body.method)
       console.log('  Params count:', body.params?.length || 0)
       

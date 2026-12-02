@@ -2,13 +2,12 @@
 
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { NavAppStoreBadge } from '@/components/nav/nav-app-store-badge'
 import { useMySocialAuth } from '@/hooks/useMySocialAuth'
-import { useWaitlistStatus } from '@/hooks/useWaitlistStatus'
 import { ProfileDropdown } from '@/components/profile/profile-dropdown'
 import { useReferralHref } from '@/hooks/useReferralHref'
+import { NavSearchButton, NavSearchField } from '@/components/nav/nav-search'
 
-export function HomeAuthNav() {
+export function HomeAuthNav({ onOpenMobileSearch }: { onOpenMobileSearch: () => void }) {
   const loginHref = useReferralHref('/login?next=/waitlist')
   const {
     session,
@@ -17,7 +16,6 @@ export function HomeAuthNav() {
     profile,
   } = useMySocialAuth()
   const address = session?.user.address ?? null
-  const { isApproved, isLoading: waitlistLoading } = useWaitlistStatus(isAuthenticated && !!address)
 
   if (authLoading) {
     return null
@@ -36,8 +34,14 @@ export function HomeAuthNav() {
   }
 
   return (
-    <div className="flex shrink-0 items-center gap-3 sm:gap-4">
-      {!waitlistLoading && isApproved && <NavAppStoreBadge />}
+    <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+      {/* Search sits left of the avatar: a field on desktop, a button that opens search mode on mobile. */}
+      <div className="hidden md:block">
+        <NavSearchField />
+      </div>
+      <div className="md:hidden">
+        <NavSearchButton onOpen={onOpenMobileSearch} />
+      </div>
       <ProfileDropdown address={address} profile={profile} />
     </div>
   )

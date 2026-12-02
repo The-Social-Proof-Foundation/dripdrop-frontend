@@ -8,6 +8,8 @@ interface WaitlistCenteredLayoutProps {
   subtitle: string
   showLogo?: boolean
   emoji?: string
+  /** Replaces the emoji / logo above the title. */
+  icon?: React.ReactNode
 }
 
 export function WaitlistCenteredLayout({
@@ -16,11 +18,14 @@ export function WaitlistCenteredLayout({
   subtitle,
   showLogo = true,
   emoji,
+  icon,
 }: WaitlistCenteredLayoutProps) {
   return (
-    <div className="min-h-[100dvh] flex flex-col items-center justify-center px-6 pt-24 pb-16 sm:px-10">
+    <div className="min-h-[100dvh] flex flex-col items-center justify-center px-6 py-24 sm:px-10">
       <header className="mb-8 sm:mb-10 flex flex-col items-center text-center max-w-md">
-        {emoji ? (
+        {icon ? (
+          <div className="mb-6">{icon}</div>
+        ) : emoji ? (
           <span className="mb-6 text-5xl sm:text-6xl leading-none" role="img" aria-hidden>
             {emoji}
           </span>

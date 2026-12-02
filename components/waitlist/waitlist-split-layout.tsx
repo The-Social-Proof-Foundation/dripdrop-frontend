@@ -12,6 +12,8 @@ interface WaitlistSplitLayoutProps {
   subtitle?: string
   showLogo?: boolean
   showBack?: boolean
+  /** Pinned to the bottom of the column (e.g. legal links). */
+  footer?: React.ReactNode
 }
 
 export function WaitlistSplitLayout({
@@ -21,6 +23,7 @@ export function WaitlistSplitLayout({
   subtitle = 'Reserve early access to DripDrop.',
   showLogo = true,
   showBack = true,
+  footer,
 }: WaitlistSplitLayoutProps) {
   return (
     <div className="min-h-[100dvh] flex flex-col lg:flex-row bg-background">
@@ -75,6 +78,8 @@ export function WaitlistSplitLayout({
 
           <div className="w-full max-w-sm mx-auto">{children}</div>
         </div>
+
+        {footer && <div className="mx-auto w-full max-w-sm px-6 pb-6 sm:px-10 lg:px-0 lg:pb-8">{footer}</div>}
       </div>
     </div>
   )

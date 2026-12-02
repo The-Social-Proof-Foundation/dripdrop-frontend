@@ -1,45 +1,34 @@
 'use client'
 
-import Image from 'next/image'
-import Link from 'next/link'
-import { CheckCircle2 } from 'lucide-react'
+import { Check } from 'lucide-react'
+import { TestFlightBadge } from '@/components/testflight-badge'
+
+/** Mark above the "You're in!" title: one check, not an emoji plus an icon. */
+export function ApprovedMark() {
+  return (
+    <span className="relative flex h-16 w-16 items-center justify-center" aria-hidden>
+      <span className="absolute inset-0 rounded-full bg-green-500/15 blur-md" />
+      <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-green-500 text-white shadow-lg shadow-green-500/25">
+        <Check className="h-7 w-7" strokeWidth={3} />
+      </span>
+    </span>
+  )
+}
 
 export function ApprovedPanel({
   variant = 'inline',
 }: {
   variant?: 'inline' | 'page'
 }) {
-  const isPage = variant === 'page'
-
   return (
     <div
-      className={`flex flex-col gap-5 w-full ${
-        isPage ? 'text-center items-center' : 'max-w-md mx-auto text-center items-center'
+      className={`flex w-full flex-col items-center gap-3 text-center ${
+        variant === 'page' ? '' : 'mx-auto max-w-md'
       }`}
     >
-      <CheckCircle2 className="h-12 w-12 text-green-500" />
-
-      <Link
-        href="https://apps.apple.com/app/dripdrop"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="opacity-90 hover:opacity-100 transition-opacity"
-      >
-        <Image
-          src="/Pre-order_on_the_App_Store_Badge_US-UK_RGB_wht_121217.svg"
-          alt="Download on the App Store"
-          width={160}
-          height={48}
-          className="dark:block hidden"
-        />
-        <Image
-          src="/Pre-order_on_the_App_Store_Badge_US-UK_RGB_blk_121217.svg"
-          alt="Download on the App Store"
-          width={160}
-          height={48}
-          className="dark:hidden block"
-        />
-      </Link>
+      {variant === 'inline' && <ApprovedMark />}
+      <TestFlightBadge size="lg" />
+      <p className="text-xs text-muted-foreground">Open the link on your iPhone to install.</p>
     </div>
   )
 }

@@ -2,21 +2,27 @@
 
 import { useState, type MouseEvent } from 'react'
 import Link from 'next/link'
-import { Check, ChevronRight, Copy, Link2, LogOut } from 'lucide-react'
+import { Check, ChevronRight, Copy, Globe, Link2, LogOut, Settings } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuPortal,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { LiquidGlassMaterial } from '@/components/nav/liquid-glass-capsule'
 import { HoldSignOutButton } from '@/components/profile/hold-sign-out-button'
-import { UserAvatar } from '@/components/profile/user-avatar'
+import { NetworkSwitcherList } from '@/components/network/network-switcher-list'
+import { ProfileNavAvatar } from '@/components/ui/profile-reservation-identity/profile-nav-avatar'
+import { ProfileBadgeIcon } from '@/components/profile/profile-badge-icon'
+import { useProfileBadges } from '@/hooks/useProfileBadges'
 import { useMySocialAuth } from '@/hooks/useMySocialAuth'
 import { useReferralShare } from '@/hooks/useReferralShare'
-import { getProfileReservationRing } from '@/lib/profile-graphql'
 import { getProfilePath, truncateAddress } from '@/lib/profile-slug'
 import type { MySocialProfile } from '@/lib/profile-utils'
 
@@ -36,7 +42,7 @@ export function ProfileDropdown({ address, profile }: ProfileDropdownProps) {
   const username = profile?.username?.trim() || null
   const profilePath = getProfilePath(address, profile)
   const truncated = truncateAddress(address)
-  const { showRing, ringPercent } = getProfileReservationRing(profile)
+  const { nameBadge } = useProfileBadges(address)
 
   const handleCopyWalletAddress = (e: MouseEvent) => {
     e.preventDefault()
@@ -73,50 +79,41 @@ export function ProfileDropdown({ address, profile }: ProfileDropdownProps) {
           aria-label="Open profile menu"
           className="inline-flex shrink-0 items-center justify-center overflow-visible rounded-full border-0 bg-transparent p-0 outline-none ring-0 transition-transform duration-150 ease-out active:scale-[0.97] focus:outline-none focus-visible:outline-none [-webkit-tap-highlight-color:transparent]"
         >
-          <UserAvatar
-            imageSrc={profile?.profile_photo}
-            size="sm"
-            interactive
-            showRing={showRing}
-            ringPercent={ringPercent}
-            ringPreset="navTrigger"
-          />
+          <ProfileNavAvatar profile={profile} preset="navTrigger" />
         </button>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent asChild align="end" sideOffset={8}>
         <LiquidGlassMaterial
           shape="card"
-          radius="rounded-lg"
+          radius="rounded-2xl"
           tintStrength="strong"
-          className="z-50 w-[min(100vw-1.5rem,330px)] p-0"
+          className="z-50 w-[min(100vw-1.5rem,330px)] rounded-2xl p-0"
         >
         <DropdownMenuItem asChild className="rounded-none p-0 focus:bg-transparent data-[highlighted]:bg-transparent">
           <Link
             href={profilePath}
             onClick={() => setOpen(false)}
-            className="flex w-full cursor-pointer select-none items-center gap-3 rounded-t-lg px-3 py-2.5 outline-none hover:bg-white/10 focus:bg-white/10 dark:hover:bg-white/10"
+            className="flex w-full cursor-pointer select-none items-center gap-3 rounded-t-2xl px-3 py-2.5 outline-none hover:bg-white/10 focus:bg-white/10 dark:hover:bg-white/10"
           >
-            <UserAvatar
-              imageSrc={profile?.profile_photo}
-              size="md"
-              showRing={showRing}
-              ringPercent={ringPercent}
-              ringPreset="navDropdown"
-            />
-            <div className="flex min-w-0 flex-1 flex-col gap-0">
-              <div className="flex items-center justify-between gap-2">
-                <span className="truncate text-base font-medium leading-tight text-foreground">
-                  {displayName}
+            <ProfileNavAvatar profile={profile} preset="navDropdown" />
+            {/* leading-none on every line so the flex gap is the only space between them. */}
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <div className="-mb-0.5 flex items-center justify-between gap-2">
+                <span className="flex min-w-0 items-center gap-1">
+                  <span className="truncate text-base font-medium leading-none text-foreground">
+                    {displayName}
+                  </span>
+                  {nameBadge && <ProfileBadgeIcon badge={nameBadge} className="h-4 w-4" />}
                 </span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
               </div>
               {username && (
-                <span className="truncate text-sm leading-tight text-muted-foreground">
+                <span className="truncate text-sm leading-none text-muted-foreground">
                   @{username}
                 </span>
               )}
-              <div className="flex min-w-0 items-center gap-1.5">
+              <div className="flex min-w-0 items-center gap-1.5 leading-none">
                 <button
                   type="button"
                   onClick={handleCopyWalletAddress}
@@ -129,7 +126,7 @@ export function ProfileDropdown({ address, profile }: ProfileDropdownProps) {
                     <Copy className="h-2.5 w-2.5 text-muted-foreground" />
                   )}
                 </button>
-                <span className="truncate text-xs text-muted-foreground">
+                <span className="truncate text-xs leading-none text-muted-foreground">
                   {truncated}
                 </span>
               </div>
@@ -169,7 +166,44 @@ export function ProfileDropdown({ address, profile }: ProfileDropdownProps) {
 
         <DropdownMenuSeparator className="my-0 bg-black/10 dark:bg-white/10" />
 
-        <div className="overflow-hidden rounded-b-lg">
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className="group cursor-pointer rounded-none p-0 text-sm text-muted-foreground focus:bg-white/10 focus:text-foreground data-[state=open]:bg-white/10 data-[state=open]:text-foreground dark:focus:bg-white/10 [&>svg:last-child]:hidden">
+            <div className="flex w-full items-center gap-2.5 px-3 py-2.5">
+              <Globe className="h-4 w-4 shrink-0" />
+              <span className="min-w-0 flex-1 truncate">Switch Network</span>
+              <ChevronRight className="h-4 w-4 shrink-0 opacity-60 group-data-[state=open]:opacity-100" />
+            </div>
+          </DropdownMenuSubTrigger>
+          {/* Portal: the glass panel clips (overflow-hidden + backdrop-filter) anything rendered inside it. */}
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent
+              sideOffset={8}
+              collisionPadding={12}
+              className="min-w-[240px] rounded-xl border border-border bg-card p-1 font-space-grotesk"
+            >
+              <NetworkSwitcherList onNetworkSelected={() => setOpen(false)} />
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
+
+        <DropdownMenuSeparator className="my-0 bg-black/10 dark:bg-white/10" />
+
+        <DropdownMenuItem
+          asChild
+          className="group cursor-pointer rounded-none p-0 text-sm text-muted-foreground focus:bg-white/10 focus:text-foreground dark:focus:bg-white/10"
+        >
+          <Link href="/settings" onClick={() => setOpen(false)}>
+            <div className="flex w-full items-center gap-2.5 px-3 py-2.5">
+              <Settings className="h-4 w-4 shrink-0" />
+              <span className="min-w-0 flex-1 truncate">Settings</span>
+              <ChevronRight className="h-4 w-4 shrink-0 opacity-60" />
+            </div>
+          </Link>
+        </DropdownMenuItem>
+
+        <DropdownMenuSeparator className="my-0 bg-black/10 dark:bg-white/10" />
+
+        <div className="overflow-hidden rounded-b-2xl">
           <HoldSignOutButton
             className="flex cursor-pointer select-none items-center gap-2.5 border-none px-3 py-2.5 text-sm text-red-500/75 outline-none hover:bg-red-500/[0.08] dark:text-red-400/80 dark:hover:bg-red-400/[0.1]"
             icon={<LogOut className="h-4 w-4 shrink-0" />}

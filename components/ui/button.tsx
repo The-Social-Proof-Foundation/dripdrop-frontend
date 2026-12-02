@@ -11,9 +11,9 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: `bg-primary text-primary-foreground hover:bg-[color-mix(in_srgb,var(--primary)_82%,white)] active:bg-[color-mix(in_srgb,var(--primary)_78%,black)] ${press}`,
+        default: `bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80 ${press}`,
         destructive:
-          `bg-destructive text-destructive-foreground hover:bg-[color-mix(in_srgb,var(--destructive)_82%,white)] active:bg-[color-mix(in_srgb,var(--destructive)_78%,black)] ${press}`,
+          `bg-destructive text-destructive-foreground hover:bg-destructive/90 active:bg-destructive/80 ${press}`,
         outline:
           `border border-input bg-background hover:bg-accent hover:text-accent-foreground active:bg-accent/80 ${press}`,
         secondary:

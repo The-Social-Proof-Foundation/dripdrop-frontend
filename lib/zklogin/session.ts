@@ -40,6 +40,8 @@ type Pending = {
 type ZkSession = Pending & {
   address: string
   addressSeed: string
+  /** Normalized issuer of the OAuth token; the account's zkLogin member is (iss, addressSeed). */
+  iss?: string
   proof: ZkProof
 }
 
@@ -60,6 +62,12 @@ export function zkLoginPending(): boolean {
 
 export function zkLoginAddress(): string | null {
   return current?.address ?? null
+}
+
+/** The zkLogin member of the signed-in account, once completeZkLogin has run. */
+export function zkLoginIdentity(): { iss: string; addressSeed: string } | null {
+  if (!current?.iss || !current.addressSeed) return null
+  return { iss: current.iss, addressSeed: current.addressSeed }
 }
 
 export function zkLoginEphemeralKeypair(): Ed25519Keypair | null {
@@ -449,6 +457,7 @@ export async function completeZkLogin(input: { jwt: string; accessToken: string 
     ...active,
     address,
     addressSeed,
+    iss: decoded.iss,
     proof,
   }
   finishPending()
@@ -525,6 +534,7 @@ async function activateLoadedProof(loaded: {
     clock,
     address: loaded.record.address,
     addressSeed: loaded.record.addressSeed,
+    iss: loaded.record.iss,
     proof: restoredProof,
   }
   if (typeof window !== 'undefined') localStorage.setItem(ACCOUNT_FLAG, '1')
@@ -556,6 +566,14 @@ export async function restoreZkLoginSigner(): Promise<boolean> {
 }
 
 export async function zkLoginUserSignature(txBytes: Uint8Array): Promise<string | null> {
+  return zkLoginMemberSignature(txBytes, 'TransactionData')
+}
+
+/** zkLogin member signature (serialized, base64) over transaction bytes or a personal message. */
+export async function zkLoginMemberSignature(
+  bytes: Uint8Array,
+  intent: 'TransactionData' | 'PersonalMessage',
+): Promise<string | null> {
   if (!current) {
     const restored = await restoreZkLoginSignerStatus()
     if (restored === 'expired' || restored === 'invalid' || restored === 'missing') {
@@ -579,7 +597,10 @@ export async function zkLoginUserSignature(txBytes: Uint8Array): Promise<string 
     await discardUnusableProof()
     throw new Error('Sign in again to refresh zkLogin.')
   }
-  const signed = await current.ephemeral.signTransaction(txBytes)
+  const signed =
+    intent === 'TransactionData'
+      ? await current.ephemeral.signTransaction(bytes)
+      : await current.ephemeral.signPersonalMessage(bytes)
   return getZkLoginSignature({
     inputs: {
       proofPoints: current.proof.proofPoints,

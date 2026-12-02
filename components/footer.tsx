@@ -3,7 +3,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { AnimatedThemeToggle } from "@/components/animated-theme-toggle"
-import { NavAppStoreBadge } from "@/components/nav/nav-app-store-badge"
+import { TestFlightBadge } from "@/components/testflight-badge"
 import { ThemeLogo } from "@/components/theme-logo"
 
 function CopyrightBlock({ className }: { className?: string }) {
@@ -59,9 +59,9 @@ export function Footer() {
       </div>
 
       <div className="relative z-10 flex w-full justify-center px-[clamp(1.25rem,4vw,3rem)]">
-        <div className="flex w-full max-w-8xl flex-col pb-8 pt-8 sm:min-h-[196px] sm:pb-6 sm:pt-8">
+        <div className="flex w-full max-w-8xl flex-col pb-16 pt-8 sm:min-h-[320px] sm:pb-10 sm:pt-8">
           {/* Top — logo lockup */}
-          <div className="flex flex-col items-center gap-4 sm:pb-14">
+          <div className="flex flex-col items-center gap-4 sm:pb-20">
             <ThemeLogo type="silhouette" size={32} alt="DripDrop Logo" />
             <ThemeLogo
               type="horizontal"
@@ -82,9 +82,9 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Mobile — centered app store + copyright */}
+          {/* Mobile — centered TestFlight + copyright */}
           <div className="flex flex-col items-center gap-3 pb-1 sm:hidden">
-            <NavAppStoreBadge imageClassName="h-10 w-auto" />
+            <TestFlightBadge />
             <CopyrightBlock className="text-center" />
           </div>
 
@@ -104,12 +104,12 @@ export function Footer() {
             </Link>
           </div>
 
-          {/* Desktop — toggle + app store at edges, legal links at true center */}
+          {/* Desktop — toggle + TestFlight at edges, legal links at true center */}
           <div className="relative mt-auto hidden w-full sm:block">
             <div className="flex items-end justify-between">
               <AnimatedThemeToggle />
               <div className="flex flex-col items-end gap-4">
-                <NavAppStoreBadge imageClassName="h-10 w-auto sm:h-11" />
+                <TestFlightBadge size="lg" />
                 <CopyrightBlock className="text-right" />
               </div>
             </div>

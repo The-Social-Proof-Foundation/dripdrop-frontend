@@ -16,8 +16,11 @@ import {
   beginZkLogin,
   completeZkLogin,
   endZkLoginRuntime,
+  zkLoginIdentity,
   zkLoginPendingRequest,
 } from '@/lib/zklogin/session'
+import { ensureSocialAccount } from '@/lib/account/ensure-social-account'
+import { clearStoredAccount } from '@/lib/account/social-account'
 
 type CallbackTokens = {
   idToken: string
@@ -68,35 +71,25 @@ export async function startZkLoginRedirect(provider: MySocialProvider, returnTo?
 }
 
 /**
- * Persist the zkLogin address on the salt server, then refresh so the session JWT includes
- * `wallet_address`. The API rejects session tokens that omit that claim.
+ * Load or create the session's MySocial account (the {zkLogin, phrase} multisig) and return a
+ * session whose JWT carries the account address as `wallet_address`. The API rejects session
+ * tokens that omit that claim.
  */
-async function sessionWithZkAddress(tokens: CallbackTokens, address: string): Promise<Session> {
+async function sessionWithAccount(oauthSession: Session, tokens: CallbackTokens): Promise<{ session: Session; address: string }> {
+  const identity = zkLoginIdentity()
+  if (!identity) throw new Error('Sign in again to refresh zkLogin.')
+  const { account, accessToken } = await ensureSocialAccount({ accessToken: tokens.accessToken, zkLogin: identity })
+  if (jwtWalletAddress(accessToken) === account.address) {
+    return {
+      session: { ...oauthSession, access_token: accessToken, session_access_token: accessToken },
+      address: account.address,
+    }
+  }
+
+  // An existing account: refresh so the session JWT is minted with the account address.
   if (!tokens.refreshToken) {
     throw new Error('Sign-in did not return a refresh token, so the API session cannot be bound.')
   }
-
-  const saved = await fetch('/api/zklogin/address', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${tokens.accessToken}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ id_token: tokens.idToken }),
-  })
-  if (!saved.ok) {
-    const detail = await saved.text().catch(() => '')
-    throw new Error(
-      detail.trim()
-        ? `Could not bind zkLogin address (${saved.status}): ${detail.trim().slice(0, 200)}`
-        : `Could not bind zkLogin address (${saved.status}).`,
-    )
-  }
-  const derived = (await saved.json()) as { address?: string }
-  if (typeof derived.address === 'string' && derived.address.toLowerCase() !== address.toLowerCase()) {
-    throw new Error('Salt address did not match the zkLogin wallet address.')
-  }
-
   let lastError: unknown = null
   for (let attempt = 0; attempt < 3; attempt++) {
     let refreshed: Session | null
@@ -108,12 +101,13 @@ async function sessionWithZkAddress(tokens: CallbackTokens, address: string): Pr
       continue
     }
     if (!refreshed) throw new Error('Sign in again to refresh zkLogin.')
-    if (jwtWalletAddress(refreshed.session_access_token ?? refreshed.access_token)) return refreshed
-    // Salt may need a beat after /zklogin-address before refresh mints wallet_address.
+    if (jwtWalletAddress(refreshed.session_access_token ?? refreshed.access_token) === account.address) {
+      return { session: refreshed, address: account.address }
+    }
     await delay(400 * (attempt + 1))
   }
   if (lastError instanceof Error) throw lastError
-  throw new Error('Session JWT is missing wallet_address after bind. Sign out and sign in again.')
+  throw new Error('Session is missing the account address. Sign out and sign in again.')
 }
 
 async function storeZkLoginSession(tokens: CallbackTokens): Promise<void> {
@@ -128,12 +122,9 @@ async function storeZkLoginSession(tokens: CallbackTokens): Promise<void> {
   }
   // Refresh needs the tokens in storage; the app only sees the session once it carries an address.
   stageSession(oauthSession)
-  const address = await completeZkLogin({ jwt: tokens.idToken, accessToken: tokens.accessToken })
+  await completeZkLogin({ jwt: tokens.idToken, accessToken: tokens.accessToken })
 
-  const bound =
-    jwtWalletAddress(tokens.accessToken) === address.toLowerCase()
-      ? oauthSession
-      : await sessionWithZkAddress(tokens, address)
+  const { session: bound, address } = await sessionWithAccount(oauthSession, tokens)
   storeSession({
     ...bound,
     user: { ...bound.user, address, email: bound.user?.email ?? tokens.email },
@@ -181,6 +172,7 @@ async function finishZkLoginRedirect(): Promise<void> {
     })
   } catch (err) {
     clearSession()
+    clearStoredAccount()
     endZkLoginRuntime()
     throw err
   } finally {
