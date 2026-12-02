@@ -1,9 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { Check, Copy, Loader2, Share, Ticket } from 'lucide-react'
+import { Check, Copy, Link2, Loader2, Share, Ticket } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import type { InviteCode } from '@/lib/waitlist-types'
+import type { InviteCode, WaitlistUserStatus } from '@/lib/waitlist-types'
 import { truncateAddress } from '@/lib/profile-slug'
 import { useInviteCodes } from '@/hooks/useInviteCodes'
 import { toast } from 'sonner'
@@ -141,8 +141,20 @@ function InviteCodeRow({ invite }: { invite: InviteCode }) {
   )
 }
 
-/** Early-access codes with one Share button: it sends the next unused code plus the referral link. */
-export function InviteSharePanel({ shareUrl = null }: { shareUrl?: string | null }) {
+/**
+ * The profile's one sharing card: waitlist position (while waiting), early-access codes (once
+ * assigned), the referral link with a copy button, and one Share that sends the next unused code
+ * with the link.
+ */
+export function InviteSharePanel({
+  shareUrl = null,
+  positionEstimate = null,
+  waitlistStatus = null,
+}: {
+  shareUrl?: string | null
+  positionEstimate?: number | null
+  waitlistStatus?: WaitlistUserStatus | null
+}) {
   const { invites, activeCount, maxInvites, canManage, isLoading, error } = useInviteCodes(true)
 
   if (isLoading) {
@@ -153,59 +165,78 @@ export function InviteSharePanel({ shareUrl = null }: { shareUrl?: string | null
     )
   }
 
-  if (!canManage) {
-    return null
-  }
+  if (!canManage && !shareUrl) return null
 
   const displayInvites = invites.filter(
     (i) =>
       i.status === 'accepted' ||
-      (i.status === 'pending' &&
-        (!i.expiresAt || new Date(i.expiresAt).getTime() > Date.now())),
+      (i.status === 'pending' && (!i.expiresAt || new Date(i.expiresAt).getTime() > Date.now())),
   )
+  const waiting = waitlistStatus === 'waiting'
+  const nextCode = displayInvites.find((i) => i.status === 'pending')?.inviteCode ?? null
 
-  if (displayInvites.length === 0) {
-    if (!canManage) {
-      return null
-    }
-
-    return (
-      <div className="w-full rounded-xl border border-border bg-card px-4 py-3 text-center">
-        <div className="mb-2 flex items-center justify-center gap-2">
-          <Ticket className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-          <p className="text-sm font-medium text-foreground">Share early access</p>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Your invite codes will show up here once they&apos;re assigned.
-        </p>
-        <InviteShareButton shareUrl={shareUrl} code={null} />
-        {error && <p className="mt-2 text-xs text-red-500">{error}</p>}
-      </div>
-    )
-  }
+  const subtitle =
+    displayInvites.length > 0
+      ? `Give friends a code to skip the waitlist (${activeCount}/${maxInvites} active).`
+      : waiting
+        ? 'Share your link to move up the waitlist.'
+        : 'Share your link to bring friends to DripDrop.'
 
   return (
-    <div className="w-full rounded-xl border border-border bg-card px-4 py-3 text-center">
-      <div className="mb-2 flex items-center justify-center gap-2">
-        <Ticket className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+    <div className="w-full rounded-xl border border-border bg-card px-4 py-4">
+      <div className="flex items-center gap-2">
+        <Ticket className="h-4 w-4 shrink-0 text-muted-foreground" />
         <p className="text-sm font-medium text-foreground">Share early access</p>
+        {waiting && positionEstimate != null && (
+          <span className="ml-auto rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold tabular-nums text-foreground">
+            #{positionEstimate.toLocaleString()} in line
+          </span>
+        )}
       </div>
-      <p className="text-xs text-muted-foreground">
-        Give friends a code to skip the waitlist ({activeCount}/{maxInvites} active)
-      </p>
+      <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p>
 
-      <div className="mt-3 flex flex-col gap-2">
-        {displayInvites.map((invite) => (
-          <InviteCodeRow key={invite.inviteId} invite={invite} />
-        ))}
-      </div>
+      {displayInvites.length > 0 && (
+        <div className="mt-3 flex flex-col gap-2">
+          {displayInvites.map((invite) => (
+            <InviteCodeRow key={invite.inviteId} invite={invite} />
+          ))}
+        </div>
+      )}
 
-      <InviteShareButton
-        shareUrl={shareUrl}
-        code={displayInvites.find((i) => i.status === 'pending')?.inviteCode ?? null}
-      />
+      {shareUrl && <ReferralLinkRow shareUrl={shareUrl} />}
+
+      <InviteShareButton shareUrl={shareUrl} code={nextCode} />
 
       {error && <p className="mt-2 text-xs text-red-500">{error}</p>}
+    </div>
+  )
+}
+
+/** The plain referral link, copyable, for pasting anywhere. */
+function ReferralLinkRow({ shareUrl }: { shareUrl: string }) {
+  const [copied, setCopied] = useState(false)
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(shareUrl)
+    setCopied(true)
+    toast.success('Referral link copied!')
+    setTimeout(() => setCopied(false), 2000)
+  }
+  return (
+    <div className="mt-3 flex items-center gap-2 rounded-lg border border-border/60 bg-background py-1 pl-3 pr-1 dark:bg-background/40">
+      <Link2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+      <p className="min-w-0 flex-1 truncate text-xs text-muted-foreground" title={shareUrl}>
+        {shareUrl.replace(/^https?:\/\//, '')}
+      </p>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="h-8 w-8 shrink-0"
+        aria-label="Copy referral link"
+        onClick={handleCopy}
+      >
+        {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
+      </Button>
     </div>
   )
 }

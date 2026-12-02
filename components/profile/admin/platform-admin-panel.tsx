@@ -34,6 +34,7 @@ import {
   staffSendTestAnnouncement,
   staffSetUserInvites,
   staffSetWaitlistPaused,
+  type AnnouncementPriority,
   type SearchUser,
   type StaffUser,
   type StaffWaitlistConfig,
@@ -178,7 +179,7 @@ function errorText(err: unknown): string {
 }
 
 type HudState = {
-  tone: 'success' | 'failure'
+  tone: 'pending' | 'success' | 'failure'
   title: string
   detail?: string
 } | null
@@ -187,8 +188,8 @@ type HudState = {
 const HUD_SUCCESS_MS = 1600
 
 /**
- * Result HUD shown over a dialog's content: a check that fades away on success, or an error that
- * stays until dismissed. Rendered inside the dialog, since Radix makes everything outside it inert.
+ * Result HUD shown over a dialog's content: a spinner while working, a check that fades away on
+ * success, or an error that stays until dismissed. Rendered inside the dialog, since Radix makes everything outside it inert.
  */
 function useHud() {
   const [state, setState] = useState<HudState>(null)
@@ -198,6 +199,7 @@ function useHud() {
     return () => window.clearTimeout(id)
   }, [state])
   return {
+    pending: (title: string, detail?: string) => setState({ tone: 'pending', title, detail }),
     success: (title: string, detail?: string) => setState({ tone: 'success', title, detail }),
     failure: (title: string, detail?: string) => setState({ tone: 'failure', title, detail }),
     clear: () => setState(null),
@@ -208,9 +210,10 @@ function useHud() {
 function Hud({ state, onDismiss }: { state: HudState; onDismiss: () => void }) {
   if (!state) return null
   const ok = state.tone === 'success'
+  const pending = state.tone === 'pending'
   return (
     <div
-      role={ok ? 'status' : 'alert'}
+      role={state.tone === 'failure' ? 'alert' : 'status'}
       aria-live="assertive"
       className="absolute inset-0 z-20 flex items-center justify-center rounded-2xl bg-background/60 p-6 backdrop-blur-sm animate-in fade-in duration-150"
       onClick={ok ? onDismiss : undefined}
@@ -219,16 +222,26 @@ function Hud({ state, onDismiss }: { state: HudState; onDismiss: () => void }) {
         <span
           className={cn(
             'flex h-14 w-14 items-center justify-center rounded-full',
-            ok ? 'bg-[#34C759]/15 text-[#34C759]' : 'bg-destructive/15 text-destructive',
+            pending
+              ? 'bg-accent text-foreground'
+              : ok
+                ? 'bg-[#34C759]/15 text-[#34C759]'
+                : 'bg-destructive/15 text-destructive',
           )}
         >
-          {ok ? <Check className="h-7 w-7" strokeWidth={3} /> : <X className="h-7 w-7" strokeWidth={3} />}
+          {pending ? (
+            <Loader2 className="h-7 w-7 animate-spin" />
+          ) : ok ? (
+            <Check className="h-7 w-7" strokeWidth={3} />
+          ) : (
+            <X className="h-7 w-7" strokeWidth={3} />
+          )}
         </span>
         <div className="flex flex-col gap-1">
           <p className="text-base font-semibold text-foreground">{state.title}</p>
           {state.detail && <p className="text-xs text-muted-foreground">{state.detail}</p>}
         </div>
-        {!ok && (
+        {state.tone === 'failure' && (
           <Button variant="outline" onClick={onDismiss} className="mt-1 h-9 w-full rounded-xl">
             OK
           </Button>
@@ -809,6 +822,7 @@ function BanDialog({
     }
     setBusy(true)
     setFailure(null)
+    hud.pending(isBan ? 'Banning…' : 'Lifting ban…', 'Signing with your account and waiting for the network.')
     try {
       const input = {
         network: currentNetwork,
@@ -879,6 +893,23 @@ function BanDialog({
 const TITLE_MAX = 120
 const MESSAGE_MAX = 300
 
+/** Most people one test send may reach (the backend enforces the same). */
+const TEST_MAX = 10
+
+const PRIORITIES: { id: AnnouncementPriority; label: string; hint: string }[] = [
+  {
+    id: 'low',
+    label: 'Low',
+    hint: 'Each person gets it at their best time of day, within 12 hours, never during their quiet hours.',
+  },
+  { id: 'normal', label: 'Normal', hint: 'Sends now as a regular push.' },
+  {
+    id: 'urgent',
+    label: 'Urgent',
+    hint: 'Sends now as time-sensitive: it can break through Focus. Save it for real emergencies.',
+  },
+]
+
 type TapTarget = 'none' | 'post' | 'link'
 
 const TAP_TARGETS: { id: TapTarget; label: string }[] = [
@@ -935,9 +966,10 @@ function AnnouncementDialog({
   const [webUrl, setWebUrl] = useState('')
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
-  // Test mode (on by default): send only to one person, so it can be checked on a phone first.
+  const [priority, setPriority] = useState<AnnouncementPriority>('normal')
+  // Test mode (on by default): send only to a few people, so it can be checked on phones first.
   const [testMode, setTestMode] = useState(true)
-  const [testTarget, setTestTarget] = useState<Target | null>(me)
+  const [testTargets, setTestTargets] = useState<Target[]>([me])
 
   // Fresh form each time it opens; keep it while a send is running.
   useEffect(() => {
@@ -949,13 +981,14 @@ function AnnouncementDialog({
     setPostAddress('')
     setWebUrl('')
     setConfirm(false)
+    setPriority('normal')
     setTestMode(true)
-    setTestTarget(me)
+    setTestTargets([me])
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `me` only changes with `sender`
   }, [open, busy, sender])
 
   // Any edit after "Send" asks for the confirmation again.
-  useEffect(() => setConfirm(false), [title, message, imageUrl, tap, postAddress, webUrl, testMode])
+  useEffect(() => setConfirm(false), [title, message, imageUrl, tap, postAddress, webUrl, testMode, priority])
 
   const image = imageUrl.trim()
   const post = postAddress.trim()
@@ -973,15 +1006,22 @@ function AnnouncementDialog({
     !imageError &&
     !targetError &&
     !targetMissing &&
-    (!testMode || Boolean(testTarget))
-  const testName =
-    testTarget?.walletAddress === me.walletAddress
+    (!testMode || testTargets.length > 0)
+  const nameOf = (t: Target) =>
+    t.walletAddress === me.walletAddress
       ? 'yourself'
-      : testTarget?.username
-        ? `@${testTarget.username}`
-        : testTarget
-          ? abbreviateAddress(testTarget.walletAddress, 6, 4)
-          : ''
+      : t.username
+        ? `@${t.username}`
+        : abbreviateAddress(t.walletAddress, 6, 4)
+  const testName = testTargets.length === 1 ? nameOf(testTargets[0]) : `${testTargets.length} people`
+  const addTestTarget = (t: Target) =>
+    setTestTargets((list) =>
+      list.some((x) => x.walletAddress.toLowerCase() === t.walletAddress.toLowerCase()) || list.length >= TEST_MAX
+        ? list
+        : [...list, t],
+    )
+  const removeTestTarget = (wallet: string) =>
+    setTestTargets((list) => list.filter((x) => x.walletAddress.toLowerCase() !== wallet.toLowerCase()))
 
   const payload = () => ({
     title: title.trim(),
@@ -989,20 +1029,38 @@ function AnnouncementDialog({
     ...(image ? { imageUrl: image } : {}),
     ...(tap === 'post' ? { postAddress: post } : {}),
     ...(tap === 'link' ? { webUrl: link } : {}),
+    priority,
   })
 
   const sendTest = async () => {
-    if (!ready || !testTarget) return
+    if (!ready || testTargets.length === 0) return
     setBusy(true)
     try {
-      await staffSendTestAnnouncement({
+      const result = await staffSendTestAnnouncement({
         ...payload(),
-        recipientWallet: testTarget.walletAddress,
+        recipientWallets: testTargets.map((t) => t.walletAddress),
       })
-      hud.success(
-        'Test sent',
-        `Sent to ${testName}. It shows as a push only if their announcement notifications are on.`,
-      )
+      const nameFor = (wallet: string) => {
+        const t = testTargets.find((x) => x.walletAddress.toLowerCase() === wallet.toLowerCase())
+        return t ? nameOf(t) : abbreviateAddress(wallet, 6, 4)
+      }
+      const held = result.sent.filter((r) => r.deliverAt)
+      const notes = [
+        held.length
+          ? `${held.length === result.sent.length ? 'Held' : `${held.length} held`} for their best time (low priority).`
+          : 'Pushes only show for people with announcement notifications on.',
+        ...result.skipped.map(
+          (r) => `${nameFor(r.wallet)}: ${r.reason === 'not_member' ? 'not a DripDrop member' : 'failed'}.`,
+        ),
+      ]
+      if (result.sent.length === 0) {
+        hud.failure('Test not sent', notes.slice(1).join(' ') || 'No one could receive it.')
+      } else {
+        hud.success(
+          result.skipped.length ? `Sent to ${result.sent.length} of ${testTargets.length}` : `Test sent to ${testName}`,
+          notes.join(' '),
+        )
+      }
     } catch (err) {
       hud.failure('Could not send the test', errorText(err))
     } finally {
@@ -1020,7 +1078,10 @@ function AnnouncementDialog({
     setBusy(true)
     try {
       const { sent } = await staffSendAnnouncement(payload())
-      hud.success('Announcement sent', `Delivered to ${sent.toLocaleString()} ${sent === 1 ? 'member' : 'members'}.`)
+      hud.success(
+        priority === 'low' ? 'Announcement scheduled' : 'Announcement sent',
+        `${priority === 'low' ? 'Queued for' : 'Delivered to'} ${sent.toLocaleString()} ${sent === 1 ? 'member' : 'members'}${priority === 'low' ? ', each at their best time' : ''}.`,
+      )
       // Let the HUD play before closing.
       window.setTimeout(() => onOpenChange(false), HUD_SUCCESS_MS)
     } catch (err) {
@@ -1166,6 +1227,32 @@ function AnnouncementDialog({
             {targetError && <StatusLine tone="bad">{targetError}</StatusLine>}
           </div>
 
+          <div className="flex flex-col gap-1.5">
+            <FieldLabel>Priority</FieldLabel>
+            <div className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-card p-1">
+              {PRIORITIES.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setPriority(p.id)}
+                  className={cn(
+                    'h-8 rounded-lg text-xs font-medium transition-colors',
+                    priority === p.id
+                      ? p.id === 'urgent'
+                        ? 'bg-destructive/15 text-destructive'
+                        : 'bg-accent text-foreground'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            <StatusLine tone={priority === 'urgent' ? 'bad' : 'muted'}>
+              {PRIORITIES.find((p) => p.id === priority)?.hint}
+            </StatusLine>
+          </div>
+
           <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3">
             <div className="flex items-center gap-3">
               <div className="min-w-0 flex-1">
@@ -1173,12 +1260,25 @@ function AnnouncementDialog({
                   Test send
                 </label>
                 <p className="text-xs text-muted-foreground">
-                  {testMode ? 'Only the person below gets it.' : 'Turn on to send it to one person first.'}
+                  {testMode
+                    ? `Only the people below get it (up to ${TEST_MAX}).`
+                    : 'Turn on to send it to a few people first.'}
                 </p>
               </div>
               <Switch id="announce-test" checked={testMode} onCheckedChange={setTestMode} className={IOS_SWITCH} />
             </div>
-            {testMode && <UserPicker value={testTarget} onChange={setTestTarget} />}
+            {testMode && (
+              <div className="flex flex-col gap-2">
+                {testTargets.map((t) => (
+                  <UserPicker
+                    key={t.walletAddress}
+                    value={t}
+                    onChange={(v) => !v && removeTestTarget(t.walletAddress)}
+                  />
+                ))}
+                {testTargets.length < TEST_MAX && <UserPicker value={null} onChange={(v) => v && addTestTarget(v)} />}
+              </div>
+            )}
           </div>
 
           <Button variant="default" onClick={send} disabled={!ready || busy} className="h-10 rounded-xl">
@@ -1187,7 +1287,7 @@ function AnnouncementDialog({
                 <Loader2 className="h-4 w-4 animate-spin" /> {testMode ? 'Sending test…' : 'Sending to everyone…'}
               </span>
             ) : testMode ? (
-              testTarget ? (
+              testTargets.length ? (
                 `Send test to ${testName}`
               ) : (
                 'Pick who gets the test'

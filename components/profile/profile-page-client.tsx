@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ProfileTabs } from '@/components/profile/profile-tabs'
 import { ProfileHeader } from '@/components/profile/profile-header'
 import { useMySocialAuth } from '@/hooks/useMySocialAuth'
 import { addressesMatch, getProfilePath, isWalletSlug, usernamesMatch } from '@/lib/profile-slug'
@@ -70,10 +71,10 @@ export function ProfilePageClient({ profileSlug }: ProfilePageClientProps) {
     !!connectedAddress &&
     (addressesMatch(connectedAddress, resolvedAddress) ||
       addressesMatch(connectedAddress, profileSlug) ||
-      usernamesMatch(profileSlug, profile?.username) ||
       usernamesMatch(profileSlug, authProfile?.username) ||
       usernamesMatch(profile?.username, authProfile?.username) ||
-      profileSlug === getProfilePath(connectedAddress, profile).slice(1))
+      // Your own path (your username, else your address), never the visited profile's.
+      profileSlug === getProfilePath(connectedAddress, authProfile).slice(1))
   const walletAddress = resolvedAddress ?? connectedAddress ?? ''
 
   if (isLoading) {
@@ -113,6 +114,7 @@ export function ProfilePageClient({ profileSlug }: ProfilePageClientProps) {
           walletAddress={walletAddress}
           isOwnProfile={isOwnProfile}
         />
+      <ProfileTabs wallet={walletAddress} isOwn={isOwnProfile} />
     </main>
   )
 }

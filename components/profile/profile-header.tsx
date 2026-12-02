@@ -3,10 +3,8 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useState, type MouseEvent } from 'react'
-import { Check, Copy, Link2, Loader2, MapPin } from 'lucide-react'
-import { toast } from 'sonner'
+import { Check, Copy, Link2, MapPin } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { useMySocialAuth } from '@/hooks/useMySocialAuth'
 import { PlatformAdminPanel } from '@/components/profile/admin/platform-admin-panel'
 import { useReferralShare } from '@/hooks/useReferralShare'
@@ -127,127 +125,41 @@ function ProfileAboutLinks({
   )
 }
 
-function ApprovedProfileSection({
+function ProfileShareSection({
   profile,
   profileLoading,
   shareUrl,
   shareLoading,
+  positionEstimate,
+  waitlistStatus,
 }: {
   profile: MySocialProfile | null
   profileLoading?: boolean
   shareUrl: string | null
   shareLoading?: boolean
+  positionEstimate: number | null
+  waitlistStatus: WaitlistUserStatus | null
 }) {
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-4">
       <ProfileHint profile={profile} isLoading={profileLoading} />
 
-      {/* One card, one Share: it sends the next unused code with the referral link. */}
-      <InviteSharePanel shareUrl={shareLoading ? null : shareUrl} />
-    </div>
-  )
-}
-
-function ReferralShareBanner({
-  shareUrl,
-  isLoading,
-  positionEstimate,
-  waitlistStatus,
-}: {
-  shareUrl: string | null
-  isLoading: boolean
-  positionEstimate: number | null
-  waitlistStatus: WaitlistUserStatus | null
-}) {
-  const [copied, setCopied] = useState(false)
-  const isOnWaitlist =
-    waitlistStatus === 'waiting' || waitlistStatus === 'approved'
-  const showWaitlistPosition =
-    waitlistStatus === 'waiting' && positionEstimate != null
-
-  const handleCopy = async () => {
-    if (!shareUrl) return
-    await navigator.clipboard.writeText(shareUrl)
-    setCopied(true)
-    toast.success('Referral link copied!')
-    setTimeout(() => setCopied(false), 2000)
-  }
-
-  if (isLoading) {
-    return (
-      <div className="flex w-full max-w-md items-center justify-center py-3">
-        <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-      </div>
-    )
-  }
-
-  if (waitlistStatus === 'approved') {
-    return null
-  }
-
-  if (!isOnWaitlist) {
-    return (
-      <Button
-        asChild
-        size="lg"
-        className="h-12 px-8 rounded-full text-base font-semibold font-sans bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg"
-      >
-        <Link href="/waitlist">Join the Waitlist</Link>
-      </Button>
-    )
-  }
-
-  if (!shareUrl) {
-    return (
-      <div className="flex w-full max-w-md items-center justify-center py-3">
-        <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-      </div>
-    )
-  }
-
-  return (
-    <div className="w-full max-w-md rounded-xl border border-border bg-card px-4 py-3">
-      {showWaitlistPosition && (
-        <>
-          <div className="flex items-center justify-between gap-3 text-xs">
-            <span className="text-muted-foreground">Estimated waitlist position</span>
-            <span className="font-semibold tabular-nums text-foreground">
-              #{positionEstimate.toLocaleString()}
-            </span>
-          </div>
-          <div className="-mx-4 my-3 border-t border-border/60" />
-        </>
-      )}
-
-      <div className="mb-2 flex items-center gap-2">
-        <Link2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-        <p className="text-xs font-medium text-foreground">
-          Share your referral link
-        </p>
-      </div>
-      <p className="mb-2.5 text-xs text-muted-foreground">
-        Share your link to move up the waitlist
-      </p>
-      <div className="flex gap-2">
-        <Input
-          readOnly
-          value={shareUrl}
-          className="h-9 bg-background/80 text-xs"
-        />
+      {waitlistStatus === 'none' && !shareLoading ? (
         <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="h-9 w-9 shrink-0"
-          onClick={handleCopy}
+          asChild
+          size="lg"
+          className="h-12 rounded-full bg-primary px-8 font-sans text-base font-semibold text-primary-foreground shadow-lg hover:bg-primary/90"
         >
-          {copied ? (
-            <Check className="h-4 w-4 text-green-500" />
-          ) : (
-            <Copy className="h-4 w-4" />
-          )}
+          <Link href="/waitlist">Join the Waitlist</Link>
         </Button>
-      </div>
+      ) : (
+        // One card: waitlist position, invite codes, referral link and one Share.
+        <InviteSharePanel
+          shareUrl={shareLoading ? null : shareUrl}
+          positionEstimate={positionEstimate}
+          waitlistStatus={waitlistStatus}
+        />
+      )}
     </div>
   )
 }
@@ -316,11 +228,11 @@ export function ProfileHeader({
         </div>
       </div>
 
-      {/* Profile body — overlaps cover */}
-      <div
-        className="relative mx-auto max-w-2xl px-4 pb-8"
-        style={{ marginTop: '-88px' }}
-      >
+      {/*
+        Profile body: pulled up so the avatar's middle sits on the cover's bottom edge.
+        Offset = half the avatar (175 / 185 / 200px) + the cover's 12px bottom padding + the 32px pt-8.
+      */}
+      <div className="relative mx-auto -mt-[131.5px] max-w-2xl px-4 pb-8 lg:-mt-[136.5px] xl:-mt-[144px]">
         <div className="flex flex-col items-center pt-8 pb-4">
           {/* Avatar, then the identity text block. */}
           <div className="flex flex-col items-center gap-3">
@@ -450,18 +362,11 @@ export function ProfileHeader({
           {viewingOwnProfile && sessionAddress && <PlatformAdminPanel wallet={sessionAddress} />}
 
           {viewingOwnProfile && (
-            <ApprovedProfileSection
+            <ProfileShareSection
               profile={profile}
               profileLoading={isLoading}
               shareUrl={shareUrl}
               shareLoading={waitlistLoading}
-            />
-          )}
-
-          {viewingOwnProfile && waitlistStatus && waitlistStatus !== 'approved' && (
-            <ReferralShareBanner
-              shareUrl={shareUrl}
-              isLoading={waitlistLoading}
               positionEstimate={positionEstimate}
               waitlistStatus={waitlistStatus}
             />

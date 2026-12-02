@@ -123,12 +123,12 @@ export interface ExecuteTransactionWithSmartGasParams {
 }
 
 /**
- * Epochs are ~60s on localnet. Protocol 112 signs `ValidDuring` (min/max epoch + chain + nonce).
- * The SDK default is only `currentEpoch … currentEpoch+1`, so a create+register that crosses an
- * epoch — or a retry of the same digest — is rejected as `Transaction Expired { k#… }`.
- * A wider window plus a fresh nonce keeps Enable trading and reviewed quotes executable.
+ * Protocol 112 signs `ValidDuring` (min/max epoch + chain + nonce). Validators reject a window wider
+ * than one epoch ("max_epoch must be at most min_epoch + 1"), so the window is `current … current+1`.
+ * What this adds over the SDK default is a fresh nonce: each retry gets its own digest instead of
+ * being rejected as a replay.
  */
-export const TX_EXPIRATION_EPOCHS = 10;
+export const TX_EXPIRATION_EPOCHS = 1;
 
 /** How many times a submission is rebuilt after the chain rejects it as stale. */
 export const MAX_SUBMISSION_ATTEMPTS = 2;
@@ -151,11 +151,14 @@ export function isTransientSubmissionError(error: unknown): boolean {
  */
 export async function applyTransactionExpiration(tx: Transaction, client: MySoJsonRpcClient): Promise<void> {
   try {
-    const [{ epoch }, chainIdentifier] = await Promise.all([
+    // `ValidDuring.chain` is the genesis checkpoint digest (base58). `getChainIdentifier()` only
+    // returns its first 4 bytes as hex, which fails to serialize ("Unknown letter 0").
+    const [{ epoch }, genesis] = await Promise.all([
       client.getLatestMySoSystemState(),
-      client.getChainIdentifier(),
+      client.getCheckpoint({ id: '0' }),
     ]);
     const current = Number(epoch);
+    const chainIdentifier = genesis?.digest;
     if (!Number.isSafeInteger(current) || current < 0) return;
     if (typeof chainIdentifier !== 'string' || !chainIdentifier.trim()) return;
     tx.setExpiration({

@@ -11,9 +11,9 @@
  */
 
 import gql from 'graphql-tag'
-import type { Transaction } from '@socialproof/myso/transactions'
+import { Transaction } from '@socialproof/myso/transactions'
 
-import { executeAccountTransaction, SOCIAL_PACKAGE } from '@/lib/chain/account-tx'
+import { executeAccountTransaction, rpcClient, SOCIAL_PACKAGE } from '@/lib/chain/account-tx'
 
 import { dripdropPlatformAddress } from '@/lib/dripdrop-platform'
 import { createMySoGraphQLClient } from '@/lib/myso-graphql-client'
@@ -213,16 +213,21 @@ export function unbanWalletOnChain(input: { network: NetworkType; sender: string
   })
 }
 
-/** Is `wallet` currently banned on DripDrop, per chain state. */
+/**
+ * Is `wallet` currently banned on DripDrop. Reads the block list itself (`block_list::is_blocked`
+ * with the platform as blocker) through a dry run, so it is right the moment the ban lands. The
+ * GraphQL `platformUserAccess.isBlocked` flag is not used: the indexer only fills it from the old
+ * platform block event, not the `UserBlockEvent` that bans emit now, so it stays false.
+ */
 export async function isWalletBannedOnChain(wallet: string, network: NetworkType): Promise<boolean> {
-  const platform = dripdropPlatformAddress(network)
-  const result = await createMySoGraphQLClient(network).query({
-    query: gql`
-      query PlatformBanState($platform: ID!, $user: MySoAddress!) {
-        platformUserAccess(platform: $platform, user: $user) { isBlocked }
-      }
-    `,
-    variables: { platform, user: wallet },
+  const { blockList, platform } = await moderationObjects(network)
+  const tx = new Transaction()
+  tx.moveCall({
+    target: `${SOCIAL_PACKAGE}::block_list::is_blocked`,
+    arguments: [tx.object(blockList), tx.pure.address(platform), tx.pure.address(wallet)],
   })
-  return Boolean((result.data as { platformUserAccess?: { isBlocked?: boolean } | null }).platformUserAccess?.isBlocked)
+  const result = await rpcClient(network).devInspectTransactionBlock({ sender: wallet, transactionBlock: tx })
+  if (result.error) throw new Error(result.error)
+  const bytes = result.results?.[0]?.returnValues?.[0]?.[0]
+  return Array.isArray(bytes) && bytes[0] === 1
 }

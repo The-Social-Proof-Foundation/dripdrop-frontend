@@ -280,9 +280,17 @@ export function staffRunWaitlistBatch(): Promise<{ admitted: string[]; skipped?:
   return apiFetch('/staff/waitlist/run-batch', { method: 'POST', auth: true, body: JSON.stringify({ force: true }) })
 }
 
+/**
+ * - `low`: each person gets it at their best time (send-time optimization), never in quiet hours.
+ * - `normal`: now, as a regular push.
+ * - `urgent`: now, as a time-sensitive push that can break through Focus.
+ */
+export type AnnouncementPriority = 'low' | 'normal' | 'urgent'
+
 export type StaffAnnouncement = {
   title: string
   message: string
+  priority?: AnnouncementPriority
   imageUrl?: string
   /** On-chain post the push opens. */
   postAddress?: string
@@ -298,10 +306,17 @@ export function staffSendAnnouncement(input: StaffAnnouncement): Promise<{ sent:
   return apiFetch('/staff/announcement', { method: 'POST', auth: true, body: JSON.stringify(input) })
 }
 
-/** Sends the announcement to one wallet only, to check it before broadcasting. */
+export type TestAnnouncementResult = {
+  /** `deliverAt` is set when a low-priority push is held for the person's best time. */
+  sent: { wallet: string; deliverAt: string | null }[]
+  /** `not_member` (not an active DripDrop member) or `failed`. */
+  skipped: { wallet: string; reason: string }[]
+}
+
+/** Sends the announcement to a few wallets only (at most 10), to check it before broadcasting. */
 export function staffSendTestAnnouncement(
-  input: StaffAnnouncement & { recipientWallet: string },
-): Promise<{ sent: number; recipientWallet: string }> {
+  input: StaffAnnouncement & { recipientWallets: string[] },
+): Promise<TestAnnouncementResult> {
   return apiFetch('/staff/announcement/test', { method: 'POST', auth: true, body: JSON.stringify(input) })
 }
 
@@ -381,4 +396,64 @@ export async function fetchHiddenBadgeIds(wallet: string): Promise<string[]> {
 /** `POST /images/direct-upload`: a one-time Cloudflare Images upload URL. */
 export function requestImageUploadTicket(): Promise<{ uploadURL: string; draftId: string; variants?: string[] }> {
   return apiFetch('/images/direct-upload', { method: 'POST', auth: true })
+}
+
+/** Sends the session token when there is one, so lists can carry viewer flags; works signed out. */
+async function apiFetchOptionalAuth<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const token = await getApiAccessToken().catch(() => null)
+  return apiFetch<T>(path, {
+    ...init,
+    headers: { ...(init.headers as Record<string, string>), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  })
+}
+
+/** One tile of a profile's post grid (`GET /post/:wallet` and friends), as the iOS grid reads it. */
+export interface ProfileGridPost {
+  postAddress: string
+  shareUrl?: string | null
+  description?: string | null
+  previewImage?: string | null
+  loopCount?: number | null
+  postType?: string | null
+  hasLiked?: boolean | null
+  hasBookmarked?: boolean | null
+}
+
+export interface ProfilePostsPage {
+  posts: ProfileGridPost[]
+  pagination: { totalCount: number; hasNextPage: boolean }
+}
+
+/** Which authored list to load: the iOS profile tabs (bookmarks are the signed-in viewer's own). */
+export type ProfilePostList = 'posts' | 'reposts' | 'replies' | 'bookmarks'
+
+/** A profile's DripDrop posts, page by page, newest first. */
+export function fetchProfilePosts(
+  list: ProfilePostList,
+  wallet: string,
+  page: number,
+  limit = 24,
+  signal?: AbortSignal,
+): Promise<ProfilePostsPage> {
+  const path =
+    list === 'posts'
+      ? `/post/${encodeURIComponent(wallet)}`
+      : list === 'bookmarks'
+        ? '/post/bookmarks'
+        : `/post/${list}/${encodeURIComponent(wallet)}`
+  const query = `?page=${page}&limit=${limit}&sort=timestamp`
+  if (list === 'bookmarks') return apiFetch<ProfilePostsPage>(`${path}${query}`, { auth: true, signal })
+  return apiFetchOptionalAuth<ProfilePostsPage>(`${path}${query}`, { signal })
+}
+
+export interface PriceQuote {
+  token: string
+  priceUsd: number
+  percentChange24h: number | null
+}
+
+/** USD quotes for native tokens (`mysocial`, `bitcoin`, `ethereum`), from the backend's price cache. */
+export async function fetchPriceQuotes(symbols: string[]): Promise<Record<string, PriceQuote>> {
+  const { quotes } = await apiFetch<{ quotes: PriceQuote[] }>(`/price?symbols=${symbols.join(',')}`)
+  return Object.fromEntries(quotes.map((q) => [q.token, q]))
 }
