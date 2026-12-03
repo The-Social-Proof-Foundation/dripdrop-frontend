@@ -6,6 +6,7 @@ import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ProfileTabs } from '@/components/profile/profile-tabs'
 import { ProfileHeader } from '@/components/profile/profile-header'
+import { useOpenInApp } from '@/components/share/open-in-dripdrop'
 import { useMySocialAuth } from '@/hooks/useMySocialAuth'
 import { addressesMatch, getProfilePath, isWalletSlug, usernamesMatch } from '@/lib/profile-slug'
 import { resolveProfileFromSlug, type MySocialProfile } from '@/lib/profile-utils'
@@ -76,6 +77,11 @@ export function ProfilePageClient({ profileSlug }: ProfilePageClientProps) {
       // Your own path (your username, else your address), never the visited profile's.
       profileSlug === getProfilePath(connectedAddress, authProfile).slice(1))
   const walletAddress = resolvedAddress ?? connectedAddress ?? ''
+  const viewedWallet = resolvedAddress ?? (isWalletSlug(profileSlug) ? profileSlug : '')
+  const profileDeepLink = /^0x[a-fA-F0-9]{64}$/.test(viewedWallet)
+    ? `dripdrop://profile?walletAddress=${viewedWallet.toLowerCase()}`
+    : null
+  useOpenInApp(profileDeepLink)
 
   if (isLoading) {
     return (

@@ -2,21 +2,28 @@
 
 import { useEffect } from 'react'
 
-export function OpenInDripDrop({ href }: { href: string }) {
+/** One attempt per link, so coming back to Safari does not loop. */
+export function useOpenInApp(href: string | null) {
   useEffect(() => {
+    if (!href) return
     const ua = navigator.userAgent || ''
-    const ios =
-      /iPad|iPhone|iPod/.test(ua) ||
+    const mobile =
+      /iPad|iPhone|iPod|Android/i.test(ua) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-    if (!ios) return
+    if (!mobile) return
+    const key = `dripdrop-autopen:${href}`
     try {
-      if (sessionStorage.getItem('dripdrop-autopen') === '1') return
-      sessionStorage.setItem('dripdrop-autopen', '1')
+      if (sessionStorage.getItem(key) === '1') return
+      sessionStorage.setItem(key, '1')
     } catch {
       /* private mode */
     }
-    window.location.replace(href)
+    window.location.href = href
   }, [href])
+}
+
+export function OpenInDripDrop({ href }: { href: string }) {
+  useOpenInApp(href)
 
   return (
     <a
@@ -27,3 +34,4 @@ export function OpenInDripDrop({ href }: { href: string }) {
     </a>
   )
 }
+
