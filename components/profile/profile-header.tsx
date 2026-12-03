@@ -232,8 +232,8 @@ export function ProfileHeader({
         Profile body: pulled up so the avatar's middle sits on the cover's bottom edge.
         Offset = half the avatar (175 / 185 / 200px) + the cover's 12px bottom padding + the 32px pt-8.
       */}
-      <div className="relative mx-auto -mt-[131.5px] max-w-2xl px-4 pb-8 lg:-mt-[136.5px] xl:-mt-[144px]">
-        <div className="flex flex-col items-center pt-8 pb-4">
+      <div className="relative mx-auto -mt-[131.5px] max-w-2xl px-4 pb-2 lg:-mt-[136.5px] xl:-mt-[144px]">
+        <div className="flex flex-col items-center pt-8">
           {/* Avatar, then the identity text block. */}
           <div className="flex flex-col items-center gap-3">
             {/* Avatar: same SPT reservation ring as the mysocial.network profile, not clickable. */}
@@ -341,7 +341,7 @@ export function ProfileHeader({
           </div>
 
           {/* Stats: Following | Followers | Posts, as on iOS. */}
-          <div className="mb-12 mt-6 flex items-center justify-center divide-x divide-border">
+          <div className="mb-6 mt-6 flex items-center justify-center divide-x divide-border">
             <ProfileStat
               label="Following"
               value={profile?.following_count ?? 0}

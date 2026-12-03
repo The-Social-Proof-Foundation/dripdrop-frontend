@@ -190,26 +190,23 @@ export function EditProfileSection() {
             </span>
           )}
         </ImagePicker>
-        <div className="flex items-end gap-4 px-4 pb-4">
+        <div className="flex flex-col items-center gap-2 px-4 pb-4">
           <ImagePicker
             kind="avatar"
             busy={uploading === 'avatar'}
             onPick={pickImage}
-            className="relative -mt-10 shrink-0 rounded-full ring-4 ring-card"
+            className="relative -mt-14 shrink-0 rounded-full ring-4 ring-card"
           >
             {fields.avatar ? (
               // eslint-disable-next-line @next/next/no-img-element -- user image on any host
-              <img src={fields.avatar} alt="" className="h-20 w-20 rounded-full border border-border object-cover" />
+              <img src={fields.avatar} alt="" className="h-28 w-28 rounded-full border border-border object-cover" />
             ) : (
-              <span className="flex h-20 w-20 items-center justify-center rounded-full border border-border bg-muted text-2xl font-semibold text-muted-foreground">
+              <span className="flex h-28 w-28 items-center justify-center rounded-full border border-border bg-muted text-3xl font-semibold text-muted-foreground">
                 {(fields.name || profile.username || '?').charAt(0).toUpperCase()}
               </span>
             )}
           </ImagePicker>
-          <div className="flex min-w-0 flex-col gap-1 pb-1">
-            <span className="truncate text-base font-semibold leading-none text-foreground">{fields.name || 'Your name'}</span>
-            {profile.username && <span className="truncate text-sm leading-none text-muted-foreground">@{profile.username}</span>}
-          </div>
+          <span className="text-sm text-muted-foreground">Update profile image</span>
         </div>
       </div>
 

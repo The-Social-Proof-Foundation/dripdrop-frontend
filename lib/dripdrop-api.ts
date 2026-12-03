@@ -254,6 +254,19 @@ export function fetchStaffUser(wallet: string): Promise<StaffUser> {
   return apiFetch<StaffUser>(`/staff/users/${staffWallet(wallet)}`, { auth: true })
 }
 
+/** Stores the ban category and note before the staff member signs the chain ban. */
+export function staffRecordBanReason(
+  wallet: string,
+  reasonCode: string,
+  detail: string,
+): Promise<{ ok: boolean }> {
+  return apiFetch(`/staff/bans/${staffWallet(wallet)}`, {
+    method: 'POST',
+    auth: true,
+    body: JSON.stringify({ reasonCode, detail }),
+  })
+}
+
 /** Lets the wallet past the waitlist now (works before they've signed up). */
 export function staffApproveUser(wallet: string): Promise<unknown> {
   return apiFetch(`/staff/waitlist/users/${staffWallet(wallet)}/approve`, { method: 'POST', auth: true })

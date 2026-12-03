@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState, type ComponentType } from 'react'
 import { motion } from 'framer-motion'
-import { Bookmark, LayoutGrid, Repeat2, Reply, Wallet } from 'lucide-react'
+import { Ban, Bookmark, Hourglass, LayoutGrid, Wallet } from 'lucide-react'
 
 import { ProfileHoldings } from '@/components/profile/profile-holdings'
 import { ProfilePostsGrid } from '@/components/profile/profile-posts-grid'
@@ -11,12 +11,10 @@ import { useNetwork } from '@/lib/network-context'
 import { fetchPlatformMembership, type PlatformMembership } from '@/lib/platform-membership'
 import { cn } from '@/lib/utils'
 
-type TabId = ProfilePostList | 'holdings'
+type TabId = Extract<ProfilePostList, 'posts' | 'bookmarks'> | 'holdings'
 
 const TABS: { id: TabId; label: string; icon: ComponentType<{ className?: string }>; ownOnly?: boolean }[] = [
   { id: 'posts', label: 'Posts', icon: LayoutGrid },
-  { id: 'reposts', label: 'Reposts', icon: Repeat2 },
-  { id: 'replies', label: 'Replies', icon: Reply },
   { id: 'bookmarks', label: 'Bookmarks', icon: Bookmark, ownOnly: true },
   { id: 'holdings', label: 'Holdings', icon: Wallet },
 ]
@@ -43,14 +41,15 @@ export function ProfileTabs({ wallet, isOwn }: { wallet: string; isOwn: boolean 
       cancelled = true
     }
   }, [wallet, currentNetwork])
-  const tabs = TABS.filter((t) => isOwn || !t.ownOnly)
+  const tabs = TABS.filter((t) => {
+    if (!isOwn && t.ownOnly) return false
+    // No bookmarks until they've joined. Hidden while membership is still loading so the tab doesn't flash.
+    if (t.id === 'bookmarks' && membership !== 'member' && membership !== 'banned') return false
+    return true
+  })
   const baseActive: TabId = tabs.some((t) => t.id === tab) ? tab : 'posts'
 
-  // Not joined (or banned): no DripDrop posts exist, so the post tabs are disabled and Holdings
-  // is the one open tab. While membership loads, everything stays enabled.
-  const joined = membership !== 'not_member' && membership !== 'banned'
-  const isDisabled = (id: TabId) => !joined && id !== 'holdings'
-  const active = isDisabled(baseActive) ? 'holdings' : baseActive
+  const active = baseActive
 
   return (
     <section className="mx-auto w-full max-w-2xl">
@@ -64,12 +63,10 @@ export function ProfileTabs({ wallet, isOwn }: { wallet: string; isOwn: boolean 
               aria-selected={active === t.id}
               aria-label={t.label}
               title={t.label}
-              disabled={isDisabled(t.id)}
               onClick={() => setTab(t.id)}
               className={cn(
                 'relative flex h-7 flex-1 items-center justify-center rounded-full transition-colors duration-200',
                 active === t.id ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
-                'disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:text-muted-foreground',
               )}
             >
               {/* The pill slides from the old tab to the new one (shared layout animation). */}
@@ -89,13 +86,15 @@ export function ProfileTabs({ wallet, isOwn }: { wallet: string; isOwn: boolean 
       <div className="mt-4">
         {active === 'holdings' ? (
           <ProfileHoldings wallet={wallet} />
-        ) : membership === null ? (
+        ) : active === 'posts' && membership === null ? (
           // Hold the grid until membership is known so it never flashes for non-members.
           <div className="grid grid-cols-3 gap-[3px]" aria-busy>
             {Array.from({ length: 9 }, (_, i) => (
               <div key={i} className="aspect-[2/3] animate-pulse bg-muted" />
             ))}
           </div>
+        ) : active === 'posts' && (membership === 'not_member' || membership === 'banned') ? (
+          <MembershipNotice membership={membership} isOwn={isOwn} />
         ) : (
           <ProfilePostsGrid wallet={wallet} list={active} isOwn={isOwn} />
         )}
@@ -104,3 +103,33 @@ export function ProfileTabs({ wallet, isOwn }: { wallet: string; isOwn: boolean 
   )
 }
 
+
+/** The Posts tab for a profile that can't post on DripDrop: not joined yet, or banned. */
+function MembershipNotice({ membership, isOwn }: { membership: 'not_member' | 'banned'; isOwn: boolean }) {
+  if (membership === 'banned') {
+    return (
+      <div className="flex flex-col items-center px-8 py-16 text-center">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/15 px-3 py-1 text-sm font-semibold text-red-500">
+          <Ban className="h-4 w-4" />
+          Banned
+        </span>
+        <p className="mt-3 max-w-xs text-sm text-muted-foreground">
+          {isOwn ? "You've been banned from DripDrop." : 'This account has been banned from DripDrop.'}
+        </p>
+      </div>
+    )
+  }
+  return (
+    <div className="flex flex-col items-center px-8 py-16 text-center">
+      <Hourglass className="h-9 w-9 text-muted-foreground" strokeWidth={1.75} />
+      <p className="mt-3 text-base font-semibold text-foreground">
+        {isOwn ? "You haven't joined DripDrop yet" : "Hasn't joined DripDrop yet"}
+      </p>
+      <p className="mt-1 max-w-xs text-sm text-muted-foreground">
+        {isOwn
+          ? "Once you're admitted from the waitlist and join, your posts will show up here."
+          : 'Their posts will show up here once they join DripDrop.'}
+      </p>
+    </div>
+  )
+}

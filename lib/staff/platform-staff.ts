@@ -17,6 +17,7 @@ import { executeAccountTransaction, rpcClient, SOCIAL_PACKAGE } from '@/lib/chai
 
 import { dripdropPlatformAddress } from '@/lib/dripdrop-platform'
 import { createMySoGraphQLClient } from '@/lib/myso-graphql-client'
+import { getApiAccessToken } from '@/lib/mysocial-session'
 import type { NetworkType } from '@/lib/network-utils'
 
 export type PlatformPermission =
@@ -179,12 +180,76 @@ async function executeModeration(
   }
 }
 
+const BAN_REASON_CODES = new Set([
+  'spam',
+  'harassment',
+  'nsfw',
+  'violence',
+  'hate',
+  'ip',
+  'self_harm',
+  'other',
+])
+
+/**
+ * Stores the category and note before the chain call. `block_platform_wallet` has no reason
+ * argument, so the backend is the only place the banned person can read what they did.
+ */
+async function saveBanReason(wallet: string, reasonCode: string, detail: string): Promise<void> {
+  const token = await getApiAccessToken()
+  if (!token) throw new Error('Not authenticated')
+  const res = await fetch(`/api/backend/staff/bans/${encodeURIComponent(wallet.trim().toLowerCase())}`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ reasonCode, detail }),
+  })
+  const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string }
+  if (!res.ok) {
+    throw new Error(data.error || data.message || `Could not save the ban reason (${res.status})`)
+  }
+}
+
+/** Push and email go out here. The indexer often never classifies the block event as a platform ban. */
+async function sendBanNotice(wallet: string, txDigest: string): Promise<void> {
+  const token = await getApiAccessToken()
+  if (!token) throw new Error('Not authenticated')
+  const res = await fetch(`/api/backend/staff/bans/${encodeURIComponent(wallet.trim().toLowerCase())}/notify`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ txDigest }),
+  })
+  const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string }
+  if (!res.ok) {
+    throw new Error(data.error || data.message || 'The ban landed, but the notice did not send.')
+  }
+}
+
 /**
  * Bans `target` from DripDrop: `social_graph::block_platform_wallet`, which blocks the wallet as
  * the platform and drops its follows with the platform. Signed by the staff member.
+ * `reasonCode` is one of the report categories; `detail` is the optional note they will see.
  */
-export function banWalletOnChain(input: { network: NetworkType; sender: string; target: string }): Promise<string> {
-  return executeModeration(input.network, input.sender, (tx, o) => {
+export async function banWalletOnChain(input: {
+  network: NetworkType
+  sender: string
+  target: string
+  reasonCode: string
+  detail?: string
+}): Promise<string> {
+  const reasonCode = input.reasonCode.trim()
+  if (!BAN_REASON_CODES.has(reasonCode)) {
+    throw new Error('Choose what this account did wrong.')
+  }
+  await saveBanReason(input.target, reasonCode, (input.detail ?? '').trim())
+  const digest = await executeModeration(input.network, input.sender, (tx, o) => {
     tx.moveCall({
       target: `${SOCIAL_PACKAGE}::social_graph::block_platform_wallet`,
       arguments: [
@@ -196,11 +261,13 @@ export function banWalletOnChain(input: { network: NetworkType; sender: string; 
       ],
     })
   })
+  await sendBanNotice(input.target, digest)
+  return digest
 }
 
-/** Lifts a DripDrop ban: `platform::unblock_wallet`. */
-export function unbanWalletOnChain(input: { network: NetworkType; sender: string; target: string }): Promise<string> {
-  return executeModeration(input.network, input.sender, (tx, o) => {
+/** Lifts a DripDrop ban: `platform::unblock_wallet`, then sends the unban push. */
+export async function unbanWalletOnChain(input: { network: NetworkType; sender: string; target: string }): Promise<string> {
+  const digest = await executeModeration(input.network, input.sender, (tx, o) => {
     tx.moveCall({
       target: `${SOCIAL_PACKAGE}::platform::unblock_wallet`,
       arguments: [
@@ -211,6 +278,26 @@ export function unbanWalletOnChain(input: { network: NetworkType; sender: string
       ],
     })
   })
+  await sendUnbanNotice(input.target, digest)
+  return digest
+}
+
+async function sendUnbanNotice(wallet: string, txDigest: string): Promise<void> {
+  const token = await getApiAccessToken()
+  if (!token) throw new Error('Not authenticated')
+  const res = await fetch(`/api/backend/staff/bans/${encodeURIComponent(wallet.trim().toLowerCase())}/unnotify`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ txDigest }),
+  })
+  const data = (await res.json().catch(() => ({}))) as { error?: string; message?: string }
+  if (!res.ok) {
+    throw new Error(data.error || data.message || 'The ban was lifted, but the notice did not send.')
+  }
 }
 
 /**

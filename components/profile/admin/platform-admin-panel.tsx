@@ -4,6 +4,7 @@ import { useEffect, useState, type ComponentType, type ReactNode } from 'react'
 import {
   Ban,
   Check,
+  ChevronDown,
   ChevronRight,
   Clock,
   Loader2,
@@ -338,7 +339,15 @@ function mergeTargets(extra: Target | null, rows: Target[]): Target[] {
  * Pick the person an action is for: search by name or @username, or paste a wallet address
  * (which works for wallets that haven't signed up yet). Used by every admin dialog.
  */
-function UserPicker({ value, onChange }: { value: Target | null; onChange: (target: Target | null) => void }) {
+function UserPicker({
+  value,
+  onChange,
+  badge,
+}: {
+  value: Target | null
+  onChange: (target: Target | null) => void
+  badge?: ReactNode
+}) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<Target[]>([])
   const [loading, setLoading] = useState(false)
@@ -397,6 +406,7 @@ function UserPicker({ value, onChange }: { value: Target | null; onChange: (targ
     return (
       <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-3 py-2.5">
         <TargetIdentity target={shown} />
+        {badge}
         <button
           type="button"
           onClick={() => onChange(null)}
@@ -777,6 +787,17 @@ function WaitlistDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
   )
 }
 
+const BAN_REASONS: { id: string; label: string }[] = [
+  { id: 'spam', label: 'Spam' },
+  { id: 'harassment', label: 'Harassment or bullying' },
+  { id: 'nsfw', label: 'Nudity or sexual content' },
+  { id: 'violence', label: 'Violence or dangerous acts' },
+  { id: 'hate', label: 'Hate speech' },
+  { id: 'ip', label: 'Intellectual property' },
+  { id: 'self_harm', label: 'Self-harm or suicide' },
+  { id: 'other', label: 'Something else' },
+]
+
 function BanDialog({
   mode,
   sender,
@@ -795,12 +816,16 @@ function BanDialog({
   const [busy, setBusy] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
+  const [reasonCode, setReasonCode] = useState('')
+  const [note, setNote] = useState('')
   const self = target?.walletAddress.toLowerCase() === sender.toLowerCase()
 
   useEffect(() => {
     setBanned(null)
     setConfirm(false)
     setFailure(null)
+    setReasonCode('')
+    setNote('')
     if (!target) return
     let cancelled = false
     isWalletBannedOnChain(target.walletAddress, currentNetwork)
@@ -816,6 +841,10 @@ function BanDialog({
 
   const run = async () => {
     if (!target) return
+    if (isBan && !reasonCode) {
+      setFailure('Choose what they did wrong.')
+      return
+    }
     if (isBan && !confirm) {
       setConfirm(true)
       return
@@ -824,12 +853,21 @@ function BanDialog({
     setFailure(null)
     hud.pending(isBan ? 'Banning…' : 'Lifting ban…', 'Signing with your account and waiting for the network.')
     try {
-      const input = {
-        network: currentNetwork,
-        sender,
-        target: target.walletAddress,
+      if (isBan) {
+        await banWalletOnChain({
+          network: currentNetwork,
+          sender,
+          target: target.walletAddress,
+          reasonCode,
+          detail: note.trim(),
+        })
+      } else {
+        await unbanWalletOnChain({
+          network: currentNetwork,
+          sender,
+          target: target.walletAddress,
+        })
       }
-      await (isBan ? banWalletOnChain(input) : unbanWalletOnChain(input))
       hud.success(isBan ? 'User banned' : 'Ban lifted')
       setBanned(isBan)
     } catch (err) {
@@ -850,20 +888,75 @@ function BanDialog({
       title={isBan ? 'Ban a user' : 'Lift a ban'}
       description={
         isBan
-          ? 'Blocks the wallet from DripDrop on chain and removes its follows with the platform. You sign it with your account.'
+          ? 'Blocks the wallet from DripDrop on chain. Tell them what they did wrong — that reason is what they see.'
           : 'Unblocks the wallet on chain. You sign it with your account.'
       }
     >
-      <UserPicker value={target} onChange={setTarget} />
+      <UserPicker
+        value={target}
+        onChange={setTarget}
+        badge={
+          target && !self && banned !== null ? (
+            <span
+              className={cn(
+                'shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium',
+                banned
+                  ? 'border-destructive/40 text-destructive'
+                  : 'border-border text-muted-foreground',
+              )}
+            >
+              {banned ? 'Banned' : 'Not banned'}
+            </span>
+          ) : null
+        }
+      />
       {target && self && <StatusLine tone="bad">You can&apos;t {isBan ? 'ban' : 'unban'} yourself.</StatusLine>}
-      {target && !self && banned !== null && (
-        <StatusLine tone={banned ? 'bad' : 'muted'}>{banned ? 'Banned on DripDrop.' : 'Not banned.'}</StatusLine>
+      {isBan && (
+        <>
+          <FieldLabel htmlFor="ban-reason">What they did wrong</FieldLabel>
+          <div className="relative">
+            <select
+              id="ban-reason"
+              value={reasonCode}
+              onChange={(event) => {
+                setReasonCode(event.target.value)
+                setConfirm(false)
+              }}
+              className={cn(
+                'h-10 w-full appearance-none rounded-xl border border-input bg-background pl-3 pr-10 text-sm outline-none focus:outline-none focus-visible:outline-none',
+                reasonCode ? 'text-foreground' : 'text-muted-foreground',
+              )}
+            >
+              <option value="">Choose a reason</option>
+              {BAN_REASONS.map((reason) => (
+                <option key={reason.id} value={reason.id} className="text-foreground">
+                  {reason.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          </div>
+          <FieldLabel htmlFor="ban-note" hint={`${note.length}/280`}>
+            What happened
+          </FieldLabel>
+          <Textarea
+            id="ban-note"
+            value={note}
+            maxLength={280}
+            onChange={(event) => {
+              setNote(event.target.value)
+              setConfirm(false)
+            }}
+            placeholder="Optional. Shown to them in their own words."
+            className="min-h-20 rounded-xl focus-visible:ring-0 focus-visible:ring-offset-0"
+          />
+        </>
       )}
       {failure && <StatusLine tone="bad">{failure}</StatusLine>}
       <Button
         variant={isBan ? 'destructive' : 'default'}
         onClick={run}
-        disabled={!target || self || busy || alreadyDone}
+        disabled={!target || self || busy || alreadyDone || (isBan && !reasonCode)}
         className="h-10 rounded-xl"
       >
         {busy ? (
