@@ -22,13 +22,13 @@ export function useOpenInApp(href: string | null) {
   }, [href])
 }
 
-export function OpenInDripDrop({ href }: { href: string }) {
+export function OpenInDripDrop({ href, className = '' }: { href: string; className?: string }) {
   useOpenInApp(href)
 
   return (
     <a
       href={href}
-      className="absolute bottom-[18%] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/45 bg-white/55 px-5 py-3.5 text-[17px] font-semibold text-neutral-900 backdrop-blur-xl"
+      className={`absolute left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/70 bg-white/70 px-4 py-3 text-base font-semibold text-neutral-900 shadow-lg backdrop-blur-xl ${className || 'bottom-[18%]'}`}
     >
       Open in DripDrop
     </a>
