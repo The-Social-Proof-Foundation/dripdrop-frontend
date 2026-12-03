@@ -37,7 +37,8 @@ function previewTitle(preview: SharePreview | null): string {
   const name = preview?.name ?? ''
   const username = preview?.username ?? ''
   const metric = preview?.sptMetric ?? ''
-  return [name, username, metric].filter(Boolean).join(' | ') || 'DripDrop'
+  const identity = [name, username].filter(Boolean).join(metric ? ' ' : ' | ')
+  return [identity, metric].filter(Boolean).join(' | ') || 'DripDrop'
 }
 
 async function indexerPreview(wallet: string): Promise<SharePreview | null> {

@@ -21,16 +21,6 @@ function absoluteImage(value: unknown): string | null {
   return null
 }
 
-function authorName(user: Record<string, unknown> | null): string {
-  const full = user?.fullName
-  if (typeof full === 'string' && full.trim()) return full.trim()
-  const username = user?.username
-  if (typeof username === 'string' && username.trim()) {
-    return `@${username.trim().replace(/^@/, '')}`
-  }
-  return 'DripDrop'
-}
-
 export function isSharePostId(value: string): boolean {
   return POST_ID.test(value.trim())
 }
@@ -52,15 +42,10 @@ export async function loadPostShare(
     const response = await fetch(`${base}${path}?format=json`, { next: { revalidate: 60 } })
     if (!response.ok) return null
     const data = (await response.json()) as Record<string, unknown>
-    const user =
-      data.user && typeof data.user === 'object' ? (data.user as Record<string, unknown>) : null
-    const name = authorName(user)
     const caption = typeof data.description === 'string' ? data.description.trim() : ''
     const metric = typeof data.sptMetric === 'string' ? data.sptMetric.trim() : ''
-    const baseTitle = comment ? `Comment on ${name}'s post · DripDrop` : `${name} on DripDrop`
-    const title = metric ? `${baseTitle} | ${metric}` : baseTitle
-    const description =
-      caption || (comment ? `Comment on ${name}'s post on DripDrop` : `Watch ${name} on DripDrop`)
+    const title = [metric, caption].filter(Boolean).join(' | ') || 'DripDrop'
+    const description = caption || title
     const shareUrl = `https://dripdrop.social${path}`
     const deepLink = comment
       ? `dripdrop://p/${postId}/c/${encodeURIComponent(comment)}`
