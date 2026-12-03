@@ -56,7 +56,9 @@ export async function loadPostShare(
       data.user && typeof data.user === 'object' ? (data.user as Record<string, unknown>) : null
     const name = authorName(user)
     const caption = typeof data.description === 'string' ? data.description.trim() : ''
-    const title = comment ? `Comment on ${name}'s post · DripDrop` : `${name} on DripDrop`
+    const metric = typeof data.sptMetric === 'string' ? data.sptMetric.trim() : ''
+    const baseTitle = comment ? `Comment on ${name}'s post · DripDrop` : `${name} on DripDrop`
+    const title = metric ? `${baseTitle} | ${metric}` : baseTitle
     const description =
       caption || (comment ? `Comment on ${name}'s post on DripDrop` : `Watch ${name} on DripDrop`)
     const shareUrl = `https://dripdrop.social${path}`

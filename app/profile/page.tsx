@@ -10,6 +10,7 @@ type SharePreview = {
   username: string | null
   bio: string | null
   image: string | null
+  sptMetric: string | null
 }
 
 function absoluteImage(value: unknown): string | null {
@@ -34,7 +35,8 @@ function handle(value: unknown): string | null {
 function previewTitle(preview: SharePreview | null): string {
   const name = preview?.name ?? ''
   const username = preview?.username ?? ''
-  return [name, username].filter(Boolean).join(' ') || 'DripDrop'
+  const metric = preview?.sptMetric ?? ''
+  return [name, username, metric].filter(Boolean).join(' | ') || 'DripDrop'
 }
 
 async function indexerPreview(wallet: string): Promise<SharePreview | null> {
@@ -54,7 +56,7 @@ async function indexerPreview(wallet: string): Promise<SharePreview | null> {
       const image = absoluteImage(data.profile_photo ?? data.profilePhoto)
       if (!name && !username && !image) continue
       const bio = typeof data.bio === 'string' ? data.bio.trim() : ''
-      return { name, username, bio: bio || null, image }
+      return { name, username, bio: bio || null, image, sptMetric: null }
     } catch {
       continue
     }
@@ -78,23 +80,24 @@ async function apiPreview(wallet: string): Promise<SharePreview | null> {
     const name = fullName(data)
     const username = handle(data.username)
     const image = absoluteImage(data.previewImage)
-    if (!name && !username && !image) return null
     const bio = typeof data.bio === 'string' ? data.bio.trim() : ''
-    return { name, username, bio: bio || null, image }
+    const metric = typeof data.sptMetric === 'string' ? data.sptMetric.trim() : ''
+    if (!name && !username && !image && !metric) return null
+    return { name, username, bio: bio || null, image, sptMetric: metric || null }
   } catch {
     return null
   }
 }
 
 async function loadPreview(wallet: string): Promise<SharePreview | null> {
-  const fromIndexer = await indexerPreview(wallet)
-  const fromApi = fromIndexer?.name && fromIndexer.username ? null : await apiPreview(wallet)
+  const [fromIndexer, fromApi] = await Promise.all([indexerPreview(wallet), apiPreview(wallet)])
   if (!fromIndexer && !fromApi) return null
   return {
     name: fromIndexer?.name ?? fromApi?.name ?? null,
     username: fromIndexer?.username ?? fromApi?.username ?? null,
     bio: fromIndexer?.bio ?? fromApi?.bio ?? null,
     image: fromIndexer?.image ?? fromApi?.image ?? null,
+    sptMetric: fromApi?.sptMetric ?? null,
   }
 }
 
