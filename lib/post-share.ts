@@ -6,6 +6,13 @@ export type PostSharePreview = {
   image: string | null
   deepLink: string
   shareUrl: string
+  handle: string
+  postedLabel: string
+  caption: string
+  likeCount: number
+  commentCount: number
+  shareCount: number
+  metric: string
 }
 
 function apiBase(): string | null {
@@ -44,8 +51,14 @@ export async function loadPostShare(
     const data = (await response.json()) as Record<string, unknown>
     const caption = typeof data.description === 'string' ? data.description.trim() : ''
     const metric = typeof data.sptMetric === 'string' ? data.sptMetric.trim() : ''
+    const user = data.user && typeof data.user === 'object' ? (data.user as Record<string, unknown>) : null
+    const username = typeof user?.username === 'string' ? user.username.trim().replace(/^@/, '') : ''
     const title = [metric, caption].filter(Boolean).join(' | ') || 'DripDrop'
     const description = caption || title
+    const count = (value: unknown) => {
+      const n = Number(value)
+      return Number.isFinite(n) ? n : 0
+    }
     const shareUrl = `https://dripdrop.social${path}`
     const deepLink = comment
       ? `dripdrop://p/${postId}/c/${encodeURIComponent(comment)}`
@@ -56,6 +69,13 @@ export async function loadPostShare(
       image: absoluteImage(data.previewImage),
       deepLink,
       shareUrl,
+      handle: username ? `@${username}` : '',
+      postedLabel: typeof data.postedLabel === 'string' ? data.postedLabel : '',
+      caption,
+      likeCount: count(data.likeCount),
+      commentCount: count(data.commentCount),
+      shareCount: count(data.shareCount),
+      metric,
     }
   } catch {
     return null
