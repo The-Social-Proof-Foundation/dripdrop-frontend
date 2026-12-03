@@ -59,7 +59,7 @@ export function Footer() {
       </div>
 
       <div className="relative z-10 flex w-full justify-center px-[clamp(1.25rem,4vw,3rem)]">
-        <div className="flex w-full max-w-8xl flex-col pb-16 pt-8 sm:min-h-[320px] sm:pb-10 sm:pt-8">
+        <div className="flex w-full max-w-8xl flex-col pb-[4.8rem] pt-[2.4rem] sm:min-h-[384px] sm:pb-12 sm:pt-[2.4rem]">
           {/* Top — logo lockup */}
           <div className="flex flex-col items-center gap-4 sm:pb-20">
             <ThemeLogo type="silhouette" size={32} alt="DripDrop Logo" />

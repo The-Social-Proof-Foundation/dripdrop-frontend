@@ -72,7 +72,7 @@ export function ProfileDropdown({ address, profile }: ProfileDropdownProps) {
   }
 
   return (
-    <DropdownMenu open={open} onOpenChange={handleOpenChange}>
+    <DropdownMenu modal={false} open={open} onOpenChange={handleOpenChange}>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
@@ -83,18 +83,25 @@ export function ProfileDropdown({ address, profile }: ProfileDropdownProps) {
         </button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent asChild align="end" sideOffset={8}>
+      <DropdownMenuContent
+        asChild
+        align="end"
+        sideOffset={8}
+        onOpenAutoFocus={(event) => event.preventDefault()}
+        onCloseAutoFocus={(event) => event.preventDefault()}
+      >
         <LiquidGlassMaterial
           shape="card"
           radius="rounded-2xl"
           tintStrength="strong"
+          lightEdge="hairline"
           className="z-50 w-[min(100vw-1.5rem,330px)] rounded-2xl p-0"
         >
         <DropdownMenuItem asChild className="rounded-none p-0 focus:bg-transparent data-[highlighted]:bg-transparent">
           <Link
             href={profilePath}
             onClick={() => setOpen(false)}
-            className="flex w-full cursor-pointer select-none items-center gap-3 rounded-t-2xl px-3 py-2.5 outline-none hover:bg-white/10 focus:bg-white/10 dark:hover:bg-white/10"
+            className="flex w-full cursor-pointer select-none items-center gap-3 rounded-t-2xl px-3 py-2.5 outline-none hover:bg-black/[0.06] focus:bg-black/[0.06] dark:hover:bg-white/10 dark:focus:bg-white/10"
           >
             <ProfileNavAvatar profile={profile} preset="navDropdown" />
             {/* leading-none on every line so the flex gap is the only space between them. */}
@@ -140,7 +147,7 @@ export function ProfileDropdown({ address, profile }: ProfileDropdownProps) {
           disabled={!shareUrl || referralLoading}
           onSelect={(e) => e.preventDefault()}
           onClick={handleCopyReferral}
-          className="group cursor-pointer rounded-none p-0 text-sm text-muted-foreground focus:bg-white/10 focus:text-foreground data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 dark:focus:bg-white/10"
+          className="group cursor-pointer rounded-none p-0 text-sm text-muted-foreground hover:bg-black/[0.06] focus:bg-black/[0.06] focus:text-foreground data-[highlighted]:bg-black/[0.06] data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 dark:hover:bg-white/10 dark:focus:bg-white/10 dark:data-[highlighted]:bg-white/10"
         >
           <div className="flex w-full items-center gap-2.5 px-3 py-2.5">
             <Link2 className="h-4 w-4 shrink-0" />
@@ -167,7 +174,7 @@ export function ProfileDropdown({ address, profile }: ProfileDropdownProps) {
         <DropdownMenuSeparator className="my-0 bg-black/10 dark:bg-white/10" />
 
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger className="group cursor-pointer rounded-none p-0 text-sm text-muted-foreground focus:bg-white/10 focus:text-foreground data-[state=open]:bg-white/10 data-[state=open]:text-foreground dark:focus:bg-white/10 [&>svg:last-child]:hidden">
+          <DropdownMenuSubTrigger className="group cursor-pointer rounded-none p-0 text-sm text-muted-foreground hover:bg-black/[0.06] focus:bg-black/[0.06] focus:text-foreground data-[highlighted]:bg-black/[0.06] data-[state=open]:bg-black/[0.06] data-[state=open]:text-foreground dark:hover:bg-white/10 dark:focus:bg-white/10 dark:data-[highlighted]:bg-white/10 dark:data-[state=open]:bg-white/10 [&>svg:last-child]:hidden">
             <div className="flex w-full items-center gap-2.5 px-3 py-2.5">
               <Globe className="h-4 w-4 shrink-0" />
               <span className="min-w-0 flex-1 truncate">Switch Network</span>
@@ -190,7 +197,7 @@ export function ProfileDropdown({ address, profile }: ProfileDropdownProps) {
 
         <DropdownMenuItem
           asChild
-          className="group cursor-pointer rounded-none p-0 text-sm text-muted-foreground focus:bg-white/10 focus:text-foreground dark:focus:bg-white/10"
+          className="group cursor-pointer rounded-none p-0 text-sm text-muted-foreground hover:bg-black/[0.06] focus:bg-black/[0.06] focus:text-foreground data-[highlighted]:bg-black/[0.06] dark:hover:bg-white/10 dark:focus:bg-white/10 dark:data-[highlighted]:bg-white/10"
         >
           <Link href="/settings" onClick={() => setOpen(false)}>
             <div className="flex w-full items-center gap-2.5 px-3 py-2.5">

@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useState } from 'react'
 import Link from 'next/link'
+import { ArrowRight, Ticket } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useMySocialAuth } from '@/hooks/useMySocialAuth'
 import {
@@ -146,21 +147,25 @@ export function HomeWaitlistCta() {
   const { label, href: baseHref } = resolveCta(state)
   const href = useReferralHref(baseHref)
   const isLoading = authLoading || state === 'loading'
+  const Icon = state === 'waiting' ? Ticket : ArrowRight
 
   // Approved: Get Started and TestFlight in one white capsule.
   if (state === 'approved') return <TestFlightBadge size="pill" />
 
   // Still finding out (and nothing cached): hold the space rather than guess "Join the Waitlist".
-  if (isLoading && state === 'loading') return <div aria-hidden className="h-12 w-48" />
+  if (isLoading && state === 'loading') return <div aria-hidden className="h-12 w-44" />
 
   return (
     <Button
       asChild
       size="lg"
       disabled={isLoading}
-      className="h-12 px-8 rounded-full text-base font-semibold font-sans bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg disabled:opacity-70"
+      className="h-12 gap-2 rounded-full px-5 text-base font-semibold font-sans bg-primary text-primary-foreground shadow-lg transition-[transform,background-color] duration-150 ease-out hover:scale-[1.04] hover:bg-primary/90 active:scale-[0.96] motion-reduce:transform-none disabled:opacity-70"
     >
-      <Link href={href}>{isLoading ? 'Join the Waitlist' : label}</Link>
+      <Link href={href}>
+        <Icon className="h-4 w-4" aria-hidden />
+        {isLoading ? 'Join the Waitlist' : label}
+      </Link>
     </Button>
   )
 }

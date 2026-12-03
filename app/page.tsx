@@ -1,11 +1,13 @@
 "use client"
 
-// Spline backdrop is disabled for now (see the commented block in the hero).
+// The older Hana Spline scene is still commented out in the hero. The live header
+// is the static cover photo below it.
 // import { useState } from "react"
 // import Script from "next/script"
 import { Footer } from "@/components/footer"
 import { HeroIntro } from "@/components/home/hero-intro"
 import { PhoneFan } from "@/components/home/phone-showcase"
+import { ScrollHint } from "@/components/home/scroll-hint"
 import { FeatureBento } from "@/components/home/feature-bento"
 import { ScrollSmootherWrapper } from "@/components/scroll-smoother"
 
@@ -18,9 +20,9 @@ export default function Home() {
   return (
     <ScrollSmootherWrapper>
       {/* --spline-h: height of the Spline backdrop. --phone-h: height of the hero phones (they fade out at the bottom). */}
-      <main className="relative min-h-screen [--phone-h:min(78vh,100vw,820px)] [--spline-h:76vh]">
-        {/* Hero: Spline backdrop hugging the top, content and phones flowing over it */}
-        <div className="relative w-full overflow-x-clip">
+      <main className="relative min-h-screen [--phone-h:min(46vh,520px)] [--spline-h:76vh]">
+        {/* Hero fills the first screen. Copy sits up top; the phones rest on the bottom edge. */}
+        <div className="relative flex min-h-screen w-full flex-col overflow-x-clip">
           {/* Spline backdrop: disabled for now. To bring it back, uncomment this, the imports and the
               state above, and restore the headline padding below to
               pt-[clamp(186px,calc(var(--spline-h)*0.4-64px),236px)] (it clears the scene's logo).
@@ -52,16 +54,30 @@ export default function Home() {
             />
           ) : null}
           */}
-          
-          {/* Content over the Spline scene (the text and button animate in; the phones don't) */}
-          <div className="relative flex flex-col pointer-events-none">
-            <div className="relative z-10 flex flex-col items-center px-4 pt-36 text-center md:pt-44">
+
+          {/* Cover banner. The nav floats over the top of it. */}
+          <img
+            src="/dripdrop-cover.jpg"
+            alt=""
+            className="pointer-events-none block h-64 w-full select-none object-fill [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.72)_18%,transparent_78%)] sm:h-80 md:h-96"
+          />
+
+          {/* Content under the cover (the text and button animate in; the phones don't) */}
+          <div className="relative -mt-40 flex flex-1 flex-col pointer-events-none sm:-mt-52 md:-mt-64">
+            <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 text-center">
               {/* Headline, subheader and CTA with the GSAP intro */}
               <HeroIntro />
             </div>
 
-            {/* Mockups: full size, fading into the page at the bottom. */}
-            <PhoneFan className="mt-14 h-[calc(var(--phone-h)*0.85)] md:mt-16" />
+            <div className="flex flex-col items-center">
+              <PhoneFan />
+            </div>
+          </div>
+          <div
+            className="pointer-events-none absolute inset-x-0 z-20 -translate-y-full"
+            style={{ top: 'calc(100dvh - 2.5dvh)' }}
+          >
+            <ScrollHint />
           </div>
         </div>
 

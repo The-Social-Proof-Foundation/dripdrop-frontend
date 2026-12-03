@@ -1,11 +1,12 @@
 'use client'
 
-import { useRef, type ReactNode } from 'react'
+import { useRef, type PointerEvent, type ReactNode, type SyntheticEvent } from 'react'
 import { gsap } from 'gsap'
 import { SplitText } from 'gsap/SplitText'
 import { useGSAP } from '@gsap/react'
 
 import { HomeWaitlistCta } from '@/components/waitlist/home-waitlist-cta'
+import { AlphaCountdown } from '@/components/home/alpha-countdown'
 import { getVideoDurationLabel } from '@/lib/video-config'
 import { cn } from '@/lib/utils'
 
@@ -18,8 +19,7 @@ gsap.registerPlugin(SplitText, useGSAP)
  * - MEMOJIS: 1 to 3 Memoji avatars (png with transparency). Until an image is set, its emoji stands in.
  */
 const HERO_CLIPS: { src: string | null; poster?: string; placeholder: string }[] = [
-  // After "Short-Form".
-  { src: null, placeholder: 'from-pink-500 via-fuchsia-500 to-violet-500' },
+  { src: '/hero-clip.mp4', placeholder: 'from-[#9835EB] to-[#2938DC]' },
 ]
 
 const MEMOJIS: { src?: string; emoji: string; bg: string }[] = [
@@ -45,7 +45,14 @@ export function HeroIntro() {
 
       mm.add('(prefers-reduced-motion: reduce)', () => {
         gsap.set('[data-hero-underline]', { strokeDashoffset: 0 })
-        gsap.to(root.current, { autoAlpha: 1, duration: 0.6, ease: 'power1.out' })
+        gsap.to(root.current, {
+          autoAlpha: 1,
+          duration: 0.6,
+          ease: 'power1.out',
+          onComplete: () => {
+            if (root.current) root.current.dataset.heroReady = '1'
+          },
+        })
       })
 
       mm.add('(prefers-reduced-motion: no-preference)', (ctx) => {
@@ -53,7 +60,9 @@ export function HeroIntro() {
 
         // Measure the subheader's lines after fonts load, so breaks match the real font.
         // ctx.add keeps the async-built timeline in this context, so it is reverted on unmount.
-        document.fonts.ready.then(() => ctx.add(() => {
+        document.fonts.ready.then(() => {
+          if (!root.current?.isConnected) return
+          ctx.add(() => {
           const el = root.current
           if (!el) return
           // The headline is pre-split in markup: every word and media piece sits in its own box
@@ -64,7 +73,12 @@ export function HeroIntro() {
           const emoji = el.querySelector<HTMLElement>('[data-hero-emoji]')
           sub = SplitText.create('[data-hero-sub]', { type: 'lines', mask: 'lines' })
 
-          const tl = gsap.timeline({ delay: 0.05 })
+          const tl = gsap.timeline({
+            delay: 0.05,
+            onComplete: () => {
+              el.dataset.heroReady = '1'
+            },
+          })
           tl.set(el, { autoAlpha: 1 })
             .from(pieces, {
               yPercent: 110,
@@ -123,18 +137,26 @@ export function HeroIntro() {
               .to(emoji, { rotate: 0, duration: 0.15, ease: 'back.out(3)' })
           }
 
-          // Placeholder clip: drifting colour and a progress bar, like a looping video.
           // Placeholder player: only its progress bar moves, like a looping video.
           gsap.fromTo(
             '[data-hero-clip-bar]',
             { scaleX: 0 },
             { scaleX: 1, duration: 4, ease: 'none', repeat: -1, transformOrigin: '0% 50%' },
           )
-        }))
 
-        return () => {
-          sub?.revert()
-        }
+          return () => {
+            const instance = sub
+            sub = undefined
+            const element = instance?.elements?.[0]
+            if (!instance || !element?.isConnected) return
+            try {
+              instance.revert()
+            } catch {
+              // React may already have detached the line wrappers.
+            }
+          }
+        })
+        })
       })
     },
     { scope: root },
@@ -142,13 +164,15 @@ export function HeroIntro() {
 
   return (
     <div ref={root} className="invisible flex flex-col items-center">
-      <div className="mb-7">
+      <div className="mb-4 flex w-full flex-col items-center">
+        <AlphaCountdown />
         <h1
           data-hero-title
           aria-label="The Most Fun Short-Form Social Video Economy"
-          className="pointer-events-auto mx-auto max-w-5xl select-text font-sans text-4xl font-semibold leading-[1.12] tracking-tight text-foreground sm:text-5xl md:text-6xl xl:text-7xl"
+          className="pointer-events-auto mx-auto w-full max-w-5xl select-text font-sans text-[clamp(1.15rem,calc((100vw-2.75rem)/15.5),4.5rem)] font-semibold leading-[1.12] tracking-tight text-foreground"
         >
           <span aria-hidden>
+            <span className="block whitespace-nowrap">
             <Piece>The</Piece>{' '}
             <Piece>
               <span className="relative inline-block">
@@ -157,13 +181,19 @@ export function HeroIntro() {
                   aria-hidden
                   viewBox="0 0 180 24"
                   preserveAspectRatio="none"
-                  className="pointer-events-none absolute -bottom-[0.14em] left-[-0.04em] h-[0.26em] w-[calc(100%+0.08em)] overflow-visible text-pink-500"
+                  className="pointer-events-none absolute -bottom-[0.14em] left-[-0.04em] h-[0.26em] w-[calc(100%+0.08em)] overflow-visible"
                 >
+                  <defs>
+                    <linearGradient id="hero-brand-underline" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#9835EB" />
+                      <stop offset="100%" stopColor="#2938DC" />
+                    </linearGradient>
+                  </defs>
                   <path
                     data-hero-underline
                     d="M4 14 C 22 4, 34 22, 52 12 S 82 4, 100 13 S 130 22, 148 11 S 170 6, 176 10"
                     fill="none"
-                    stroke="currentColor"
+                    stroke="url(#hero-brand-underline)"
                     strokeWidth={5}
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -183,43 +213,56 @@ export function HeroIntro() {
               </span>
             </Piece>
             <Piece className="ml-[0.1em]">
-              <span data-hero-emoji className="inline-block text-[0.85em] leading-none">
-                🥳
+              <span
+                onPointerEnter={(event) =>
+                  nudge(event.currentTarget, { y: -10, scale: 1.18 }, { y: 0, scale: 1 })
+                }
+                className="inline-block cursor-pointer"
+              >
+                <span data-hero-emoji className="inline-block text-[0.85em] leading-none">
+                  🥳
+                </span>
               </span>
             </Piece>{' '}
             <Piece>Short-Form</Piece>{' '}
             <Piece>
               <HeroClip index={0} />
             </Piece>
-            {/* Line break on wider screens; on phones the pieces wrap on their own. */}
-            <span className="sm:hidden"> </span>
-            <br className="hidden sm:inline" />
-            <Piece>
-              <MemojiStack />
-            </Piece>{' '}
-            <Piece>Social</Piece> <Piece>Video</Piece>{' '}
-            <Piece>
-              <span
-                data-hero-economy
-                className="inline-block rounded-[0.2em] bg-pink-500 px-[0.2em] pb-[0.1em] pt-[0.02em] leading-[1.02] text-white"
-              >
-                Economy
-              </span>
-            </Piece>
+            </span>
+            <span className="block whitespace-nowrap">
+              <Piece>
+                <MemojiStack />
+              </Piece>{' '}
+              <Piece>Social</Piece> <Piece>Video</Piece>{' '}
+              <Piece>
+                <span
+                  data-hero-economy
+                  onPointerEnter={(event) =>
+                    nudge(event.currentTarget, { rotate: -7, scale: 1.06 }, { rotate: -2.5, scale: 1 })
+                  }
+                  className="inline-block cursor-pointer rounded-[0.2em] bg-gradient-to-r from-[#9835EB] to-[#2938DC] px-[0.2em] pb-[0.1em] pt-[0.02em] leading-[1.02] text-white"
+                >
+                  Economy
+                </span>
+              </Piece>
+            </span>
           </span>
         </h1>
 
         <p
           data-hero-sub
-          className="pointer-events-auto mx-auto mt-5 max-w-sm select-text font-sans text-sm font-semibold text-muted-foreground md:max-w-xl md:text-base lg:max-w-2xl"
+          className="pointer-events-auto mx-auto mt-5 select-text px-2 font-sans text-sm font-semibold text-muted-foreground [text-wrap:pretty] sm:text-base"
         >
-          We&apos;re building the most fun {getVideoDurationLabel()} video economy, all on-chain.{' '}
-          <br className="hidden md:inline" />
-          Featuring Social Proof Tokens, fair ownership, & unlimited ways to earn.
+          <span className="block sm:whitespace-nowrap">
+            We&apos;re building the most fun {getVideoDurationLabel()} video economy, all on-chain.
+          </span>
+          <span className="block sm:whitespace-nowrap">
+            Featuring Social Proof Tokens, fair ownership, & unlimited ways to earn.
+          </span>
         </p>
       </div>
 
-      <div data-hero-cta className="pointer-events-auto flex flex-col items-center gap-4">
+      <div data-hero-cta className="pointer-events-auto flex flex-col items-center gap-4 pb-10">
         <HomeWaitlistCta />
       </div>
     </div>
@@ -240,31 +283,60 @@ function Piece({ children, className }: { children: ReactNode; className?: strin
   )
 }
 
-/** Mini vertical video player after "Short-Form". */
+/** A short hover motion that waits until the intro has finished, and does not replay it. */
+function nudge(el: HTMLElement, peak: gsap.TweenVars, rest: gsap.TweenVars) {
+  if (!el.closest('[data-hero-ready]') || el.dataset.hovering === '1') return
+  el.dataset.hovering = '1'
+  const clear = () => {
+    delete el.dataset.hovering
+  }
+  gsap
+    .timeline({ onComplete: clear, onInterrupt: clear })
+    .to(el, { ...peak, duration: 0.16, ease: 'power2.out' })
+    .to(el, { ...rest, duration: 0.3, ease: 'back.out(2.2)' })
+}
+
+/** Mini player after "Short-Form": the clip loops, and a bar along the bottom tracks each play. */
 function HeroClip({ index }: { index: number }) {
   const clip = HERO_CLIPS[index] ?? HERO_CLIPS[0]
+  const barRef = useRef<HTMLSpanElement>(null)
+
+  const onTimeUpdate = (event: SyntheticEvent<HTMLVideoElement>) => {
+    const video = event.currentTarget
+    const bar = barRef.current
+    if (!bar || !video.duration) return
+    bar.style.transform = `scaleX(${video.currentTime / video.duration})`
+  }
+
   return (
     <span
       aria-hidden
-      className="relative block h-[0.95em] w-[0.56em] overflow-hidden rounded-[0.12em] shadow-md ring-1 ring-foreground/10"
+      onPointerEnter={(event) =>
+        nudge(event.currentTarget, { scale: 1.14, y: '0.02em' }, { scale: 1, y: '0.12em' })
+      }
+      className="relative block h-[0.95em] w-[0.56em] translate-y-[0.12em] cursor-pointer overflow-hidden rounded-[0.12em] shadow-md ring-1 ring-foreground/10"
     >
       {clip.src ? (
-        <video
-          src={clip.src}
-          poster={clip.poster}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          className="h-full w-full object-cover"
-        />
+        <>
+          <video
+            src={clip.src}
+            poster={clip.poster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            onTimeUpdate={onTimeUpdate}
+            className="h-full w-full object-cover object-center"
+          />
+          <span className="pointer-events-none absolute inset-x-[0.06em] bottom-[0.06em] h-[0.045em] overflow-hidden rounded-full bg-white/35">
+            <span ref={barRef} className="block h-full w-full origin-left scale-x-0 rounded-full bg-white" />
+          </span>
+        </>
       ) : (
         <>
-          <span
-            className={cn('absolute inset-0 bg-gradient-to-br', clip.placeholder)}
-          />
-          <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 border-y-[0.08em] border-l-[0.13em] border-y-transparent border-l-white/90" />
+          <span className={cn('absolute inset-0 bg-gradient-to-br', clip.placeholder)} />
+          <span className="absolute left-[calc(50%-0.065em)] top-1/2 -translate-y-1/2 border-y-[0.08em] border-l-[0.13em] border-y-transparent border-l-white/90" />
           <span className="absolute inset-x-[0.06em] bottom-[0.06em] h-[0.03em] overflow-hidden rounded-full bg-white/30">
             <span data-hero-clip-bar className="block h-full w-full origin-left rounded-full bg-white" />
           </span>
@@ -274,16 +346,36 @@ function HeroClip({ index }: { index: number }) {
   )
 }
 
-/** 1 to 3 overlapping Memoji avatars before "Social". */
+/** 1 to 3 overlapping Memoji avatars before "Social". Hover swaps neighbors past each other without changing who is in front. */
 function MemojiStack() {
+  const stack = useRef<HTMLSpanElement>(null)
+
+  const swap = (event: PointerEvent<HTMLSpanElement>) => {
+    const avatars = stack.current?.querySelectorAll<HTMLElement>('[data-hero-memoji]')
+    if (!avatars || avatars.length < 2) return
+    const list = [...avatars]
+    if (list.some((avatar) => gsap.isTweening(avatar))) return
+    const hovered = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-hero-memoji]')
+    const index = hovered ? list.indexOf(hovered) : 0
+    const current = list[index] ?? list[0]
+    const neighbor = list[index + 1] ?? list[index - 1]
+    if (!neighbor) return
+    const delta = neighbor.offsetLeft - current.offsetLeft
+    gsap
+      .timeline({ overwrite: 'auto' })
+      .to(current, { x: delta, duration: 0.34, ease: 'power2.inOut' }, 0)
+      .to(neighbor, { x: -delta, duration: 0.34, ease: 'power2.inOut' }, 0)
+      .to([current, neighbor], { x: 0, duration: 0.34, ease: 'power2.inOut' }, 0.38)
+  }
+
   return (
-    <span aria-hidden className="flex">
+    <span ref={stack} aria-hidden className="flex" onPointerEnter={swap}>
       {MEMOJIS.slice(0, 3).map((m, i) => (
         <span
           key={i}
           data-hero-memoji
           className={cn(
-            'relative inline-flex h-[0.75em] w-[0.75em] items-center justify-center overflow-hidden rounded-full ring-[0.05em] ring-background',
+            'relative inline-flex h-[0.75em] w-[0.75em] cursor-pointer items-center justify-center overflow-hidden rounded-full ring-[0.05em] ring-background',
             m.bg,
             i > 0 && '-ml-[0.28em]',
           )}

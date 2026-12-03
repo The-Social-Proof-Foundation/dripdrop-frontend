@@ -13,11 +13,13 @@ export interface LiquidGlassMaterialProps extends HTMLAttributes<HTMLDivElement>
   radius?: string
   /** Stronger fill for floating panels (e.g. profile dropdown). */
   tintStrength?: 'default' | 'strong'
+  /** Light theme only: a thinner, paler edge. Dark theme is unchanged. */
+  lightEdge?: 'default' | 'hairline'
 }
 
 export const LiquidGlassMaterial = forwardRef<HTMLDivElement, LiquidGlassMaterialProps>(
   function LiquidGlassMaterial(
-    { children, className, shape = 'capsule', radius, tintStrength = 'default', style, ...props },
+    { children, className, shape = 'capsule', radius, tintStrength = 'default', lightEdge = 'default', style, ...props },
     ref,
   ) {
     const { resolvedTheme } = useTheme()
@@ -30,6 +32,7 @@ export const LiquidGlassMaterial = forwardRef<HTMLDivElement, LiquidGlassMateria
     const rounded =
       shape === 'capsule' ? 'rounded-full' : (radius ?? 'rounded-xl')
 
+    const hairline = !isDark && lightEdge === 'hairline'
     const glassStyle: CSSProperties | undefined = mounted
       ? {
           backgroundColor: isDark
@@ -45,16 +48,20 @@ export const LiquidGlassMaterial = forwardRef<HTMLDivElement, LiquidGlassMateria
             ? isStrong
               ? 'rgba(255, 255, 255, 0.14)'
               : 'rgba(255, 255, 255, 0.1)'
-            : isStrong
-              ? 'rgba(255, 255, 255, 0.55)'
-              : 'rgba(255, 255, 255, 0.32)',
+            : hairline
+              ? 'rgba(255, 255, 255, 0.28)'
+              : isStrong
+                ? 'rgba(255, 255, 255, 0.55)'
+                : 'rgba(255, 255, 255, 0.32)',
           boxShadow: isDark
             ? isStrong
               ? '0 12px 32px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
               : '0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08)'
-            : isStrong
-              ? '0 12px 32px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.65)'
-              : '0 8px 28px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.45)',
+            : hairline
+              ? '0 8px 20px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.35)'
+              : isStrong
+                ? '0 12px 32px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.65)'
+                : '0 8px 28px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.45)',
           ...style,
         }
       : style

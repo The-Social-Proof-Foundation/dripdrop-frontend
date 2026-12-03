@@ -228,3 +228,23 @@
     }
   }
 }
+
+@keyframes scroll-hint-rise {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(7px);
+  }
+}
+
+.scroll-hint-chevron {
+  animation: scroll-hint-rise 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint-chevron {
+    animation: none;
+  }
+}
