@@ -6,7 +6,8 @@ import { SOCIAL_INDEX_API } from '@/lib/profile-utils'
 const WALLET = /^0x[a-fA-F0-9]{64}$/
 
 type SharePreview = {
-  name: string
+  name: string | null
+  username: string | null
   bio: string | null
   image: string | null
 }
@@ -18,15 +19,22 @@ function absoluteImage(value: unknown): string | null {
   return null
 }
 
-function displayName(data: Record<string, unknown>): string | null {
+function fullName(data: Record<string, unknown>): string | null {
   const full = data.display_name ?? data.displayName ?? data.fullName
   if (typeof full === 'string' && full.trim()) return full.trim()
-  const username = data.username
-  if (typeof username === 'string' && username.trim()) {
-    const handle = username.trim().replace(/^@/, '')
-    return handle ? `@${handle}` : null
-  }
   return null
+}
+
+function handle(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const username = value.trim().replace(/^@/, '')
+  return username ? `@${username}` : null
+}
+
+function previewTitle(preview: SharePreview | null): string {
+  const name = preview?.name ?? ''
+  const username = preview?.username ?? ''
+  return [name, username].filter(Boolean).join(' ') || 'DripDrop'
 }
 
 async function indexerPreview(wallet: string): Promise<SharePreview | null> {
@@ -41,11 +49,12 @@ async function indexerPreview(wallet: string): Promise<SharePreview | null> {
       if (!response.ok) continue
       const data = (await response.json()) as Record<string, unknown>
       if (!data || typeof data !== 'object' || data.error) continue
-      const name = displayName(data)
+      const name = fullName(data)
+      const username = handle(data.username)
       const image = absoluteImage(data.profile_photo ?? data.profilePhoto)
-      if (!name && !image) continue
+      if (!name && !username && !image) continue
       const bio = typeof data.bio === 'string' ? data.bio.trim() : ''
-      return { name: name ?? 'DripDrop', bio: bio || null, image }
+      return { name, username, bio: bio || null, image }
     } catch {
       continue
     }
@@ -66,11 +75,12 @@ async function apiPreview(wallet: string): Promise<SharePreview | null> {
     )
     if (!response.ok) return null
     const data = (await response.json()) as Record<string, unknown>
-    const name = displayName(data)
+    const name = fullName(data)
+    const username = handle(data.username)
     const image = absoluteImage(data.previewImage)
-    if (!name && !image) return null
+    if (!name && !username && !image) return null
     const bio = typeof data.bio === 'string' ? data.bio.trim() : ''
-    return { name: name ?? 'DripDrop', bio: bio || null, image }
+    return { name, username, bio: bio || null, image }
   } catch {
     return null
   }
@@ -78,10 +88,14 @@ async function apiPreview(wallet: string): Promise<SharePreview | null> {
 
 async function loadPreview(wallet: string): Promise<SharePreview | null> {
   const fromIndexer = await indexerPreview(wallet)
-  if (fromIndexer?.image) return fromIndexer
-  const fromApi = await apiPreview(wallet)
-  if (fromApi?.image) return fromApi
-  return fromIndexer ?? fromApi
+  const fromApi = fromIndexer?.name && fromIndexer.username ? null : await apiPreview(wallet)
+  if (!fromIndexer && !fromApi) return null
+  return {
+    name: fromIndexer?.name ?? fromApi?.name ?? null,
+    username: fromIndexer?.username ?? fromApi?.username ?? null,
+    bio: fromIndexer?.bio ?? fromApi?.bio ?? null,
+    image: fromIndexer?.image ?? fromApi?.image ?? null,
+  }
 }
 
 export async function generateMetadata({
@@ -94,9 +108,8 @@ export async function generateMetadata({
     return { title: 'Profile · DripDrop' }
   }
   const preview = await loadPreview(wallet)
-  const name = preview?.name ?? 'DripDrop'
-  const title = `${name} on DripDrop`
-  const description = preview?.bio || `View ${name} on DripDrop`
+  const title = previewTitle(preview)
+  const description = preview?.bio || title
   const image = preview?.image
   return {
     title,
@@ -106,7 +119,7 @@ export async function generateMetadata({
       description,
       url: `https://dripdrop.social/profile?walletAddress=${wallet}`,
       type: 'website',
-      images: image ? [{ url: image, alt: name }] : undefined,
+      images: image ? [{ url: image, alt: title }] : undefined,
     },
     twitter: {
       card: 'summary',
