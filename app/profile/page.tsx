@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { ProfilePageClient } from '@/components/profile/profile-page-client'
 import { dripdropPlatformAddress } from '@/lib/dripdrop-platform'
+import { fetchProfileShareMetric } from '@/lib/share-spt-metric'
 import { SOCIAL_INDEX_API } from '@/lib/profile-utils'
 
 const WALLET = /^0x[a-fA-F0-9]{64}$/
@@ -90,14 +91,18 @@ async function apiPreview(wallet: string): Promise<SharePreview | null> {
 }
 
 async function loadPreview(wallet: string): Promise<SharePreview | null> {
-  const [fromIndexer, fromApi] = await Promise.all([indexerPreview(wallet), apiPreview(wallet)])
+  const [fromIndexer, fromApi, sptMetric] = await Promise.all([
+    indexerPreview(wallet),
+    apiPreview(wallet),
+    fetchProfileShareMetric(wallet),
+  ])
   if (!fromIndexer && !fromApi) return null
   return {
     name: fromIndexer?.name ?? fromApi?.name ?? null,
     username: fromIndexer?.username ?? fromApi?.username ?? null,
     bio: fromIndexer?.bio ?? fromApi?.bio ?? null,
     image: fromIndexer?.image ?? fromApi?.image ?? null,
-    sptMetric: fromApi?.sptMetric ?? null,
+    sptMetric: sptMetric ?? fromApi?.sptMetric ?? null,
   }
 }
 
