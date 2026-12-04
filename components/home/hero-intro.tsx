@@ -220,7 +220,7 @@ export function HeroIntro() {
                   onPointerEnter={(event) =>
                     nudge(event.currentTarget, { rotate: -7, scale: 1.06 }, { rotate: -2.5, scale: 1 })
                   }
-                  className="inline-block cursor-pointer rounded-[0.2em] bg-gradient-to-r from-[#9835EB] to-[#2938DC] px-[0.2em] pb-[0.1em] pt-[0.02em] leading-[1.02] text-white"
+                  className="inline-block cursor-pointer rounded-[0.2em] bg-[linear-gradient(90deg,#E45A64_0%,#9835EB_28%,#507CF3_80%,#3EC8E0_100%)] px-[0.2em] pb-[0.1em] pt-[0.02em] leading-[1.02] text-white"
                 >
                   Economy
                 </span>
