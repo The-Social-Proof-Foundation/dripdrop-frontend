@@ -318,7 +318,7 @@ function MemojiStack() {
   const swap = (event: PointerEvent<HTMLSpanElement>) => {
     const avatars = stack.current?.querySelectorAll<HTMLElement>('[data-hero-memoji]')
     if (!avatars || avatars.length < 2) return
-    const list = [...avatars]
+    const list = Array.from(avatars)
     if (list.some((avatar) => gsap.isTweening(avatar))) return
     const hovered = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-hero-memoji]')
     const index = hovered ? list.indexOf(hovered) : 0
