@@ -28,6 +28,7 @@ import { usePlatformStaff } from '@/hooks/usePlatformStaff'
 import {
   fetchStaffUser,
   fetchStaffWaitlistConfig,
+  fetchWaitlistProgram,
   searchUsers,
   staffApproveUser,
   staffRunWaitlistBatch,
@@ -61,6 +62,7 @@ type Action = {
   icon: ComponentType<{ className?: string }>
   allowed: (role: PlatformStaffRole) => boolean
   destructive?: boolean
+  needsWaitlist?: boolean
 }
 
 const ACTIONS: Action[] = [
@@ -69,7 +71,8 @@ const ACTIONS: Action[] = [
     title: 'Grant early access',
     description: 'Let a person or wallet past the waitlist now.',
     icon: ShieldCheck,
-    allowed: (r) => r.isDeveloper,
+    allowed: (r) => r.canBan,
+    needsWaitlist: true,
   },
   {
     id: 'invites',
@@ -116,7 +119,21 @@ const ACTIONS: Action[] = [
 export function PlatformAdminPanel({ wallet }: { wallet: string }) {
   const { role } = usePlatformStaff(wallet)
   const [open, setOpen] = useState<ActionId | null>(null)
-  const actions = ACTIONS.filter((a) => a.allowed(role))
+  const [waitlistOn, setWaitlistOn] = useState(false)
+  useEffect(() => {
+    let cancelled = false
+    fetchWaitlistProgram()
+      .then((program) => {
+        if (!cancelled) setWaitlistOn(program.enabled && program.active)
+      })
+      .catch(() => {
+        if (!cancelled) setWaitlistOn(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  const actions = ACTIONS.filter((a) => a.allowed(role) && (!a.needsWaitlist || waitlistOn))
   if (actions.length === 0) return null
 
   return (

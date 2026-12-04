@@ -2,15 +2,13 @@
 
 import { useRef, type PointerEvent, type ReactNode, type SyntheticEvent } from 'react'
 import { gsap } from 'gsap'
-import { SplitText } from 'gsap/SplitText'
 import { useGSAP } from '@gsap/react'
 
 import { HomeWaitlistCta } from '@/components/waitlist/home-waitlist-cta'
 import { AlphaCountdown } from '@/components/home/alpha-countdown'
-import { getVideoDurationLabel } from '@/lib/video-config'
 import { cn } from '@/lib/utils'
 
-gsap.registerPlugin(SplitText, useGSAP)
+gsap.registerPlugin(useGSAP)
 
 /**
  * Inline media in the headline. Drop files in /public and set the paths:
@@ -28,12 +26,11 @@ const MEMOJIS: { src?: string; emoji: string; bg: string }[] = [
 ]
 
 /**
- * Hero headline, subheader and call to action, introduced with one GSAP timeline:
+ * Hero headline and call to action, introduced with one GSAP timeline:
  *   1. the headline's words and inline media roll up into their line's box, one after another,
  *   2. "Fun" and its party emoji hop together once they land (the emoji keeps wiggling now and then),
- *   3. the subheader slides up line by line while the hop plays,
- *   4. the button springs in last.
- * The headline is split in markup (see Piece), not by SplitText, so the inline media stays in flow.
+ *   3. the button springs in last.
+ * The headline is split in markup (see Piece), so the inline media stays in flow.
  * Reduced motion: a plain fade. The block starts hidden (visibility) so nothing flashes before it.
  */
 export function HeroIntro() {
@@ -56,9 +53,7 @@ export function HeroIntro() {
       })
 
       mm.add('(prefers-reduced-motion: no-preference)', (ctx) => {
-        let sub: SplitText | undefined
-
-        // Measure the subheader's lines after fonts load, so breaks match the real font.
+        // Measure after fonts load, so the intro matches the real type.
         // ctx.add keeps the async-built timeline in this context, so it is reverted on unmount.
         document.fonts.ready.then(() => {
           if (!root.current?.isConnected) return
@@ -71,7 +66,6 @@ export function HeroIntro() {
           const masks = gsap.utils.toArray<HTMLElement>('[data-hero-mask]', el)
           const funChars = gsap.utils.toArray<HTMLElement>('[data-hero-fun-char]', el)
           const emoji = el.querySelector<HTMLElement>('[data-hero-emoji]')
-          sub = SplitText.create('[data-hero-sub]', { type: 'lines', mask: 'lines' })
 
           const tl = gsap.timeline({
             delay: 0.05,
@@ -118,11 +112,6 @@ export function HeroIntro() {
               'hop+=0.1',
             )
             .from(
-              sub.lines,
-              { yPercent: 100, autoAlpha: 0, duration: 0.45, ease: 'power3.out', stagger: 0.06 },
-              'hop-=0.15',
-            )
-            .from(
               '[data-hero-cta]',
               { y: 18, scale: 0.7, autoAlpha: 0, duration: 0.7, ease: 'elastic.out(1, 0.6)' },
               '-=0.35',
@@ -143,18 +132,6 @@ export function HeroIntro() {
             { scaleX: 0 },
             { scaleX: 1, duration: 4, ease: 'none', repeat: -1, transformOrigin: '0% 50%' },
           )
-
-          return () => {
-            const instance = sub
-            sub = undefined
-            const element = instance?.elements?.[0]
-            if (!instance || !element?.isConnected) return
-            try {
-              instance.revert()
-            } catch {
-              // React may already have detached the line wrappers.
-            }
-          }
         })
         })
       })
@@ -248,18 +225,6 @@ export function HeroIntro() {
             </span>
           </span>
         </h1>
-
-        <p
-          data-hero-sub
-          className="pointer-events-auto mx-auto mt-5 select-text px-2 font-sans text-sm font-semibold text-muted-foreground [text-wrap:pretty] sm:text-base"
-        >
-          <span className="block sm:whitespace-nowrap">
-            We&apos;re building the most fun {getVideoDurationLabel()} video economy, all on-chain.
-          </span>
-          <span className="block sm:whitespace-nowrap">
-            Featuring Social Proof Tokens, fair ownership, & unlimited ways to earn.
-          </span>
-        </p>
       </div>
 
       <div data-hero-cta className="pointer-events-auto flex flex-col items-center gap-4 pb-10">
