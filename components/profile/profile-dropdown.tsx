@@ -87,7 +87,6 @@ export function ProfileDropdown({ address, profile }: ProfileDropdownProps) {
         asChild
         align="end"
         sideOffset={8}
-        onOpenAutoFocus={(event) => event.preventDefault()}
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
         <LiquidGlassMaterial
