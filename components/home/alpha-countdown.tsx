@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react'
 import { LiquidGlassMaterial } from '@/components/nav/liquid-glass-capsule'
 
-/** Public alpha / TestFlight opens at the start of this day, local time. */
-const LAUNCH_AT = new Date(2026, 11, 21, 0, 0, 0, 0).getTime()
+/** TestFlight opens at the start of this day, local time. */
+const LAUNCH_AT = new Date(2027, 0, 1, 0, 0, 0, 0).getTime()
 
 function remainingParts(ms: number) {
   const total = Math.max(0, Math.floor(ms / 1000))
@@ -34,10 +34,10 @@ export function AlphaCountdown() {
     parts == null
       ? null
       : [
-          `${parts.days}d`,
-          `${parts.hours}h`,
-          `${parts.minutes}m`,
-          `${parts.seconds}s`,
+          { value: parts.days, suffix: 'd' },
+          { value: parts.hours, suffix: 'h' },
+          { value: parts.minutes, suffix: 'm' },
+          { value: parts.seconds, suffix: 's' },
         ]
 
   return (
@@ -48,7 +48,7 @@ export function AlphaCountdown() {
     >
       <span aria-hidden>🚨</span>
       <span className="text-muted-foreground" style={{ marginLeft: 10 }}>
-        Public Alpha Dropping In:
+        TestFlight Dropping In:
       </span>
       <span className="font-semibold tabular-nums" style={{ marginLeft: 14 }}>
         {units == null ? (
@@ -57,8 +57,9 @@ export function AlphaCountdown() {
           'Live on TestFlight'
         ) : (
           units.map((unit, index) => (
-            <span key={unit} style={{ marginLeft: index === 0 ? 0 : 12 }}>
-              {unit}
+            <span key={unit.suffix} style={{ marginLeft: index === 0 ? 0 : 12 }}>
+              {unit.value}
+              <span className="text-muted-foreground">{unit.suffix}</span>
             </span>
           ))
         )}

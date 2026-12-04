@@ -6,6 +6,7 @@
 // import Script from "next/script"
 import { Footer } from "@/components/footer"
 import { HeroIntro } from "@/components/home/hero-intro"
+import { AlphaCountdown } from "@/components/home/alpha-countdown"
 import { PhoneFan } from "@/components/home/phone-showcase"
 import { ScrollHint } from "@/components/home/scroll-hint"
 import { FeatureBento } from "@/components/home/feature-bento"
@@ -23,6 +24,9 @@ export default function Home() {
       <main className="relative min-h-screen [--phone-h:min(46vh,520px)] [--spline-h:76vh]">
         {/* Hero fills the first screen. Copy sits up top; the phones rest on the bottom edge. */}
         <div className="relative flex min-h-screen w-full flex-col overflow-x-clip">
+          <div className="pointer-events-none absolute inset-x-0 top-[12dvh] z-30 flex justify-center">
+            <AlphaCountdown />
+          </div>
           {/* Spline backdrop: disabled for now. To bring it back, uncomment this, the imports and the
               state above, and restore the headline padding below to
               pt-[clamp(186px,calc(var(--spline-h)*0.4-64px),236px)] (it clears the scene's logo).

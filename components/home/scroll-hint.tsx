@@ -42,8 +42,8 @@ export function ScrollHint() {
         </LiquidGlassMaterial>
       </span>
       <span className="font-sans text-xs font-medium text-muted-foreground">
-        <span className="sm:hidden">Swipe up to continue</span>
-        <span className="hidden sm:inline">Scroll up to continue</span>
+        <span className="sm:hidden">scroll down to continue</span>
+        <span className="hidden sm:inline">Scroll down to continue</span>
       </span>
     </div>
   )

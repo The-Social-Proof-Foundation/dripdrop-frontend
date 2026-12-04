@@ -5,7 +5,6 @@ import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
 
 import { HomeWaitlistCta } from '@/components/waitlist/home-waitlist-cta'
-import { AlphaCountdown } from '@/components/home/alpha-countdown'
 import { cn } from '@/lib/utils'
 
 gsap.registerPlugin(useGSAP)
@@ -142,7 +141,6 @@ export function HeroIntro() {
   return (
     <div ref={root} className="invisible flex flex-col items-center">
       <div className="mb-4 flex w-full flex-col items-center">
-        <AlphaCountdown />
         <h1
           data-hero-title
           aria-label="The Most Fun Short-Form Social Video Economy"
@@ -197,7 +195,12 @@ export function HeroIntro() {
                 className="inline-block cursor-pointer"
               >
                 <span data-hero-emoji className="inline-block text-[0.85em] leading-none">
-                  🥳
+                  <img
+                    src="/emoji/party-face.png?v=2"
+                    alt=""
+                    draggable={false}
+                    className="inline-block h-[1.15em] w-[1.15em] align-[-0.15em] select-none"
+                  />
                 </span>
               </span>
             </Piece>{' '}
@@ -279,7 +282,7 @@ function HeroClip({ index }: { index: number }) {
       onPointerEnter={(event) =>
         nudge(event.currentTarget, { scale: 1.14, y: '0.02em' }, { scale: 1, y: '0.12em' })
       }
-      className="relative block h-[0.95em] w-[0.56em] translate-y-[0.12em] cursor-pointer overflow-hidden rounded-[0.12em] shadow-md ring-1 ring-foreground/10"
+      className="relative block h-[1.15em] w-[0.68em] translate-y-[0.12em] cursor-pointer overflow-hidden rounded-[0.12em] shadow-md ring-1 ring-foreground/10"
     >
       {clip.src ? (
         <>
