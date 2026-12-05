@@ -36,6 +36,8 @@ import {
   staffSendTestAnnouncement,
   staffSetUserInvites,
   staffSetWaitlistPaused,
+  staffCloseWaitlist,
+  staffReopenWaitlist,
   type AnnouncementPriority,
   type SearchUser,
   type StaffUser,
@@ -685,8 +687,9 @@ function WaitlistDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
   const hud = useHud()
   const [config, setConfig] = useState<StaffWaitlistConfig | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState<'pause' | 'batch' | null>(null)
+  const [busy, setBusy] = useState<'pause' | 'batch' | 'toggle' | null>(null)
   const [confirmBatch, setConfirmBatch] = useState(false)
+  const [confirmToggle, setConfirmToggle] = useState(false)
 
   const load = () => {
     setError(null)
@@ -699,8 +702,37 @@ function WaitlistDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
     else {
       setConfig(null)
       setConfirmBatch(false)
+      setConfirmToggle(false)
     }
   }, [open])
+
+  const toggleWaitlist = async () => {
+    if (!config) return
+    if (!confirmToggle) {
+      setConfirmToggle(true)
+      return
+    }
+    setBusy('toggle')
+    try {
+      if (config.isActive) {
+        const { approvedCount } = await staffCloseWaitlist()
+        hud.success(
+          approvedCount
+            ? `Waitlist off. Let in ${approvedCount} ${approvedCount === 1 ? 'person' : 'people'}`
+            : 'Waitlist off',
+        )
+      } else {
+        await staffReopenWaitlist()
+        hud.success('Waitlist on')
+      }
+      load()
+    } catch (err) {
+      hud.failure('Could not update the waitlist', errorText(err))
+    } finally {
+      setBusy(null)
+      setConfirmToggle(false)
+    }
+  }
 
   const togglePause = async () => {
     if (!config) return
@@ -798,6 +830,21 @@ function WaitlistDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
               )}
             </Button>
           </div>
+          <button
+            type="button"
+            onClick={toggleWaitlist}
+            disabled={busy !== null}
+            className="mx-auto flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+          >
+            {busy === 'toggle' && <Loader2 className="h-3 w-3 animate-spin" />}
+            {config.isActive
+              ? confirmToggle
+                ? `Let ${config.waitingCount.toLocaleString()} waiting in and turn off?`
+                : 'Turn off waitlist'
+              : confirmToggle
+                ? 'Turn the waitlist back on?'
+                : 'Turn waitlist back on'}
+          </button>
         </>
       )}
     </AdminDialog>

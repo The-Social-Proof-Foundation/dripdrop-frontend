@@ -293,6 +293,16 @@ export function staffRunWaitlistBatch(): Promise<{ admitted: string[]; skipped?:
   return apiFetch('/staff/waitlist/run-batch', { method: 'POST', auth: true, body: JSON.stringify({ force: true }) })
 }
 
+/** Turns the waitlist off: everyone waiting is approved and new sign-ups get straight in. */
+export function staffCloseWaitlist(): Promise<{ approvedCount: number }> {
+  return apiFetch('/staff/waitlist/close', { method: 'POST', auth: true })
+}
+
+/** Turns the waitlist back on for new sign-ups. */
+export function staffReopenWaitlist(): Promise<unknown> {
+  return apiFetch('/staff/waitlist/reopen', { method: 'POST', auth: true })
+}
+
 /**
  * - `low`: each person gets it at their best time (send-time optimization), never in quiet hours.
  * - `normal`: now, as a regular push.
