@@ -46,6 +46,7 @@ export const DRIPDROP_BADGES: Record<
 }
 
 const VERIFIED_X_BADGE_NAME = 'verified_x_account'
+const VERIFIED_TIKTOK_BADGE_NAME = 'verified_tiktok_account'
 const ECOSYSTEM_PREFIX = 'ecosystem_badge_'
 
 export function dripDropBadgeOf(badge: Pick<ProfileBadge, 'badgeId' | 'badgeName'>): DripDropBadge | null {
@@ -64,6 +65,13 @@ export function isVerifiedXBadge(badge: Pick<ProfileBadge, 'badgeId' | 'badgeNam
   )
 }
 
+export function isVerifiedTikTokBadge(badge: Pick<ProfileBadge, 'badgeId' | 'badgeName'>): boolean {
+  return (
+    badge.badgeName.toLowerCase() === VERIFIED_TIKTOK_BADGE_NAME ||
+    badge.badgeId.toLowerCase().endsWith(VERIFIED_TIKTOK_BADGE_NAME)
+  )
+}
+
 /** Only HTTPS icons are drawn; never fall back to the media URL. */
 export function badgeIconHref(badge: ProfileBadge): string | null {
   const raw = badge.badgeIconUrl?.trim() ?? ''
@@ -76,6 +84,7 @@ export function badgeTitle(badge: ProfileBadge): string {
   const dripDrop = dripDropBadgeOf(badge)
   if (dripDrop) return DRIPDROP_BADGES[dripDrop].title
   if (isVerifiedXBadge(badge)) return 'Verified on X'
+  if (isVerifiedTikTokBadge(badge)) return 'Verified on TikTok'
   return badge.badgeName
 }
 
