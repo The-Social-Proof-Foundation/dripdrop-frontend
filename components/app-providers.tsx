@@ -1,6 +1,7 @@
 'use client'
 
 import { ThemeProvider } from '@/components/theme-provider'
+import { SecureAccountPrompt } from '@/components/account/secure-account-prompt'
 import { MySocialAuthProvider } from '@/components/mysocial-auth-provider'
 import { QueryProvider } from '@/components/providers/query-provider'
 import { SiteNav } from '@/components/nav/site-nav'
@@ -23,6 +24,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
       {showNav && <SiteNav />}
       {children}
       {showFooter && <Footer />}
+      <SecureAccountPrompt />
       <Toaster />
       <CookieConsent />
       <ThemeFavicon />

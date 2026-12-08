@@ -10,10 +10,10 @@
 
 import * as bip39 from 'bip39'
 import type { Session } from '@socialproof/mysocial-auth'
-import { Ed25519Keypair } from '@socialproof/myso/keypairs/ed25519'
+import type { Keypair } from '@socialproof/myso/cryptography'
 
+import { deriveAccountKeys } from '@/lib/account/phrase-keys'
 import {
-  DERIVATION_PATH,
   sessionSubject,
   simpleSignature,
   toStored,
@@ -60,8 +60,11 @@ async function readError(response: Response): Promise<string> {
   return text ? text.slice(0, 200) : `Sign-in failed (${response.status}).`
 }
 
-async function phraseSession(path: '/api/account/lookup' | '/api/account/phrase', mnemonic: string, messageTag: string) {
-  const keypair = Ed25519Keypair.deriveKeypair(mnemonic, DERIVATION_PATH)
+async function phraseSession(
+  path: '/api/account/lookup' | '/api/account/phrase',
+  keypair: Keypair,
+  messageTag: string,
+) {
   const phrasePublicKey = bytesToHex(keypair.getPublicKey().toRawBytes())
 
   const challenge = await fetch('/api/account/challenge', { method: 'POST' })
@@ -87,7 +90,7 @@ async function phraseSession(path: '/api/account/lookup' | '/api/account/phrase'
   return { keypair, body: (await response.json()) as AccountSessionResponse }
 }
 
-async function finish(mnemonic: string, keypair: Ed25519Keypair, body: AccountSessionResponse): Promise<void> {
+async function finish(mnemonic: string, keypair: Keypair, body: AccountSessionResponse): Promise<void> {
   const account = toStored(body)
   if (!isPhraseMember(account, keypair)) throw new Error("This phrase doesn't match the account it signed in to.")
 
@@ -113,7 +116,8 @@ export async function signInWithPhrase(raw: string): Promise<void> {
   const mnemonic = normalizePhrase(raw)
   const problem = phraseProblem(mnemonic)
   if (problem) throw new Error(problem)
-  const { keypair, body } = await phraseSession('/api/account/lookup', mnemonic, 'mysocial/account-lookup/v1')
+  const { accountKey } = deriveAccountKeys(mnemonic)
+  const { keypair, body } = await phraseSession('/api/account/lookup', accountKey, 'mysocial/account-lookup/v1')
   await finish(mnemonic, keypair, body)
 }
 
@@ -122,6 +126,7 @@ export async function createPhraseAccount(raw: string): Promise<void> {
   const mnemonic = normalizePhrase(raw)
   const problem = phraseProblem(mnemonic)
   if (problem) throw new Error(problem)
-  const { keypair, body } = await phraseSession('/api/account/phrase', mnemonic, 'mysocial/account-phrase/v1')
+  const { accountKey } = deriveAccountKeys(mnemonic)
+  const { keypair, body } = await phraseSession('/api/account/phrase', accountKey, 'mysocial/account-phrase/v1')
   await finish(mnemonic, keypair, body)
 }

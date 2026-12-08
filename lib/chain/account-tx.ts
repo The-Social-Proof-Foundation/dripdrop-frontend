@@ -5,13 +5,12 @@
  */
 
 import type { Signer } from '@socialproof/myso/cryptography'
-import { Ed25519Keypair } from '@socialproof/myso/keypairs/ed25519'
 import { MySoJsonRpcClient } from '@socialproof/myso/jsonRpc'
 import type { Transaction } from '@socialproof/myso/transactions'
 
 import { SocialAccountSigner } from '@/lib/account/account-signer'
-import { DERIVATION_PATH } from '@/lib/account/ensure-social-account'
-import { isPhraseMember, readStoredAccount } from '@/lib/account/social-account'
+import { accountKeysForMnemonic } from '@/lib/account/ensure-social-account'
+import { readStoredAccount } from '@/lib/account/social-account'
 import type { NetworkType } from '@/lib/network-utils'
 import { executeTransactionWithSmartGas } from '@/lib/transaction-utils'
 import { readDeviceMnemonic } from '@/lib/wallet-vault/device-key'
@@ -32,9 +31,9 @@ export async function accountSigner(expectedAddress: string): Promise<Signer> {
   if (account.kind === 'social') return new SocialAccountSigner(account)
   const mnemonic = await readDeviceMnemonic().catch(() => null)
   if (!mnemonic) throw new Error("This account's recovery phrase isn't on this device.")
-  const keypair = Ed25519Keypair.deriveKeypair(mnemonic, DERIVATION_PATH)
-  if (!isPhraseMember(account, keypair)) throw new Error("This device's key doesn't match the account.")
-  return keypair
+  const keys = accountKeysForMnemonic(account, mnemonic)
+  if (!keys) throw new Error("This device's key doesn't match the account.")
+  return keys.accountKey
 }
 
 export function rpcClient(network: NetworkType): MySoJsonRpcClient {

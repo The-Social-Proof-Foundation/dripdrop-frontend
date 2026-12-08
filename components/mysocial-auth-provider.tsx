@@ -12,6 +12,7 @@ import {
 } from 'react'
 import { usePathname } from 'next/navigation'
 import type { MySocialProvider } from '@/lib/mysocial-auth-config'
+import { signOutWithBackupCheck } from '@/lib/account/backup'
 import { MYSOCIAL_AUTH_CHANGED_EVENT } from '@/lib/mysocial-auth-events'
 import {
   getValidSession,
@@ -74,9 +75,12 @@ export function MySocialAuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const signOut = useCallback(async () => {
-    await signOutSession()
-    setSession(null)
-    window.location.href = '/'
+    await signOutWithBackupCheck(() => {
+      void signOutSession().then(() => {
+        setSession(null)
+        window.location.href = '/'
+      })
+    })
   }, [])
 
   const address = session?.user.address ?? null
