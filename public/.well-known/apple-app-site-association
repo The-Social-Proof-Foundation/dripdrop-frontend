@@ -9,6 +9,9 @@
         "components": [
           {
             "/": "/auth/callback"
+          },
+          {
+            "/": "/g/*"
           }
         ]
       }
