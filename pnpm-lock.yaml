@@ -114,8 +114,8 @@ importers:
         specifier: 0.1.1
         version: 0.1.1(typescript@5.8.3)
       '@socialproof/mysocial-auth':
-        specifier: ^0.12.4
-        version: 0.12.4
+        specifier: ^0.12.5
+        version: 0.12.5
       '@splinetool/runtime':
         specifier: ^1.10.37
         version: 1.12.98
@@ -1649,8 +1649,8 @@ packages:
     resolution: {integrity: sha512-M4+46xaBBUTQRXq9isxOAkE4Li9iG6QQ3OTcsXbHFapsfBUEsRgmHuEeA9ZuOp2DRI5KkesLeI7LjR40TntmXw==}
     engines: {node: '>=22'}
 
-  '@socialproof/mysocial-auth@0.12.4':
-    resolution: {integrity: sha512-f+1gmaES8to4w1AhoXxyOT637KYBcsWswxwBaGMvpaJl3+6clkYvEl99jZatWuMqXXou88hu23Pe+bjlj4R7Ng==}
+  '@socialproof/mysocial-auth@0.12.5':
+    resolution: {integrity: sha512-AiSWWQmts6e9prfjoHx/JvXxzjV6GCm/DX9sgm/M0J+Z/sNRKSZ8L/fhvStVSWLE6xpbWZwmG+u5GOLJO9llPg==}
 
   '@socialproof/utils@0.0.0':
     resolution: {integrity: sha512-ZCGpfvLs1EwP2smcXOutWDaClYaI0qfwHzgL0omdpVCMj0irnvdmNu6DddIwrxNFoM495+dljdcb6rPrS4omvQ==}
@@ -5326,7 +5326,7 @@ snapshots:
       - '@gql.tada/vue-support'
       - typescript
 
-  '@socialproof/mysocial-auth@0.12.4':
+  '@socialproof/mysocial-auth@0.12.5':
     dependencies:
       '@socialproof/utils': 0.0.2
 
