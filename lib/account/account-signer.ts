@@ -5,7 +5,8 @@
  * mysocial-frontend's `socialAccountSignature`: one member signs, the phrase key when its phrase is
  * on this device, otherwise the zkLogin member (ephemeral key + proof), and the member signature
  * is wrapped in the account multisig. Once the network requires post-quantum authorization only the
- * phrase member signs; there is no zkLogin fallback. Every caller that takes a `Signer` (signAndExecuteTransaction,
+ * phrase member signs; there is no zkLogin fallback. A rotated phrase key (an on-chain address alias)
+ * signs transactions on its own; personal messages still need a member. Every caller that takes a `Signer` (signAndExecuteTransaction,
  * sponsored execution, signPersonalMessage) works unchanged.
  */
 
@@ -13,6 +14,7 @@ import { Signer, type Keypair, type SignatureScheme } from '@socialproof/myso/cr
 import type { MultiSigPublicKey } from '@socialproof/myso/multisig'
 
 import { accountKeysForMnemonic } from '@/lib/account/ensure-social-account'
+import { isRotatedKey } from '@/lib/account/phrase-alias'
 import { requirePqAuthorization } from '@/lib/account/pq-authorization'
 import { socialAccountPublicKey, type StoredAccount } from '@/lib/account/social-account'
 import { readDeviceMnemonic } from '@/lib/wallet-vault/device-key'
@@ -54,13 +56,18 @@ export class SocialAccountSigner extends Signer {
     throw new Error('SocialAccountSigner signs transactions and personal messages only.')
   }
 
-  private async memberSignature(bytes: Uint8Array, intent: Intent): Promise<string> {
+  private async phraseOnDevice(): Promise<Keypair | null> {
     if (this._phrase === undefined) this._phrase = await phraseMemberOnDevice(this._account)
-    if (this._phrase) {
+    return this._phrase
+  }
+
+  private async memberSignature(bytes: Uint8Array, intent: Intent): Promise<string> {
+    const phrase = await this.phraseOnDevice()
+    if (phrase && !isRotatedKey(this._account, phrase)) {
       const { signature } =
         intent === 'TransactionData'
-          ? await this._phrase.signTransaction(bytes)
-          : await this._phrase.signPersonalMessage(bytes)
+          ? await phrase.signTransaction(bytes)
+          : await phrase.signPersonalMessage(bytes)
       return signature
     }
     if (await requirePqAuthorization().catch(() => false)) {
@@ -72,6 +79,8 @@ export class SocialAccountSigner extends Signer {
   }
 
   async signTransaction(bytes: Uint8Array) {
+    const phrase = await this.phraseOnDevice()
+    if (phrase && isRotatedKey(this._account, phrase)) return phrase.signTransaction(bytes)
     const member = await this.memberSignature(bytes, 'TransactionData')
     return { signature: this._publicKey.combinePartialSignatures([member]), bytes: toBase64(bytes) }
   }

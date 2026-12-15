@@ -19,6 +19,7 @@ import {
   toStored,
   type AccountResponse,
 } from '@/lib/account/ensure-social-account'
+import { confirmRotatedKey } from '@/lib/account/phrase-alias'
 import { bytesToHex, isPhraseMember, writeStoredAccount } from '@/lib/account/social-account'
 import { getAuthClientId } from '@/lib/mysocial-auth-config'
 import { storeSession } from '@/lib/mysocial-session'
@@ -92,7 +93,9 @@ async function phraseSession(
 
 async function finish(mnemonic: string, keypair: Keypair, body: AccountSessionResponse): Promise<void> {
   const account = toStored(body)
-  if (!isPhraseMember(account, keypair)) throw new Error("This phrase doesn't match the account it signed in to.")
+  if (!isPhraseMember(account, keypair) && !(await confirmRotatedKey(account, keypair))) {
+    throw new Error("This phrase doesn't match the account it signed in to.")
+  }
 
   // Drop any Google/Apple signing state from an earlier session on this browser.
   endZkLoginRuntime()

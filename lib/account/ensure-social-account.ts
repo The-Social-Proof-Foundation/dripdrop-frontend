@@ -16,6 +16,7 @@ import {
   simpleSignature,
   type AccountKeys,
 } from '@/lib/account/phrase-keys'
+import { aliasesObjectIdIfRotated, isRotatedKey } from '@/lib/account/phrase-alias'
 import {
   bytesToHex,
   isPhraseMember,
@@ -34,10 +35,13 @@ import { enrollDeviceMnemonic, readDeviceMnemonic } from '@/lib/wallet-vault/dev
 
 export { simpleSignature }
 
-/** Derive the account's keys from `mnemonic`; `null` when it isn't this account's phrase. */
+/**
+ * Derive the account's keys from `mnemonic`; `null` when it isn't this account's phrase (its
+ * member, or a rotated phrase confirmed on this browser).
+ */
 export function accountKeysForMnemonic(account: StoredAccount, mnemonic: string): AccountKeys | null {
   const keys = deriveAccountKeys(mnemonic)
-  return isPhraseMember(account, keys.accountKey) ? keys : null
+  return isPhraseMember(account, keys.accountKey) || isRotatedKey(account, keys.accountKey) ? keys : null
 }
 
 export type AccountResponse = {
@@ -104,7 +108,12 @@ async function uploadVault(input: {
   const put = await fetch('/api/wallet-vault', {
     method: 'PUT',
     headers,
-    body: JSON.stringify({ ...record, nonce, signature }),
+    body: JSON.stringify({
+      ...record,
+      nonce,
+      signature,
+      aliasesObjectId: aliasesObjectIdIfRotated(input.account, input.keypair),
+    }),
   })
   if (!put.ok) throw new Error(`Could not store the encrypted account vault${await errorDetail(put)}`)
 }

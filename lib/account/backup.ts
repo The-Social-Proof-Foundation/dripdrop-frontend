@@ -10,6 +10,7 @@
  */
 
 import { accountKeysForMnemonic, sessionSubject, simpleSignature } from '@/lib/account/ensure-social-account'
+import { aliasesObjectIdIfRotated } from '@/lib/account/phrase-alias'
 import { readStoredAccount, type StoredAccount } from '@/lib/account/social-account'
 import { getApiAccessToken } from '@/lib/mysocial-session'
 import {
@@ -93,7 +94,12 @@ export async function recordVerifiedBackup(state: AccountBackupState, method: Ba
   const response = await fetch(`${API}/account/backup`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ method, nonce, signature: await simpleSignature(keys.accountKey, message) }),
+    body: JSON.stringify({
+      method,
+      nonce,
+      signature: await simpleSignature(keys.accountKey, message),
+      aliasesObjectId: aliasesObjectIdIfRotated(state.account, keys.accountKey),
+    }),
   })
   if (!response.ok) throw new Error('Could not confirm your backup. Try again.')
 }
@@ -132,7 +138,12 @@ async function saveServerVault(token: string, state: AccountBackupState, record:
   const put = await fetch(`${API}/wallet-vault`, {
     method: 'PUT',
     headers,
-    body: JSON.stringify({ ...record, nonce, signature }),
+    body: JSON.stringify({
+      ...record,
+      nonce,
+      signature,
+      aliasesObjectId: aliasesObjectIdIfRotated(state.account, keys.accountKey),
+    }),
   })
   if (!put.ok) throw new Error('Could not save your passkey backup. Try again.')
 }
