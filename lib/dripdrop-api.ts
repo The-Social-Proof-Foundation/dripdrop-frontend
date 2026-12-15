@@ -87,6 +87,28 @@ async function apiFetch<T>(
   return data as T
 }
 
+export type EmailVerificationResult = {
+  email: string
+  walletAddress: string
+  username: string | null
+}
+
+export async function confirmEmailVerification(token: string): Promise<EmailVerificationResult | null> {
+  try {
+    const body = await apiFetch<Partial<EmailVerificationResult>>(
+      `/email/verify?token=${encodeURIComponent(token)}`,
+    )
+    if (typeof body.email !== 'string' || typeof body.walletAddress !== 'string') return null
+    return {
+      email: body.email,
+      walletAddress: body.walletAddress,
+      username: typeof body.username === 'string' ? body.username : null,
+    }
+  } catch {
+    return null
+  }
+}
+
 export async function fetchWaitlistProgram(): Promise<WaitlistProgram> {
   return apiFetch<WaitlistProgram>('/waitlist/program')
 }
