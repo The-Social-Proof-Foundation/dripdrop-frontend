@@ -39,22 +39,6 @@ export function LoginPanel({ isLoading, error, onSignIn, variant = 'inline' }: L
           size="default"
           disabled={isLoading}
           className={isPage ? ssoButtonClass : `${ssoButtonClass} backdrop-blur-sm`}
-          onClick={() => onSignIn('google')}
-        >
-          {isLoading ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            <Image src="/google.svg" alt="" width={16} height={16} className="mr-2" />
-          )}
-          Continue with Google
-        </Button>
-
-        <Button
-          type="button"
-          variant="ghost"
-          size="default"
-          disabled={isLoading}
-          className={isPage ? ssoButtonClass : `${ssoButtonClass} backdrop-blur-sm`}
           onClick={() => onSignIn('apple')}
         >
           {isLoading ? (
@@ -63,6 +47,22 @@ export function LoginPanel({ isLoading, error, onSignIn, variant = 'inline' }: L
             <span className="mr-2"><AppleIcon /></span>
           )}
           Continue with Apple
+        </Button>
+
+        <Button
+          type="button"
+          variant="ghost"
+          size="default"
+          disabled={isLoading}
+          className={isPage ? ssoButtonClass : `${ssoButtonClass} backdrop-blur-sm`}
+          onClick={() => onSignIn('google')}
+        >
+          {isLoading ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <Image src="/google.svg" alt="" width={16} height={16} className="mr-2" />
+          )}
+          Continue with Google
         </Button>
       </div>
 
