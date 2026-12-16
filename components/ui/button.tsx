@@ -11,7 +11,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: `bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80 ${press}`,
+        // Dark mode matches mysocial-frontend's CalloutButton ("Get Started").
+        default: `border border-transparent bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80 dark:border-[#27272A] dark:bg-[#0F0F11] dark:text-white dark:hover:bg-[#1A1A1D] dark:hover:text-[#FAFAFA] dark:active:bg-[#1A1A1D] ${press}`,
         destructive:
           `bg-destructive text-destructive-foreground hover:bg-destructive/90 active:bg-destructive/80 ${press}`,
         outline:
