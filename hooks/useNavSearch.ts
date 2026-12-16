@@ -14,6 +14,38 @@ import {
 /** Same thresholds as mysocial-frontend's nav search. */
 const MIN_QUERY = 2
 const DEBOUNCE_MS = 400
+/** Fetch a wider pool than we show, so ranking can pull the best matches into view. */
+const FETCH_LIMIT = 25
+const SHOW_LIMIT = 10
+
+/**
+ * Relevance tier for a result (lower is better): exact handle/name, then prefix, then a word in
+ * the name starting with the query, then substring hits, with bio-only matches last.
+ */
+function relevance(user: SearchUser, q: string): number {
+  const username = user.username?.trim().toLowerCase() ?? ''
+  const name = user.fullName?.trim().toLowerCase() ?? ''
+  const wallet = user.walletAddress.toLowerCase()
+  if (username === q || name === q || wallet === q) return 0
+  if (username.startsWith(q)) return 1
+  if (name.startsWith(q)) return 2
+  if (name.split(/[\s._-]+/).some((w) => w.startsWith(q))) return 3
+  if (username.includes(q)) return 4
+  if (name.includes(q)) return 5
+  if (wallet.includes(q)) return 6
+  if (user.bio?.toLowerCase().includes(q)) return 7
+  return 8
+}
+
+function rankByRelevance(users: SearchUser[], query: string): SearchUser[] {
+  const q = query.trim().replace(/^@/, '').trim().toLowerCase()
+  if (!q) return users
+  // Array.prototype.sort is stable, so ties keep the backend's order.
+  return users
+    .map((user) => ({ user, score: relevance(user, q) }))
+    .sort((a, b) => a.score - b.score)
+    .map(({ user }) => user)
+}
 
 export type NavSearchNotice = 'signin' | 'waitlist' | 'error' | null
 
@@ -56,9 +88,9 @@ export function useNavSearch(active: boolean) {
     setLoading(true)
     const controller = new AbortController()
     const id = window.setTimeout(() => {
-      searchUsers(trimmed, { signal: controller.signal })
+      searchUsers(trimmed, { limit: FETCH_LIMIT, signal: controller.signal })
         .then((users) => {
-          setResults(users)
+          setResults(rankByRelevance(users, trimmed).slice(0, SHOW_LIMIT))
           setNotice(null)
         })
         .catch((err: unknown) => {
