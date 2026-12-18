@@ -4,6 +4,10 @@ import { useState, useEffect } from 'react'
 import Cookies from 'js-cookie'
 import { Button } from "@/components/ui/button"
 import { motion, AnimatePresence } from 'framer-motion'
+import Link from 'next/link'
+import { LEGAL_LINKS } from '@/lib/legal-links'
+
+const policyLinkClass = 'underline underline-offset-2 hover:opacity-80'
 
 export function CookieConsent() {
   const [showConsent, setShowConsent] = useState(false)
@@ -33,9 +37,22 @@ export function CookieConsent() {
   const getMessage = () => {
     switch (region) {
       case 'EU':
-        return "This website uses cookies to enhance your browsing experience and analyze our traffic. By clicking 'Accept', you consent to the our Privacy Policy in accordance with GDPR requirements.";
+        return (
+          <>
+            This website uses cookies to enhance your browsing experience and analyze our traffic. By clicking
+            &lsquo;Accept&rsquo;, you consent to our{' '}
+            <Link href={LEGAL_LINKS.cookiePolicy} className={policyLinkClass}>Cookie Policy</Link> and{' '}
+            <Link href={LEGAL_LINKS.privacyPolicy} className={policyLinkClass}>Privacy Policy</Link> in accordance
+            with GDPR requirements.
+          </>
+        )
       default:
-        return "We use cookies to enhance your browsing experience and analyze our traffic.";
+        return (
+          <>
+            We use cookies to enhance your browsing experience and analyze our traffic. See our{' '}
+            <Link href={LEGAL_LINKS.cookiePolicy} className={policyLinkClass}>Cookie Policy</Link>.
+          </>
+        )
     }
   }
 

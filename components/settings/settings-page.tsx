@@ -13,7 +13,7 @@ import { NotificationsSection } from '@/components/settings/notifications-sectio
 import { ProfileBadgeIcon } from '@/components/profile/profile-badge-icon'
 import { useMySocialAuth } from '@/hooks/useMySocialAuth'
 import { useProfileBadges } from '@/hooks/useProfileBadges'
-import { PRIVACY_URL, TERMS_URL } from '@/lib/legal-links'
+import { LEGAL_LINKS, PRIVACY_URL, TERMS_URL } from '@/lib/legal-links'
 import { getProfilePath } from '@/lib/profile-slug'
 import { cn } from '@/lib/utils'
 
@@ -164,6 +164,7 @@ const HELP_LINKS = [
   { label: 'Follow @dripdrop_social', href: 'https://x.com/dripdrop_social', icon: LifeBuoy },
   { label: 'Terms of Service', href: TERMS_URL, icon: FileText },
   { label: 'Privacy Policy', href: PRIVACY_URL, icon: FileText },
+  { label: 'All terms & policies', href: LEGAL_LINKS.index, icon: FileText },
 ]
 
 /** "Looking for help?" card under the menu: support on X, plus the legal docs. */

@@ -224,7 +224,7 @@ The DripDrop Team
 ---
 This email was sent to ${emailData.email} because you signed up for DripDrop TestFlight access.
 Unsubscribe: ${baseUrl}/unsubscribe?email=${encodeURIComponent(emailData.email)}
-Privacy Policy: ${baseUrl}/privacy
+Privacy Policy: ${baseUrl}/legal/privacy-policy
 dripdrop.social`
     })
 

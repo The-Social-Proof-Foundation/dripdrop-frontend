@@ -5,6 +5,29 @@ import Link from "next/link"
 import { AnimatedThemeToggle } from "@/components/animated-theme-toggle"
 import { TestFlightBadge } from "@/components/testflight-badge"
 import { ThemeLogo } from "@/components/theme-logo"
+import { LEGAL_LINKS } from "@/lib/legal-links"
+
+const FOOTER_LEGAL_LINKS = [
+  { label: "Terms of Service", href: LEGAL_LINKS.termsOfService },
+  { label: "Privacy Policy", href: LEGAL_LINKS.privacyPolicy },
+  { label: "All policies", href: LEGAL_LINKS.index },
+]
+
+function LegalLinks() {
+  return (
+    <>
+      {FOOTER_LEGAL_LINKS.map((link) => (
+        <Link
+          key={link.href}
+          href={link.href}
+          className="text-xs font-medium text-muted-foreground transition-colors hover:font-semibold hover:text-foreground hover:underline"
+        >
+          {link.label}
+        </Link>
+      ))}
+    </>
+  )
+}
 
 function CopyrightBlock({ className }: { className?: string }) {
   return (
@@ -89,19 +112,8 @@ export function Footer() {
           </div>
 
           {/* Mobile — legal links */}
-          <div className="mt-3 flex items-center justify-center gap-x-3 whitespace-nowrap sm:hidden">
-            <Link
-              href="https://docs.google.com/document/d/1qxKECZAOfgaZxl49Y3PhP9oAxB1yOsKJLasPEU-b6GY/"
-              className="text-xs font-medium text-muted-foreground transition-colors hover:font-semibold hover:text-foreground hover:underline"
-            >
-              Terms of Service
-            </Link>
-            <Link
-              href="https://docs.google.com/document/d/1_lFu0GsqmcsyiuKrlGF-RBz6nd4Gm3vGluxhALiXYQA/"
-              className="text-xs font-medium text-muted-foreground transition-colors hover:font-semibold hover:text-foreground hover:underline"
-            >
-              Privacy Policy
-            </Link>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 whitespace-nowrap sm:hidden">
+            <LegalLinks />
           </div>
 
           {/* Desktop — toggle + TestFlight at edges, legal links at true center */}
@@ -116,18 +128,7 @@ export function Footer() {
 
             <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center">
               <div className="pointer-events-auto flex items-center gap-x-3 whitespace-nowrap">
-                <Link
-                  href="https://docs.google.com/document/d/1qxKECZAOfgaZxl49Y3PhP9oAxB1yOsKJLasPEU-b6GY/"
-                  className="text-xs font-medium text-muted-foreground transition-colors hover:font-semibold hover:text-foreground hover:underline"
-                >
-                  Terms of Service
-                </Link>
-                <Link
-                  href="https://docs.google.com/document/d/1_lFu0GsqmcsyiuKrlGF-RBz6nd4Gm3vGluxhALiXYQA/"
-                  className="text-xs font-medium text-muted-foreground transition-colors hover:font-semibold hover:text-foreground hover:underline"
-                >
-                  Privacy Policy
-                </Link>
+                <LegalLinks />
               </div>
             </div>
           </div>

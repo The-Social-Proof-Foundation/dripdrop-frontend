@@ -100,7 +100,7 @@ export function WelcomeEmail({
             Unsubscribe
             </Link>
             {' • '}
-            <Link href={`${baseUrl}/privacy`} style={footerLink}>
+            <Link href={`${baseUrl}/legal/privacy-policy`} style={footerLink}>
             Privacy Policy
             </Link>
             {' • '}

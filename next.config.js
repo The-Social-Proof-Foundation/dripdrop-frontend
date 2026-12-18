@@ -9,6 +9,14 @@ const nextConfig = {
     ignoreDuringBuilds: true,
   },
   images: { unoptimized: true },
+  // Short legal addresses used in older links and emails.
+  async redirects() {
+    return [
+      { source: '/privacy', destination: '/legal/privacy-policy', permanent: false },
+      { source: '/terms', destination: '/legal/terms-of-service', permanent: false },
+      { source: '/eula', destination: '/legal/eula', permanent: false },
+    ]
+  },
   async rewrites() {
     return [
       {
