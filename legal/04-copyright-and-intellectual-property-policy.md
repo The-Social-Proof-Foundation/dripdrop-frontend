@@ -8,9 +8,7 @@ Post only what you made or have the right to use. This includes videos, images, 
 
 ## Report copyright infringement
 
-If your work is on DripDrop without permission, send a notice to our copyright contact:
-
-Social Proof Foundation LLC, 6220 Worth St., Dallas, TX 75214, USA. Email: [brandon@socialproof.foundation](mailto:brandon@socialproof.foundation). Use the subject "Copyright notice".
+If your work is on DripDrop without permission, email our copyright contact at [brandon@socialproof.foundation](mailto:brandon@socialproof.foundation) with the subject "Copyright notice".
 
 Your notice must include:
 
@@ -54,3 +52,7 @@ DripDrop can compare media, record who posted it and send part or all of what a 
 ## Records we cannot erase
 
 When we remove content, it stops showing on DripDrop. We cannot erase records on a public blockchain, reverse past payments or remove copies held by others.
+
+## Company
+
+DripDrop is operated by Social Proof Foundation LLC, 6220 Worth St., Dallas, TX 75214, USA.

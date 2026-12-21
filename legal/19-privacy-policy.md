@@ -6,7 +6,7 @@ Shared / 19   Version 1.0 · Effective December 20, 2026
 
 Social Proof Foundation LLC, a Texas limited liability company, operates DripDrop and the MySocial website and services. This policy covers both. Independent validators, applications and people you interact with handle information under their own policies.
 
-For privacy questions and requests, email [brandon@socialproof.foundation](mailto:brandon@socialproof.foundation) or write to 6220 Worth St., Dallas, TX 75214, USA.
+For privacy questions and requests, email [brandon@socialproof.foundation](mailto:brandon@socialproof.foundation).
 
 ## Information we collect
 
@@ -141,7 +141,7 @@ We do not sell personal information or share it for advertising based on your ac
 
 You have the right to know what we collected, used and disclosed, get a copy, correct it, delete it and be treated the same if you use these rights. You can also ask us not to sell or share your information or to limit how we use sensitive information, although we do not use it in ways that require those choices. We honor Global Privacy Control signals on our websites.
 
-To make a request, email [brandon@socialproof.foundation](mailto:brandon@socialproof.foundation) with the subject "California privacy request" or write to 6220 Worth St., Dallas, TX 75214, USA. We confirm we received it within 10 business days and answer within 45 days. If we need up to 45 more days, we tell you why. We may ask you to confirm control of your account. Someone you authorize can make a request with your signed permission.
+To make a request, email [brandon@socialproof.foundation](mailto:brandon@socialproof.foundation) with the subject "California privacy request". We confirm we received it within 10 business days and answer within 45 days. If we need up to 45 more days, we tell you why. We may ask you to confirm control of your account. Someone you authorize can make a request with your signed permission.
 
 ## Your choices
 
