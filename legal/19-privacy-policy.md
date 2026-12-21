@@ -31,7 +31,7 @@ We do not receive your wallet recovery phrase and never need it. If you use an e
 | Run your account, show your content, deliver messages and process payments you request | Performing our agreement with you |
 | Recommend posts and people, measure performance and improve our services | Our legitimate interest in running a useful service |
 | Prevent abuse, moderate content and keep accounts secure | Our legitimate interest in safety, and legal obligations |
-| Match contacts, use website analytics cookies, access your camera, microphone or location and send push notifications | Your consent, which you can withdraw |
+| Match contacts, use website analytics cookies where consent is required, access your camera, microphone or location and send push notifications | Your consent, which you can withdraw |
 | Keep required records and respond to lawful requests | Legal obligations |
 
 ## What is public
@@ -69,7 +69,7 @@ We also use automated systems to choose recommendations and the timing of notifi
 | Railway, Cloudflare and Google Cloud | Hosting, security, website measurement and media storage |
 | Google, Apple, Facebook and Twitch | Sign in, when you choose that provider |
 | X, TikTok and Facebook | Account verification and finding friends, when you connect them |
-| Google Analytics | Website measurement, only if you accept analytics cookies |
+| Google Analytics | Website measurement, as explained in the Cookie and Tracking Policy |
 | OpenAI | Content moderation and topic sorting |
 | Apple | Push notifications |
 | Resend | Email delivery |
@@ -129,7 +129,7 @@ This section is for people who live in California. It describes the personal inf
 | Customer records | Bank name, last four digits and payment details you give us | Payment providers |
 | Personal characteristics | Birthdate or other details you add to your profile | The public, if you add them to your public profile |
 | Commercial information | Purchases, transfers, balances and subscriptions | Payment and blockchain data providers |
-| Online activity | What you view, search, like and follow, and how you use our services | Hosting providers, and Google Analytics if you accept its cookies |
+| Online activity | What you view, search, like and follow, and how you use our services | Hosting providers, and Google Analytics unless you decline its cookies |
 | Location | Places you add, approximate location from your IP address, and device location if you allow it | Hosting and security providers, and the public for places you post |
 | Audio and visual information | Photos, videos, voice and captions | Hosting and moderation providers, and the public for content you post |
 | Inferences | Interests and recommendations based on your activity | Hosting providers |

@@ -21,22 +21,21 @@ export function CookieConsent() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 100, opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed bottom-4 md:bottom-6 left-4 right-4 md:right-6 md:left-auto z-50 max-w-[500px] md:max-w-[400px] mx-auto md:mx-0 border border-[var(--muted-foreground)]/50 rounded-lg shadow-[0_6px_16px_rgba(0,0,0,0.15)]"
+          className="fixed bottom-4 md:bottom-6 left-4 right-4 md:right-6 md:left-auto z-50 bg-black/30 backdrop-blur-[6px] max-w-[520px] mx-auto md:mx-0 border border-[var(--muted-foreground)]/50 rounded-lg shadow-[0_6px_16px_rgba(0,0,0,0.15)]"
         >
-          <div className="bg-[var(--background-transparent)] backdrop-blur supports-[backdrop-filter]:bg-[var(--background-transparent)] rounded-lg p-4">
-            <p className="text-sm text-[var(--primary)] font-sans font-medium">
-              Can we use Google Analytics cookies to see how the site is used? The site works the same if you
-              decline. See our{' '}
-              <Link href={LEGAL_LINKS.cookiePolicy} className="underline underline-offset-2 hover:opacity-80">
-                Cookie Policy
-              </Link>
-              .
-            </p>
-            {/* Same style on purpose: neither choice is pushed over the other. */}
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <Button onClick={() => saveCookieChoice('declined')}>Decline</Button>
-              <Button onClick={() => saveCookieChoice('accepted')}>Accept</Button>
+          <div className="p-2.5 flex items-center justify-between gap-3">
+            <div className="flex shrink-0 gap-1.5">
+              <Button onClick={() => saveCookieChoice('accepted')} className="h-8 px-3 text-xs whitespace-nowrap bg-white text-black hover:bg-white/90 dark:border-white dark:bg-white dark:text-black dark:hover:bg-white/90 dark:hover:text-black dark:active:bg-white/80">
+                Accept
+              </Button>
+              <Button onClick={() => saveCookieChoice('declined')} className="h-8 px-3 text-xs whitespace-nowrap">
+                Decline
+              </Button>
             </div>
+            <p className="text-xs leading-snug text-white font-sans font-medium">
+              We use cookies to enhance your browsing experience and analyze our traffic. See our{' '}
+              <Link href={LEGAL_LINKS.cookiePolicy} className="hover:underline underline-offset-2">Cookie Policy</Link>.
+            </p>
           </div>
         </motion.div>
       )}

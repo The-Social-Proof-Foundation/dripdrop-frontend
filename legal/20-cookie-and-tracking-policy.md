@@ -8,7 +8,9 @@ This policy explains the cookies, browser storage and measurement tools used on 
 
 ## Your choice
 
-When you first visit either website, we ask whether you accept analytics cookies. You can accept or decline and the site works the same either way. Google Analytics does not load unless you accept. Until you choose, it stays off.
+If you first visit either website from the European Economic Area, the United Kingdom, California, Colorado, Connecticut, Texas, Utah or Virginia, we ask whether you accept analytics cookies. You can accept or decline and the site works the same either way. There, Google Analytics does not load unless you accept. If we cannot tell where you are, we ask too.
+
+Everywhere else, Google Analytics is on unless you turn it off.
 
 You can change your answer at any time with Cookie Settings at the bottom of the page. If you withdraw permission, we stop Google Analytics and delete its cookies from your browser. If your browser sends a Global Privacy Control signal, we treat that as declining unless you choose to accept. Each website asks separately, so a choice made on one does not carry over to the other.
 
@@ -18,14 +20,14 @@ You can change your answer at any time with Cookie Settings at the bottom of the
 | --- | --- | --- | --- |
 | cookieConsent | The website you are visiting | Remembers whether you accepted or declined analytics | 1 year |
 | selectedNetwork | The website you are visiting | Remembers which network you are viewing | 1 year |
-| _ga | Google Analytics | Tells visitors apart. Set only if you accept | Up to 400 days |
-| _ga_ followed by an ID | Google Analytics | Keeps track of a visit. Set only if you accept | Up to 400 days |
+| _ga | Google Analytics | Tells visitors apart. Set only if analytics is on | Up to 400 days |
+| _ga_ followed by an ID | Google Analytics | Keeps track of a visit. Set only if analytics is on | Up to 400 days |
 
 The first two cookies are needed for the site to work as you asked, so they do not depend on your analytics choice.
 
 ## Analytics
 
-If you accept, Google Analytics records information such as the pages you view, how you reached the site, your browser and device type and your approximate location. Google processes this information for us. We use it to understand which parts of the site are used and what needs fixing.
+When it is on, Google Analytics records information such as the pages you view, how you reached the site, your browser and device type and your approximate location. Google processes this information for us. We use it to understand which parts of the site are used and what needs fixing.
 
 Both websites are delivered through Cloudflare, which also measures page views and loading speed. Cloudflare Web Analytics does not use cookies, so it is not controlled by the cookie choice. You can stop it with a browser setting or extension that blocks analytics scripts.
 
@@ -43,7 +45,7 @@ Some sign in methods may also keep a sign in token and wallet signing key in thi
 
 ## Other services
 
-Some features load content directly from another company, which receives your IP address and basic browser details and may set its own cookies. These include Cloudflare Turnstile for bot checks on the faucet, Stripe and Crossmint for payments, and Spline, unpkg and Skypack for graphics and code. Their own policies apply.
+Some features load content directly from another company, which receives your IP address and basic browser details and may set its own cookies. These include ipapi.co to find your country and state for the cookie question, Cloudflare Turnstile for bot checks on the faucet, Stripe and Crossmint for payments, and Spline, unpkg and Skypack for graphics and code. Their own policies apply.
 
 ## Browser storage in DripDrop
 

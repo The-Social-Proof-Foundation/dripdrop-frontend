@@ -9,8 +9,39 @@ export const GA_ID = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID?.trim()
 const COOKIE = 'cookieConsent'
 const EVENT = 'dripdrop:cookie-consent'
 
-/** `undecided` keeps optional analytics off, the same as `declined`, but shows the banner. */
-export type CookieChoice = 'accepted' | 'declined' | 'undecided'
+/**
+ * `undecided`: visitor is somewhere that needs consent, so the banner shows and analytics stays off.
+ * `not_required`: no banner, analytics on. `locating`: location not known yet, so neither.
+ */
+export type CookieChoice = 'accepted' | 'declined' | 'undecided' | 'not_required' | 'locating'
+
+/** EU/EEA and UK (GDPR). */
+const CONSENT_COUNTRIES = [
+  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR',
+  'DE', 'GR', 'HU', 'IS', 'IE', 'IT', 'LV', 'LI', 'LT', 'LU',
+  'MT', 'NL', 'NO', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
+  'GB',
+]
+const CONSENT_US_STATES = ['CA', 'VA', 'CO', 'CT', 'UT', 'TX']
+
+let consentRequired: boolean | null = null
+let locating = false
+
+async function locate() {
+  if (locating || consentRequired !== null) return
+  locating = true
+  try {
+    const data = await (await fetch('https://ipapi.co/json/')).json()
+    consentRequired =
+      !data.country_code ||
+      CONSENT_COUNTRIES.includes(data.country_code) ||
+      (data.country_code === 'US' && CONSENT_US_STATES.includes(data.region_code))
+  } catch {
+    // Unknown location: ask.
+    consentRequired = true
+  }
+  notify()
+}
 
 let settingsOpen = false
 
@@ -20,6 +51,7 @@ function notify() {
 
 function subscribe(onChange: () => void) {
   window.addEventListener(EVENT, onChange)
+  if (readChoice() === 'locating') void locate()
   return () => window.removeEventListener(EVENT, onChange)
 }
 
@@ -28,11 +60,13 @@ function readChoice(): CookieChoice {
   if (saved === 'accepted' || saved === 'declined') return saved
   // The old banner saved 'true' without offering a way to decline, so those visitors are asked again.
   const gpc = (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl
-  return gpc ? 'declined' : 'undecided'
+  if (gpc) return 'declined'
+  if (consentRequired === null) return 'locating'
+  return consentRequired ? 'undecided' : 'not_required'
 }
 
 export function saveCookieChoice(choice: 'accepted' | 'declined') {
-  const withdrawing = choice === 'declined' && readChoice() === 'accepted'
+  const withdrawing = choice === 'declined' && ['accepted', 'not_required'].includes(readChoice())
   Cookies.set(COOKIE, choice, { expires: 365, sameSite: 'lax' })
   settingsOpen = false
   if (withdrawing) {
