@@ -5,15 +5,8 @@ import type { LegalDocument, LegalInline } from '@/lib/legal'
 export function LegalStatusBadge({ doc, className }: { doc: LegalDocument; className?: string }) {
   if (!doc.version && !doc.status) return null
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-medium leading-5',
-        'border-emerald-500/40 text-emerald-500',
-        className,
-      )}
-    >
-      <span className="size-1.5 rounded-full bg-emerald-500" />
-      {[doc.version, doc.status].filter(Boolean).join(' · ')}
+    <span className={cn('text-xs text-muted-foreground', className)}>
+      {[doc.version.replace(/^Version /, 'v'), doc.status.replace(/^Effective/, 'effective')].filter(Boolean).join(' ')}
     </span>
   )
 }

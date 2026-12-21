@@ -115,7 +115,7 @@ export default async function LegalDocumentPage({ params }: Props) {
               }
               if (block.kind === 'table') {
                 return (
-                  <div key={i} className="mt-4 overflow-x-auto rounded-2xl border border-border">
+                  <div key={i} className="mt-4 overflow-x-auto rounded-2xl border border-border bg-card">
                     <table className="w-full min-w-[560px] text-left text-sm leading-6">
                       <thead className="border-b border-border text-muted-foreground">
                         <tr>

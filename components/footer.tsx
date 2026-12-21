@@ -6,7 +6,6 @@ import { AnimatedThemeToggle } from "@/components/animated-theme-toggle"
 import { TestFlightBadge } from "@/components/testflight-badge"
 import { ThemeLogo } from "@/components/theme-logo"
 import { LEGAL_LINKS } from "@/lib/legal-links"
-import { openCookieSettings } from "@/lib/cookie-consent"
 
 const FOOTER_LEGAL_LINKS = [
   { label: "Terms of Service", href: LEGAL_LINKS.termsOfService },
@@ -26,13 +25,6 @@ function LegalLinks() {
           {link.label}
         </Link>
       ))}
-      <button
-        type="button"
-        onClick={openCookieSettings}
-        className="text-xs font-medium text-muted-foreground transition-colors hover:font-semibold hover:text-foreground hover:underline"
-      >
-        Cookie Settings
-      </button>
     </>
   )
 }

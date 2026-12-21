@@ -317,6 +317,12 @@ export function getLegalDocument(slug: string): LegalDocument | null {
   return doc
 }
 
+/** A document's Markdown file as written, or null for an unknown slug. */
+export function getLegalMarkdown(slug: string): string | null {
+  const entry = LEGAL_ENTRIES.find((e) => e.slug === slug)
+  return entry ? fs.readFileSync(path.join(LEGAL_DIR, entry.file), 'utf8') : null
+}
+
 export function getLegalDocuments(): LegalDocument[] {
   return LEGAL_ENTRIES.map((e) => getLegalDocument(e.slug)).filter((d): d is LegalDocument => !!d)
 }
