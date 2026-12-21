@@ -1,34 +1,61 @@
-Shared / 20   Draft 0.3 · Not in effect
+Shared / 20   Version 1.0 · Effective December 20, 2026
 
 # Cookie and Tracking Policy
 
-## Storage technologies
+## What this policy covers
 
-Our sites may use cookies and local storage for sessions, authentication callbacks, security and interface preferences. Apps may use device storage and notification identifiers. Account configuration may persist alongside browsing preferences.
+This policy explains the cookies, browser storage and measurement tools used on the MySocial and DripDrop websites and in the DripDrop apps. Cookies are small files a site saves in your browser. Browser storage works in a similar way but is not sent with every request.
 
-## Measurement
+## Your choice
 
-When enabled, event records such as page views, playback duration and referral source help us measure performance and discovery. Where required, we obtain permission before optional tracking and honor applicable opt out signals.
+When you first visit either website, we ask whether you accept analytics cookies. You can accept or decline and the site works the same either way. Google Analytics does not load unless you accept. Until you choose, it stays off.
 
-## Your controls
+You can change your answer at any time with Cookie Settings at the bottom of the page. If you withdraw permission, we stop Google Analytics and delete its cookies from your browser. If your browser sends a Global Privacy Control signal, we treat that as declining unless you choose to accept. Each website asks separately, so a choice made on one does not carry over to the other.
 
-Use browser settings to block or clear site data and device settings to manage notifications and tracking. Clearing a session may sign you out. Confirm that recovery works before removing stored wallet information. Clearing cookies does not erase ledger records or withdraw a separate data license.
+## Cookies we use
 
-## DripDrop browser storage
+| Cookie | Set by | Purpose | Lasts |
+| --- | --- | --- | --- |
+| cookieConsent | The website you are visiting | Remembers whether you accepted or declined analytics | 1 year |
+| selectedNetwork | The website you are visiting | Remembers which network you are viewing | 1 year |
+| _ga | Google Analytics | Tells visitors apart. Set only if you accept | Up to 400 days |
+| _ga_ followed by an ID | Google Analytics | Keeps track of a visit. Set only if you accept | Up to 400 days |
 
-The web client can store the public account address, account type and public signing configuration under mysocial_account. It can also cache a waitlist result associated with a wallet. On a shared computer, someone using the same browser profile may be able to associate that address with activity.
+The first two cookies are needed for the site to work as you asked, so they do not depend on your analytics choice.
 
-## Short lived interface state
+## Analytics
 
-DripDrop uses session storage for sign in errors, whether an app opening prompt has already appeared and some visual preferences. For example, waitlist_auth_error passes a sign in error to the login screen. These functions can be affected by a browser that blocks storage.
+If you accept, Google Analytics records information such as the pages you view, how you reached the site, your browser and device type and your approximate location. Google processes this information for us. We use it to understand which parts of the site are used and what needs fixing.
 
-## MySocial website
+Both websites are delivered through Cloudflare, which also measures page views and loading speed. Cloudflare Web Analytics does not use cookies, so it is not controlled by the cookie choice. You can stop it with a browser setting or extension that blocks analytics scripts.
 
-The site can remember an ecosystem tab and its timestamp, cache platform details for a browser session and record the page to return to after a transaction. Authentication popups may use browser storage to reconnect the sign in response with the initiating window.
+## Browser storage on the MySocial website
 
-## How long controls last
+| What we store | Why | Lasts |
+| --- | --- | --- |
+| Sign in session, wallet address and account type | Keeps you signed in and shows the right account | Until you sign out, it expires or you clear it |
+| Encrypted wallet backup, passkey public key and device keys | Lets you unlock and use your wallet on this device | Until removed by the site or cleared by you |
+| Theme, open tabs, page numbers, filters and unread markers | Remembers how you left the site | Until cleared |
+| Saved copies of profiles, follower counts and network details | Makes pages load faster | Until replaced or cleared |
+| Return page, sign in messages and unsaved change warnings | Supports what you are doing in the current tab | Until the tab closes |
 
-Session storage is normally scoped to a tab and may be restored by the browser. Local storage can persist across visits until the application or browser clears it. Settings on one device may not apply to another. Clearing a saved preference may cause a prompt to reappear.
+Some sign in methods may also keep a sign in token and wallet signing key in this browser. Anyone using the same browser profile may be able to see your wallet address or reach your account. Sign out and clear site data on a shared computer.
+
+## Other services
+
+Some features load content directly from another company, which receives your IP address and basic browser details and may set its own cookies. These include Cloudflare Turnstile for bot checks on the faucet, Stripe and Crossmint for payments, and Spline, unpkg and Skypack for graphics and code. Their own policies apply.
+
+## Browser storage in DripDrop
+
+The DripDrop website can store the public account address, account type and public signing configuration under mysocial_account, along with device keys and saved copies of profiles. It can also save a waitlist result linked to a wallet. It uses session storage for your sign in session, sign in errors, referral and invite codes and whether an app opening prompt has already appeared.
+
+The DripDrop apps may use device storage and notification identifiers.
+
+## Browser and device controls
+
+You can block or clear cookies and site data in your browser settings. Clearing them may sign you out, reset your preferences and bring the cookie question back. Confirm that you can recover your wallet before clearing stored wallet information. Clearing cookies does not erase network records or withdraw a separate data license.
+
+Choices apply only to the browser and device where you make them.
 
 ## Tracking on Apple devices
 

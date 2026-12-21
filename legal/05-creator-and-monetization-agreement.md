@@ -1,35 +1,54 @@
-DripDrop / 05   Draft 0.3 · Not in effect
+DripDrop / 05   Version 1.0 · Effective December 20, 2026
 
 # Creator and Monetization Agreement
 
-## Enrollment
+## What this agreement covers
 
-You contract with Social Proof Foundation LLC when you activate an eligible program. Provide accurate identity, payment and tax information where requested. Participation, invitations and badges are personal and do not promise future access, employment, ownership or income.
+This agreement applies when you earn money through DripDrop, such as from tips, paid messages, subscriptions, token fees or a program we offer. It is between you and Social Proof Foundation LLC and applies along with the DripDrop Terms of Service.
 
-## Eligible work
+You are independent. This agreement does not make you our employee, partner or agent, or promise you income, reach or future access.
 
-Clear commercial rights for every component. Identify collaborators and verify the revenue manifest before publication. An originality badge alone cannot authorize payment. Do not manufacture views, trade with yourself for rewards or misrepresent sponsorships.
+## Ways to earn
 
-## Earnings
+| Source | How it works |
+| --- | --- |
+| Tips on your posts | Sent by viewers. Someone with rights in the post may receive part or all |
+| Tips on comments | Usually 80 percent to the commenter and 20 percent to the person who posted |
+| Tips on reposts | Usually split evenly between the person who reposted and the original creator |
+| Paid messages | Someone pays to message you. You can claim the payment when you reply |
+| Social Proof Tokens | A creator fee, usually 1 percent, when people reserve, withdraw, buy or sell |
+| Programs | Follow the rules shown when you join |
 
-Review the asset, gross amount, deductions, creator share and payout conditions shown for each program. A tip, protocol fee and promotional award have different triggers. A reservation or displayed token valuation is not a cash payout. Keep transaction records for your taxes.
+Splits and fees can change. The amount shown when a transaction is confirmed is what counts. Token values shown in the app are not money owed to you.
 
-## Disputes and exit
+## What you must do
 
-Send the post, transaction and evidence for disputed splits. We may pause unpaid program rewards we control during review and end eligibility for abuse. We cannot promise reversal of settled transfers. Ending participation preserves accrued rights under applicable law.
+Own or have permission to use everything in content that earns money, including music, and agree on splits with people who helped you. Give accurate information when we need it to pay you or follow the law.
 
-## How a payment is calculated
+Follow the Community Guidelines, the Branded Content Policy and the Music Terms. Do not fake views, followers or sales, tip or trade with yourself to earn rewards, or mislead people into paying you.
 
-Start with the eligible amount actually collected. Apply only deductions authorized for that program, then use the applicable split for the remaining amount unless the displayed program rules specify a different order. Review the asset denomination, rounding, destination and whether any component is settled directly by a contract.
+## Rights claims
 
-## Competing claims
+If your content uses someone else's work, part or all of its earnings may go to them. If you disagree, send us the post, the transaction and proof of your rights. We may hold payments we control while we look into it. We cannot reverse a payment that has already gone through on the network.
 
-If two contributors claim the same share, identify the exact asset, version and disputed amount. We may request signed split instructions or a binding resolution before releasing amounts under our control. A corrected manifest applies to the transactions it governs. Earlier payments may require a separate adjustment.
+## When we can hold or stop payments
 
-## Program changes and records
+We may hold, reduce or cancel payments we control if they came from fraud, abuse, a mistake, a refund or a broken rule, or if the law requires it. We tell you why where it is safe and lawful. We do not hold payments that go directly to your wallet.
 
-Save statements and transaction receipts before leaving. We may request tax documentation or withhold amounts required by law. We will identify changed eligibility or fee rules before applying them to future participation. An invitation, badge or prior payout does not guarantee another campaign.
+## Taxes
 
-## Rewards and access
+You are responsible for taxes on what you earn, including digital assets. We may ask for tax forms, report payments and hold back amounts when the law requires it.
 
-On iOS, we do not offer cryptocurrency for completing tasks such as posting, inviting friends, sharing to other networks or downloading apps. A badge is not a promise of tokens. No program may require tracking permission, push notifications or contact access as a condition of payment.
+## Badges and early access
+
+A badge, invitation or early access is personal to you. You cannot sell or transfer it, and it has no cash value and does not promise tokens, payment or special treatment. We may remove it if you break the rules or a program ends.
+
+On iPhone and iPad, we do not give digital currency for tasks such as downloading apps, inviting people or posting on other networks.
+
+## Changes and leaving
+
+We may change or end a program. We tell you about important changes before they take effect, and they do not reduce what you already earned. You can stop taking part at any time. You keep money you earned properly, subject to this agreement.
+
+## Questions
+
+Email [brandon@socialproof.foundation](mailto:brandon@socialproof.foundation) with your username, the post and the transaction.

@@ -8,22 +8,13 @@ export function LegalStatusBadge({ doc, className }: { doc: LegalDocument; class
     <span
       className={cn(
         'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-medium leading-5',
-        doc.inEffect ? 'border-emerald-500/40 text-emerald-500' : 'border-amber-500/40 text-amber-500',
+        'border-emerald-500/40 text-emerald-500',
         className,
       )}
     >
-      <span className={cn('size-1.5 rounded-full', doc.inEffect ? 'bg-emerald-500' : 'bg-amber-500')} />
+      <span className="size-1.5 rounded-full bg-emerald-500" />
       {[doc.version, doc.status].filter(Boolean).join(' · ')}
     </span>
-  )
-}
-
-/** Drafts that are published for review say so plainly. */
-export function LegalDraftNotice({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="rounded-xl border border-amber-500/30 bg-amber-500/[0.06] px-4 py-3 text-sm text-amber-600 dark:text-amber-400">
-      {children}
-    </p>
   )
 }
 

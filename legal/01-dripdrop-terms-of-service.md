@@ -1,97 +1,133 @@
-DripDrop / 01   Draft 0.3 · Not in effect
+DripDrop / 01   Version 1.0 · Effective December 20, 2026
 
 # DripDrop Terms of Service
 
 ## Your agreement
 
-Social Proof Foundation LLC, a Texas limited liability company, operates DripDrop. These terms govern our video, profile, discovery and messaging services. The proposed Creator Preview is for adults 18 and older who can enter a binding contract. Use accurate account information and act for another person or organization only with permission.
+These terms are an agreement between you and Social Proof Foundation LLC, a Texas limited liability company. They cover the DripDrop app, website, video, profiles, discovery and messaging. You accept them when you continue past the notice at sign in or create an account. If you do not agree, do not use DripDrop.
 
-## Your account
+The Privacy Policy explains how we handle information. Agreeing to these terms does not enroll you in MyData or authorize a trade.
 
-Safeguard your devices and recovery material. Report suspected misuse promptly. Social authentication may be part of a signing path for certain accounts. Protect the linked provider account as well as your wallet. Before authorizing a blockchain action, review the separate MySocial wallet terms and the actual transaction.
+## Who can use DripDrop
 
-## What you own
+You must be at least 13. If you are under 18, a parent or guardian must agree to these terms for you. You may not use DripDrop if the law or sanctions that apply to you prohibit it, or if we previously removed you and have not let you return. If you use DripDrop for a business, you confirm that you can accept these terms for it.
 
-You keep your rights in what you create. You must have permission for included footage, music, performances and likenesses. Posting does not transfer copyright to viewers or token holders. The Music Terms govern sounds and the Community Guidelines govern conduct.
+Early access is for the account and period we approve. Do not sell invitations, transfer access or use another account to get around a restriction.
 
-## What you allow
+## Your account and wallet
 
-You grant us a nonexclusive, worldwide, royalty free license to store, copy, transcode, display, perform and distribute your submissions to your selected audience, create previews and fingerprints, and sublicense these tasks to service providers. Other users may remix only as your settings and underlying rights allow. This grant alone does not authorize unrelated advertising or general model training.
+Give accurate information and keep your devices, sign in accounts and recovery material safe. Signing in with a provider may be part of how your wallet is authorized, so protect that account too. Tell us promptly if you suspect misuse.
 
-## Discovery and safety
+You control your wallet and are responsible for the actions you approve. We cannot recover lost keys or reverse a confirmed transaction. We will never ask for your recovery phrase. The separate MySocial wallet terms also apply when you use a wallet.
 
-Viewing, interactions and reports may affect recommendations. We may limit reach, remove material or suspend access for abuse, infringement or safety risks. We will give reasons where safe and lawful. To challenge a decision, identify the affected item and provide supporting context. Copyright counter notices follow the separate IP policy.
+## Rules for using DripDrop
 
-## Leaving DripDrop
+Follow the Community Guidelines and the law. You also agree not to:
 
-Start account deletion in DripDrop Settings. We may ask you to verify your identity and confirm the request. We will tell you when deletion should finish and confirm completion. We delete your profile, posts, comments, uploaded media and associated personal data from services we control, subject to the legal exceptions in our Privacy Policy. Our license to display your posts ends on deletion.
+- post content you do not have the rights to use
+- harass, threaten, deceive or impersonate others
+- exploit or endanger minors
+- send spam, buy fake engagement or manipulate a market
+- access accounts, data or systems without permission
+- scrape private data or get around security, limits or bans
+- interfere with DripDrop or spread malicious code
 
-Independent recipients and network operators may retain copies beyond our control. Deletion cannot reverse transfers. Protect your wallet recovery information first. You do not need to transfer assets or pay a fee to request deletion. Manage Apple subscriptions separately.
+## Your content
 
-## Changes and disputes
+You keep your rights in what you create. You must have permission for the footage, music, performances and likenesses you use, and from anyone who worked on it with you. The Music Terms cover sounds.
 
-We will give notice of material changes and seek renewed agreement where required. We cannot guarantee reach, continuous availability or earnings. Texas law applies subject to mandatory protections where you live. Either party may bring a claim in a court with jurisdiction. Nothing here limits rights or remedies that cannot lawfully be waived.
+You give us a nonexclusive, worldwide, royalty free license to host, store, copy, convert, display, perform and distribute your content so we can run, promote, protect and improve DripDrop. This includes making previews and fingerprints, recommending and moderating content, and showing a public thumbnail and account name when linking to your post. We may let our service providers do these tasks for us.
 
-## When these terms apply
+Other people may reuse or remix your content only as your settings and the underlying rights allow. This license does not let us use your likeness to endorse a separate product, sell your content as advertising for someone else or train general purpose AI models with it.
 
-You accept these terms by selecting the acceptance control presented during registration. If you accept for a business, you confirm authority to bind it and identify the business to us. Someone invited to Creator Preview receives access only for the account and period we approve. Selling invitations, transferring credentials or using another account to evade a restriction is prohibited.
+The license ends when your content is removed from DripDrop, except for copies we must keep by law, copies others already made and copies on independent networks.
 
-## Which rules govern a feature
+## Public posts and network records
 
-The Community Guidelines apply across DripDrop. The Music Terms govern sound use, the Creator Agreement governs program earnings and the Payments Policy explains billing. If a specific agreement conflicts with these terms, it controls only for that feature. A privacy notice describes processing. Agreeing to general terms does not enroll you in MyData or authorize a trade.
+Public posts can appear in search, recommendations, sound pages, embeds and shared links. Some information about posts, profiles and transactions is recorded on a public blockchain. We cannot erase or change those records, even if the media is removed from our servers.
 
-## Where a post can travel
+## Recommendations and moderation
 
-A public video may appear in search, recommendations, sound pages, embeds and shared links. Changing visibility can limit later access through our services. Someone who already received the video may have saved it. A public blockchain reference can connect a wallet to a post even after the media disappears from our servers.
+We rank and recommend content using activity, relationships, how recent it is and safety signals. We do not promise reach, and a post may stay available by link while left out of recommendations. Paid placements are identified.
 
-## Collaborations and edits
+We use automated tools and people to review content. We may limit reach, remove content or restrict or suspend an account for breaking these terms, infringing rights, creating a safety risk or meeting a legal duty. We give a reason where it is safe and lawful.
 
-Obtain permission from coauthors and anyone whose performance, voice or likeness requires consent. If a license permits ordinary posting but excludes remixing, disable reuse or choose another asset. A contributor can dispute a single component without claiming ownership of the whole work. Keep evidence of permissions and revenue splits.
+## Appeals
 
-## Promotion and automated analysis
+If you think we made a mistake, email us with the account, a link to the content and why you disagree. You can ask for a person to review an automated decision. We may withhold details that would identify someone who made a report. If we restore content, we cannot recreate lost reach or reverse transactions made by others.
 
-We may show a public thumbnail and account name when linking to your post. Using your likeness to endorse a separate product requires separate authority. Processing a clip to deliver it, detect a duplicate or investigate abuse does not itself give a buyer access to your viewing history or private messages.
+## Copyright
 
-## Recommendations and reach
+Send copyright notices and counter notices as described in the Copyright and Intellectual Property Policy. We close the accounts of repeat infringers in appropriate circumstances.
 
-We may rank eligible posts using viewing patterns, recency, relationships and safety signals. A video may remain accessible by direct link while excluded from recommendations. A paid placement must be identified. Buying a token or receiving a creator badge carries no promise of distribution.
+## Messages and groups
 
-## Messages, groups and reports
+Anyone who receives a message can copy or report it. Group members and moderators can change. Check who can see a message before sending something sensitive. Blocking someone on DripDrop does not stop them from sending a transfer on an independent network.
 
-Recipients may copy or report messages they can read. Public group membership can change. Check the audience before sending sensitive information. A group moderator can enforce local rules within the controls available to them. Removing someone does not erase copies they already received. Blocking a profile does not block transfers on an independent network.
+## Payments, tokens and earnings
 
-## Money and identity
+The Payments Policy covers purchases, subscriptions and refunds. The Creator Agreement covers program earnings. Check the price, fees, network and recipient before you approve a payment.
 
-A username, badge or recognizable photo is insufficient evidence of a payment address. Verify the destination independently. Anyone asking for a recovery phrase to release earnings is acting without our authorization. A token purchase does not create a personal relationship, endorsement, employment arrangement or obligation to produce content.
+Tips and tokens do not give you ownership of content, a relationship with a creator or a right to a reply. Tokens can lose all their value. We do not provide financial, legal or tax advice, and you are responsible for your own taxes. A username, badge or photo is not proof of a payment address.
 
-## Enforcement and access to assets
+## Our app and brand
 
-A safety restriction may affect posting, discovery, messaging or program access separately. If we restrict your account, identify any inaccessible records, pending program payments or open orders when contacting us. Do not assume account suspension cancels orders, revokes agent grants or closes subscriptions. Use available wallet controls separately.
+We and our licensors own DripDrop, including its design, code and trademarks. We give you a limited, personal license to use it while you follow these terms. The End User License Agreement also applies to the app. You may use normal sharing tools to link to public posts. Do not copy our sign in screens or suggest that we sponsor you without permission. If you send feedback, we may use it without owing you anything.
 
-## Appeals and corrections
+## Other services
 
-Include the decision identifier, content location and facts you believe were overlooked. We may request rights documentation or identity evidence relevant to the issue. We may withhold information that would identify a reporter or compromise an investigation. A successful appeal can restore eligibility without recreating past distribution or reversing third party transactions.
+DripDrop works with services we do not control, such as payment providers, sign in providers and independent networks. Their terms apply to your use of them, and we are not responsible for what they do.
 
-## Our software and brand
+## Ending your account
 
-We retain rights in the interface, code, trademarks and editorial materials we supply, subject to applicable licenses. You may use ordinary sharing tools to link to public posts. Do not imitate our sign in screens, imply official sponsorship, bypass access restrictions or collect private account data through automated means.
+You can stop using DripDrop at any time. To delete your account, open Settings, then Advanced, then Delete Account. This releases your username and removes account information as described in the Privacy Policy.
 
-## Service interruptions and responsibility
+Your wallet, posts, comments and their media are not removed when you delete an account. Delete posts you do not want to leave up first, or email us for help.
 
-Preview features may change or end. Keep independent copies of original work. To the extent permitted by law we exclude implied warranties of merchantability and fitness for a particular purpose and liability for indirect losses such as speculative trading profits. These exclusions do not cover fraud, willful misconduct, gross negligence or protections that cannot be waived.
+Deleting your account does not close open orders or remove permissions you granted elsewhere. Save your recovery material and cancel subscriptions first.
 
-## Business claims
+We may suspend or end your access for the reasons in these terms, or if we stop offering DripDrop. If we do, tell us about records or payments you can no longer reach. You can still reach your wallet with your own recovery material.
 
-If you use DripDrop commercially, you agree to reimburse reasonable costs and damages to the extent caused by your unauthorized commercial use of another person's material in a third party claim. We must notify you promptly, allow participation in the defense and obtain consent before agreeing to obligations on your behalf. This provision excludes losses caused by our own conduct.
+Terms that by nature should continue still apply afterward, including those on completed payments, liability and disputes.
 
-## Notice and resolution
+## Changes to DripDrop
 
-Send a description of the problem, relevant identifiers and requested remedy through the applicable support channel. We may respond using the contact method associated with your account. Informal review does not prevent emergency relief, regulatory complaints or a timely court filing. Never put private credentials in a notice.
+DripDrop is still being developed. Features may change, pause or end. Where practical, we will give notice of important changes. Keep your own copies of your work.
 
-## After termination
+## Disclaimers
 
-Terms about completed payments, applicable licenses for retained copies, accrued claims and dispute resolution continue only as needed for those purposes. If a provision cannot be enforced, the remainder continues where it can operate independently. A delay in enforcement does not give permission for future violations.
+DripDrop and its content are provided as is and as available. To the fullest extent the law allows, we disclaim implied warranties, including merchantability, fitness for a particular purpose and noninfringement. We do not promise uninterrupted or error free service, or any level of reach, earnings or token value.
 
-## Support and complaints
+## Limits on liability
 
-Contact Social Proof Foundation LLC at [brandon@socialproof.foundation](mailto:brandon@socialproof.foundation) or [214-908-6120](tel:+12149086120). You can report a problem without signing in. Include a link or reference number if available. Never send a recovery phrase.
+To the fullest extent the law allows, neither you nor we are liable to the other for indirect, incidental, special, consequential or punitive damages, or for lost profits, data or opportunities.
+
+Our total liability for all claims about the services is limited to the greater of 100 US dollars or the amount you paid us for the services in the 12 months before the claim arose.
+
+These limits do not apply to fraud, willful misconduct, gross negligence, amounts you owe for purchases you made or anything the law does not allow us to limit. Your consumer rights remain in place.
+
+## Claims caused by your use
+
+If someone else brings a claim against us because you broke these terms, broke the law or posted content you did not have the right to use, you agree to cover the reasonable costs and damages that result, to the extent the law allows. We will tell you promptly, let you take part in the defense and not agree to obligations on your behalf without your consent. This does not cover losses caused by our own conduct.
+
+## Governing law and disputes
+
+Please contact us first so we can try to resolve the problem. Doing so does not stop you from going to court, seeking urgent relief or complaining to a regulator.
+
+Texas law governs these terms, without regard to its conflict of law rules. Mandatory protections where you live still apply. Either of us may bring a claim in a court with jurisdiction. These terms do not require arbitration.
+
+## Changes to these terms
+
+We may update these terms. We will tell you about important changes in the product or by email before they take effect, and ask for your agreement where the law requires it. Changes do not apply to disputes that arose earlier. If you do not agree to a change, stop using the services before it takes effect.
+
+## General terms
+
+These terms and the agreements they refer to are the whole agreement between us about the services. If part of these terms cannot be enforced, the rest still applies. Waiting to enforce a term does not waive it. You may not transfer your rights under these terms without our permission. We may transfer ours as part of a merger, sale or reorganization, and your rights will continue. Neither of us is responsible for delays caused by events outside our reasonable control.
+
+## Which terms come first
+
+If a specific agreement conflicts with these terms, the specific agreement applies to that feature.
+
+## Contact us
+
+Social Proof Foundation LLC, 6220 Worth St., Dallas, TX 75214, USA. Email [brandon@socialproof.foundation](mailto:brandon@socialproof.foundation). You can report a problem without signing in. Never send a recovery phrase.

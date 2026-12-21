@@ -1,35 +1,57 @@
-DripDrop / 09   Draft 0.3 · Not in effect
+DripDrop / 09   Version 1.0 · Effective December 20, 2026
 
 # Child Safety and Protection Policy
 
-## Protecting minors
+## Our rule
 
-The proposed preview is limited to adults. Do not evade age checks or facilitate access by children. We prohibit grooming, sextortion, sexualization of minors and exploitative imagery, including synthetic material.
+We do not allow child sexual abuse or exploitation on DripDrop in any form. DripDrop is for people 13 and older.
 
-## Report safely
+## What is not allowed
 
-Report the account, URL, message identifier and relevant circumstances. Do not download, forward or attach exploitative files. Contact local emergency services for immediate danger. A parent or guardian may flag suspected underage access and request privacy assistance.
+Do not post, send, ask for, store or link to:
 
-## Intimate imagery
+- sexual images, video, audio or text about anyone under 18, including drawings and AI made content
+- content that sexualizes a minor, including comments, captions and edits
+- attempts to gain a minor's trust for sexual purposes or to meet them for that reason
+- threats to share images of a minor or demands for images, money or anything else
+- offers to buy, sell or trade a minor or content that exploits one
+- content that praises or explains how to abuse children
 
-Affected people or authorized representatives can request removal by identifying the material and its location, providing contact information, a signature and a good faith statement of nonconsent with relevant details. For valid covered requests we remove material within 48 hours and make reasonable efforts to locate and remove known identical copies.
+Do not help a child under 13 use DripDrop. These rules also apply in private messages and groups.
 
-## Response
+## If you see something
 
-We may restrict accounts, preserve required evidence and report suspected exploitation to appropriate authorities as required. Reports from encrypted chats may include content the reporter elects to share. We limit disclosure to those who need it for safety or legal obligations.
+If a child is in immediate danger, call local emergency services first.
 
-## Separate emergency and removal paths
+Then use Report in the app or email [brandon@socialproof.foundation](mailto:brandon@socialproof.foundation) with a link or username and what you saw. You do not need an account.
 
-If a child is in immediate danger contact emergency services first. A removal request can proceed separately from an account report. Include enough context to locate the material without reproducing it. A person without a DripDrop account must also be able to submit a covered request.
+Do not download, screenshot, forward or attach the images, even to report them. Doing so can be a crime and can harm the child again. In the United States, you can also report to the National Center for Missing and Exploited Children at [report.cybertip.org](https://report.cybertip.org).
 
-## Copies and altered imagery
+## What we do
 
-The removal process covers qualifying real and digitally fabricated depictions. You do not have to find duplicates yourself. For a valid covered request we use reasonable efforts to identify and remove known identical copies within the same 48 hour window. Report altered versions separately if you encounter them.
+We use automated tools and people to find this content in public areas. When we find or receive a report of it, we remove access to it, ban the account, keep the records the law requires and report apparent child sexual abuse material to the National Center for Missing and Exploited Children. We cooperate with law enforcement.
 
-## Retaliation
+Private messages are encrypted, so we may see them only if someone in the conversation reports them.
 
-Threatening a reporter, demanding payment to prevent disclosure or sending a victim another copy is prohibited. We may limit contact and preserve relevant identifiers during review. We may be unable to share investigative details involving another person.
+## Intimate images shared without consent
 
-## Safety contact
+This applies to people of any age and includes images made or changed with AI. The person shown, or someone they authorize, can ask us to remove an image by emailing [brandon@socialproof.foundation](mailto:brandon@socialproof.foundation) with the subject "Intimate image removal". Include:
 
-Email [brandon@socialproof.foundation](mailto:brandon@socialproof.foundation) with the account or post identifier and a description of the concern. Do not attach abusive images or videos. Contact local emergency services if someone is in immediate danger.
+- a link or enough detail for us to find it
+- a statement that you believe in good faith it was shared without consent, with any helpful details
+- your name and contact information
+- your physical or electronic signature
+
+Do not attach the image. You do not need an account.
+
+After we get a valid request, we remove the image as soon as we can and within 48 hours. We also make reasonable efforts to find and remove identical copies we know of. If you see a changed version, tell us about that too.
+
+## Protecting people who report
+
+Do not threaten, pay or pressure someone to stay quiet, or punish them for reporting. We do not tell the person you reported who you are, unless the law requires it. We may not be able to tell you everything that happened.
+
+## Parents and guardians
+
+If you think a child under 13 has an account, or you are worried about a teen's account, email [brandon@socialproof.foundation](mailto:brandon@socialproof.foundation) with the username. We may ask you to confirm who you are. We remove accounts we learn belong to children under 13 and delete their information as the Privacy Policy explains.
+
+You can help by talking with your teen about who they talk to online, using device controls and showing them how to block and report.

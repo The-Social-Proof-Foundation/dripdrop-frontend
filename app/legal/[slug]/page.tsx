@@ -5,7 +5,7 @@ import { ArrowLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { getLegalDocument, getLegalDocuments, LEGAL_SLUGS } from '@/lib/legal'
 import { LEGAL_LINKS } from '@/lib/legal-links'
-import { LegalDraftNotice, LegalInlineText, LegalStatusBadge } from '../legal-ui'
+import { LegalInlineText, LegalStatusBadge } from '../legal-ui'
 
 export const dynamicParams = false
 
@@ -73,14 +73,6 @@ export default async function LegalDocumentPage({ params }: Props) {
           <div className="mt-4">
             <LegalStatusBadge doc={doc} />
           </div>
-          {!doc.inEffect ? (
-            <div className="mt-4">
-              <LegalDraftNotice>
-                This is a draft published for review. It is not in effect and does not yet govern your use of
-                DripDrop.
-              </LegalDraftNotice>
-            </div>
-          ) : null}
 
           {sections.length > 2 ? (
             <nav aria-label="On this page" className="mt-8 rounded-2xl border border-border bg-card px-5 py-4">
@@ -119,6 +111,30 @@ export default async function LegalDocumentPage({ params }: Props) {
                       </li>
                     ))}
                   </ul>
+                )
+              }
+              if (block.kind === 'table') {
+                return (
+                  <div key={i} className="mt-4 overflow-x-auto rounded-2xl border border-border">
+                    <table className="w-full min-w-[560px] text-left text-sm leading-6">
+                      <thead className="border-b border-border text-muted-foreground">
+                        <tr>
+                          {block.head.map((cell, c) => (
+                            <th key={c} scope="col" className="px-4 py-2.5 font-medium">{cell}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border">
+                        {block.rows.map((row, r) => (
+                          <tr key={r} className="align-top">
+                            {row.map((cell, c) => (
+                              <td key={c} className={cn('px-4 py-2.5', c === 0 && 'text-foreground')}>{cell}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 )
               }
               return (

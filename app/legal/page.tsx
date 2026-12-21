@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
 import { getLegalDocuments } from '@/lib/legal'
-import { LegalDraftNotice, LegalStatusBadge } from './legal-ui'
+import { LegalStatusBadge } from './legal-ui'
 
 export const metadata: Metadata = {
   title: 'Terms & Policies — DripDrop',
@@ -11,7 +11,6 @@ export const metadata: Metadata = {
 
 export default function LegalIndexPage() {
   const docs = getLegalDocuments()
-  const anyDraft = docs.some((d) => !d.inEffect)
 
   return (
     <main className="mx-auto min-h-[100dvh] w-full max-w-3xl px-4 pb-32 pt-28 sm:px-6">
@@ -21,14 +20,6 @@ export default function LegalIndexPage() {
         The agreements that cover DripDrop, operated by Social Proof Foundation LLC. A specific agreement controls its
         own subject matter.
       </p>
-      {anyDraft ? (
-        <div className="mt-5">
-          <LegalDraftNotice>
-            Documents marked “Not in effect” are drafts published for review. They do not yet govern your use of
-            DripDrop.
-          </LegalDraftNotice>
-        </div>
-      ) : null}
 
       <ul className="mt-8 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
         {docs.map((doc) => (

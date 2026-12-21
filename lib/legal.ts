@@ -4,9 +4,9 @@ import { LEGAL_LINKS, MYSOCIAL_LEGAL_LINKS, legalHref, type LegalSlug } from '@/
 
 /**
  * Server only: reads the Markdown in /legal at the repo root. Each file starts with a status
- * line ("DripDrop / 01   Draft 0.3 · Not in effect"), then "# Title", an optional
+ * line ("DripDrop / 01   Version 1.0"), then "# Title", an optional
  * "> Review before publication — …" note for reviewers, then "## Section" blocks made of
- * paragraphs and "- " lists. Inline [label](href) links are kept.
+ * paragraphs, "- " lists and tables. Inline [label](href) links are kept.
  *
  * The reviewer note is internal and never rendered on the site.
  */
@@ -33,10 +33,11 @@ const LEGAL_ENTRIES: LegalEntry[] = [
       { match: 'MySocial wallet terms', href: MYSOCIAL_LEGAL_LINKS.walletAgreement },
       { match: 'Music Terms', href: LEGAL_LINKS.musicTerms },
       { match: 'Community Guidelines', href: LEGAL_LINKS.communityGuidelines },
-      { match: 'IP policy', href: LEGAL_LINKS.copyrightPolicy },
+      { match: 'Copyright and Intellectual Property Policy', href: LEGAL_LINKS.copyrightPolicy },
       { match: 'Privacy Policy', href: LEGAL_LINKS.privacyPolicy },
       { match: 'Creator Agreement', href: LEGAL_LINKS.creatorAgreement },
       { match: 'Payments Policy', href: LEGAL_LINKS.paymentsPolicy },
+      { match: 'End User License Agreement', href: LEGAL_LINKS.eula },
       { match: 'MyData', href: MYSOCIAL_LEGAL_LINKS.mydataAgreement, within: 'does not enroll you in MyData' },
     ],
   },
@@ -44,11 +45,22 @@ const LEGAL_ENTRIES: LegalEntry[] = [
     slug: 'community-guidelines',
     file: '02-community-guidelines.md',
     summary: 'What is and is not allowed in posts, profiles, groups and messages.',
+    crossLinks: [
+      { match: 'DripDrop Terms of Service', href: LEGAL_LINKS.termsOfService },
+      { match: 'Child Safety and Protection Policy', href: LEGAL_LINKS.childSafety },
+      { match: 'Branded Content Policy', href: LEGAL_LINKS.brandedContentPolicy },
+      { match: 'Copyright and Intellectual Property Policy', href: LEGAL_LINKS.copyrightPolicy },
+      { match: 'Music Terms', href: LEGAL_LINKS.musicTerms },
+    ],
   },
   {
     slug: 'music-terms',
     file: '03-music-terms.md',
     summary: 'Clearing rights for sounds, original audio, reuse and commercial posts.',
+    crossLinks: [
+      { match: 'DripDrop Terms of Service', href: LEGAL_LINKS.termsOfService },
+      { match: 'Copyright and Intellectual Property Policy', href: LEGAL_LINKS.copyrightPolicy },
+    ],
   },
   {
     slug: 'copyright-policy',
@@ -59,33 +71,56 @@ const LEGAL_ENTRIES: LegalEntry[] = [
     slug: 'creator-agreement',
     file: '05-creator-and-monetization-agreement.md',
     summary: 'Enrollment, eligible work, earnings and disputes in creator programs.',
+    crossLinks: [
+      { match: 'DripDrop Terms of Service', href: LEGAL_LINKS.termsOfService },
+      { match: 'Community Guidelines', href: LEGAL_LINKS.communityGuidelines },
+      { match: 'Branded Content Policy', href: LEGAL_LINKS.brandedContentPolicy },
+      { match: 'Music Terms', href: LEGAL_LINKS.musicTerms },
+    ],
   },
   {
     slug: 'branded-content-policy',
     file: '06-branded-content-policy.md',
     summary: 'When and how to disclose paid promotions, gifts and financial interests.',
+    crossLinks: [
+      { match: 'Community Guidelines', href: LEGAL_LINKS.communityGuidelines },
+      { match: 'Music Terms', href: LEGAL_LINKS.musicTerms },
+    ],
   },
   {
     slug: 'payments-policy',
     file: '07-payments-and-refund-policy.md',
     summary: 'Purchases, subscriptions, refunds and blockchain transfers.',
+    crossLinks: [
+      { match: 'DripDrop Terms of Service', href: LEGAL_LINKS.termsOfService },
+    ],
   },
   {
     slug: 'eula',
     file: '08-end-user-license-agreement.md',
     summary: 'Your license to use the DripDrop app on your devices.',
-    crossLinks: [{ match: 'Apple Media Services Terms and Conditions', href: APPLE_MEDIA_SERVICES_TERMS }],
+    crossLinks: [
+      { match: 'DripDrop Terms of Service', href: LEGAL_LINKS.termsOfService },
+      { match: 'Privacy Policy', href: LEGAL_LINKS.privacyPolicy },
+      { match: 'Apple Media Services Terms and Conditions', href: APPLE_MEDIA_SERVICES_TERMS },
+    ],
   },
   {
     slug: 'child-safety',
     file: '09-child-safety-and-protection-policy.md',
     summary: 'How we protect minors and how to report exploitation or intimate imagery.',
+    crossLinks: [
+      { match: 'Privacy Policy', href: LEGAL_LINKS.privacyPolicy },
+    ],
   },
   {
     slug: 'privacy-policy',
     file: '19-privacy-policy.md',
     summary: 'What we collect, why, who we share it with and your rights. Shared with MySocial.',
-    crossLinks: [{ match: 'MyData grant', href: MYSOCIAL_LEGAL_LINKS.mydataAgreement }],
+    crossLinks: [
+      { match: 'MyData Marketplace Agreement', href: MYSOCIAL_LEGAL_LINKS.mydataAgreement },
+      { match: 'Cookie and Tracking Policy', href: LEGAL_LINKS.cookiePolicy },
+    ],
   },
   {
     slug: 'cookie-policy',
@@ -103,17 +138,17 @@ export type LegalBlock =
   | { kind: 'heading'; id: string; text: string }
   | { kind: 'paragraph'; content: LegalInline[] }
   | { kind: 'list'; items: LegalInline[][] }
+  | { kind: 'table'; head: string[]; rows: string[][] }
 
 export type LegalDocument = {
   slug: LegalSlug
   href: string
   title: string
   summary: string
-  /** e.g. "Draft 0.3" */
+  /** e.g. "Version 1.0" */
   version: string
-  /** e.g. "Not in effect" */
+  /** Optional text after " · " on the status line. */
   status: string
-  inEffect: boolean
   blocks: LegalBlock[]
 }
 
@@ -192,6 +227,14 @@ function parseDocument(entry: LegalEntry, source: string): LegalDocument {
   }
 
   const flush = () => {
+    // Markdown table: header row, "| --- |" divider, then data rows. Cells are plain text.
+    if (paragraph[0]?.startsWith('|')) {
+      const [head = [], , ...rows] = paragraph.map((row) =>
+        row.replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim()),
+      )
+      blocks.push({ kind: 'table', head, rows })
+      paragraph = []
+    }
     if (paragraph.length) {
       blocks.push({ kind: 'paragraph', content: linkify(paragraph.join(' ')) })
       paragraph = []
@@ -205,7 +248,7 @@ function parseDocument(entry: LegalEntry, source: string): LegalDocument {
   for (let index = 0; index < lines.length; index += 1) {
     const line = (lines[index] ?? '').trim()
     if (index === 0 && !line.startsWith('#')) {
-      // "DripDrop / 01   Draft 0.3 · Not in effect"
+      // "DripDrop / 01   Version 1.0"
       const right = line.split(/\s{2,}/)[1] ?? ''
       const [v = '', s = ''] = right.split('·').map((part: string) => part.trim())
       version = v
@@ -252,7 +295,6 @@ function parseDocument(entry: LegalEntry, source: string): LegalDocument {
     summary: entry.summary,
     version,
     status,
-    inEffect: !!status && !/not in effect/i.test(status),
     blocks,
   }
 }

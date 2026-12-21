@@ -1,23 +1,48 @@
-DripDrop / 06   Draft 0.2 · Not in effect
+DripDrop / 06   Version 1.0 · Effective December 20, 2026
 
 # Branded Content Policy
 
-## When to disclose
+## When you must say something
 
-Tell viewers about payment, gifts, affiliate commissions, family relationships and financial stakes that could affect how they interpret a recommendation. Include holdings and creator fees when promoting your own token.
+Tell people when you have a reason to promote something that they may not know about. This includes when you:
 
-## How to disclose
+- were paid or promised payment
+- got something free or at a discount, including travel or event access
+- earn a commission from a link or code
+- work for, own part of or have a close personal or family connection to the brand
+- own a token you are talking about, or earn fees when people trade it
 
-Use plain language at the start of the endorsement. Put the disclosure in the video and use spoken disclosure for spoken claims. Repeat during live promotions. Keep it visible without expanding a caption. A profile disclaimer alone is insufficient.
+This applies even if your opinion is honest and no one told you what to say.
 
-## Claims and permissions
+## How to say it
 
-Describe actual experience and substantiate factual claims. Obtain commercial music and likeness permissions. Do not advertise illegal products, promise returns or disguise trading incentives. We may restrict promotions and request evidence before reinstatement.
+Use simple words near the start, such as "Ad", "Paid partnership with [brand]", "[Brand] gave me this for free" or "I earn fees when people trade this token".
 
-## Disclosure examples
+Put it where people will notice:
 
-If a brand pays for a review, say who paid you. If a purchase generates a commission, explain that near the link. If trades in a token pay you a creator fee, explain that before encouraging anyone to trade. Avoid vague labels that leave viewers guessing who benefits.
+- in the video itself, not only in the caption
+- spoken aloud if you make the claim aloud
+- in the caption without having to tap "more"
+- again during a long live video
 
-## Campaign changes
+A note on your profile, a tag hidden among others or unclear words such as "collab" or "thanks to" are not enough.
 
-Check the permission period, geographic scope, paid amplification rights and music license before a sponsor repurposes your work. Update or remove outdated offers and correct material errors. Do not provide a brand with private audience records merely because it sponsored a post.
+## Be truthful
+
+Say only what is true and what you really experienced. Do not claim you used something you did not. You and the brand need proof for facts about results, health, safety or money. Do not promise profits or say a token's price will go up.
+
+## What you cannot promote
+
+Do not promote anything illegal, unsafe or not allowed by the Community Guidelines. This includes illegal drugs, weapons, counterfeit goods, scams, pornography, unlicensed gambling, and investment or health claims you cannot prove. Alcohol, gambling, tobacco, medical and financial promotions must follow local laws and must not be aimed at people under the legal age.
+
+## Rights and privacy
+
+Get permission for commercial use of music, images and people's likenesses. The Music Terms explain sounds. Agree with the brand on where, how long and how it may use your post. Do not give a brand private information about your followers without their permission.
+
+## Brands
+
+If you pay for or ask for a promotion on DripDrop, make sure the creator follows this policy, give them accurate information and correct mistakes. Do not ask a creator to hide the relationship.
+
+## What we may do
+
+We may add a label, limit or remove a promotion, ask for proof or stop someone from earning. If we made a mistake, email [brandon@socialproof.foundation](mailto:brandon@socialproof.foundation) with a link and the details.
