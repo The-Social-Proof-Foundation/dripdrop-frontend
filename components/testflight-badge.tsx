@@ -8,6 +8,12 @@ import { cn } from '@/lib/utils'
 export const TESTFLIGHT_URL =
   process.env.NEXT_PUBLIC_TESTFLIGHT_URL || 'https://testflight.apple.com/'
 
+/** False while only TestFlight's generic home page is configured, which installs nothing. */
+export const HAS_TESTFLIGHT_INVITE = /\/join\/\w+/.test(TESTFLIGHT_URL)
+
+/** App Store page; empty until the app is published. */
+export const APP_STORE_URL = process.env.NEXT_PUBLIC_APP_STORE_URL || ''
+
 const SIZES = {
   md: { box: 'h-10 gap-2 pl-1.5 pr-3.5 rounded-[10px]', icon: 26, top: 'text-[10px]', main: 'text-sm' },
   lg: { box: 'h-11 gap-2.5 pl-2 pr-4 rounded-[11px]', icon: 30, top: 'text-[11px]', main: 'text-[15px]' },
