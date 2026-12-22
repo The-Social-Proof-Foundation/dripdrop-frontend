@@ -26,9 +26,6 @@ export default function Home() {
         {/* Hero fills the first screen. Copy sits up top; the phones rest on the bottom edge. */}
         <div className="relative flex min-h-screen w-full flex-col overflow-x-clip">
           {/* <div className="pointer-events-none absolute inset-x-0 top-[12dvh] z-30 flex justify-center"> */}
-          <div className="pointer-events-none absolute inset-x-0 top-[calc(var(--header-h)*0.1+124px)] z-30 flex justify-center">
-            <AlphaCountdown />
-          </div>
           {/* Spline backdrop: disabled for now. To bring it back, uncomment this, the imports and the
               state above, and restore the headline padding below to
               pt-[clamp(186px,calc(var(--spline-h)*0.4-64px),236px)] (it clears the scene's logo).
@@ -87,6 +84,9 @@ export default function Home() {
             style={{ top: 'calc(100dvh - 2.5dvh)' }}
           >
             <ScrollHint />
+            <div className="mt-4 flex justify-center">
+              <AlphaCountdown />
+            </div>
           </div>
         </div>
 

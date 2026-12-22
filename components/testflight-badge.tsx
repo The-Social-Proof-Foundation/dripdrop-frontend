@@ -17,7 +17,7 @@ export const APP_STORE_URL = process.env.NEXT_PUBLIC_APP_STORE_URL || ''
 const SIZES = {
   md: { box: 'h-10 gap-2 pl-1.5 pr-3.5 rounded-[10px]', icon: 26, top: 'text-[10px]', main: 'text-sm' },
   lg: { box: 'h-11 gap-2.5 pl-2 pr-4 rounded-[11px]', icon: 30, top: 'text-[11px]', main: 'text-[15px]' },
-  /** White capsule sized like a regular button: icon inset evenly, two-line label. */
+  /** Capsule sized like a regular button (black in light mode, white in dark): icon inset evenly, two-line label. */
   pill: { box: 'h-12 gap-2 pl-4 pr-8 rounded-full', icon: 36, top: 'text-[15px]', main: 'text-[15px]' },
 } as const
 
@@ -44,7 +44,7 @@ export function TestFlightBadge({
         // Hover grows a touch, press shrinks: same feel on every size.
         'transition-[transform,opacity,background-color] duration-150 ease-out hover:scale-[1.04] active:scale-[0.96] motion-reduce:transform-none',
         size === 'pill'
-          ? 'bg-white text-black shadow-lg hover:bg-white/95'
+          ? 'bg-black text-white shadow-lg hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/95'
           : 'border border-foreground/20 bg-white text-black shadow-sm hover:opacity-90 dark:bg-black dark:text-white',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
         s.box,
@@ -61,7 +61,7 @@ export function TestFlightBadge({
       />
       {size === 'pill' ? (
         <span className="flex flex-col items-start whitespace-nowrap leading-none">
-          <span className="text-[11px] font-medium text-black/60">Early Access on</span>
+          <span className="text-[11px] font-medium text-white/60 dark:text-black/60">Early Access on</span>
           <span className="text-base font-semibold tracking-tight">TestFlight</span>
         </span>
       ) : (

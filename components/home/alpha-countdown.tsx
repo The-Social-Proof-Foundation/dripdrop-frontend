@@ -43,7 +43,7 @@ export function AlphaCountdown() {
   return (
     <LiquidGlassMaterial
       shape="capsule"
-      className="pointer-events-auto mb-3 w-max whitespace-nowrap font-sans text-xs font-medium"
+      className="pointer-events-auto w-max whitespace-nowrap font-sans text-xs font-medium"
       style={{ display: 'inline-flex', alignItems: 'center', padding: '4px 18px 6px 14px' }}
     >
       <span aria-hidden>🚨</span>

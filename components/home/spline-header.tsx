@@ -41,7 +41,7 @@ export function SplineHeader({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'h-[calc(var(--header-h)*0.62)] overflow-hidden',
+        'h-[calc(var(--header-h)*0.78)] overflow-hidden',
         '[mask-image:linear-gradient(to_bottom,black_55%,transparent)]',
         className,
       )}
