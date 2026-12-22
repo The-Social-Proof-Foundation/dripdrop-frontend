@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   acceptInvite,
   DripdropApiError,
@@ -10,7 +10,10 @@ import {
   postUserSession,
 } from '@/lib/dripdrop-api'
 import type { WaitlistProgram, WaitlistStatus } from '@/lib/waitlist-types'
-import { getValidSession } from '@/lib/mysocial-session'
+import { getValidSession, type MySocialSession } from '@/lib/mysocial-session'
+import { useNetwork } from '@/lib/network-context'
+import type { NetworkType } from '@/lib/network-utils'
+import { syncPlatformMembership } from '@/lib/platform-join'
 import { clearReferralParams, useReferralParams } from './useReferralParams'
 
 const POLL_INTERVAL_MS = 30_000
@@ -47,6 +50,26 @@ export type WaitlistPhase =
   | 'approved'
   | 'error'
 
+/**
+ * Joins the platform on chain (gas sponsored) before enrolling, as iOS does, so admission later
+ * needs no transaction of its own. A banned wallet can't join, so it can't enroll either. Any
+ * other join failure (gas pool down, network) doesn't cost the spot: enrollment goes ahead and
+ * `PlatformMembershipSync` retries the join on the next visit.
+ */
+async function joinPlatformForWaitlist(session: MySocialSession, network: NetworkType): Promise<void> {
+  const result = await syncPlatformMembership({
+    wallet: session.user.address,
+    email: session.user.email,
+    network,
+  }).catch((error) => {
+    console.warn('[DripDrop] Platform join failed; enrolling anyway.', error)
+    return null
+  })
+  if (result?.status === 'banned') {
+    throw new DripdropApiError("This account can't join DripDrop.", 403)
+  }
+}
+
 function applyStatusPhase(data: WaitlistStatus): WaitlistPhase {
   if (data.status === 'approved') return 'approved'
   if (data.status === 'waiting') return 'waiting'
@@ -55,6 +78,7 @@ function applyStatusPhase(data: WaitlistStatus): WaitlistPhase {
 
 export function useWaitlist(authReady: boolean) {
   const { referralCode, inviteCode } = useReferralParams()
+  const { currentNetwork, isNetworkHydrated } = useNetwork()
   const [phase, setPhase] = useState<WaitlistPhase>('loading')
   const [program, setProgram] = useState<WaitlistProgram | null>(null)
   const [status, setStatus] = useState<WaitlistStatus | null>(null)
@@ -96,6 +120,7 @@ export function useWaitlist(authReady: boolean) {
       }
 
       await withRetry(() => postUserSession(session.user.email))
+      await joinPlatformForWaitlist(session, currentNetwork)
       await withRetry(() =>
         postUserOnboard({
           referralCode,
@@ -107,12 +132,17 @@ export function useWaitlist(authReady: boolean) {
         clearReferralParams()
       }
     } catch (err) {
-      const message = err instanceof DripdropApiError ? err.message : 'Failed to join waitlist'
+      const message =
+        err instanceof DripdropApiError || err instanceof Error ? err.message : 'Failed to join waitlist'
       setError(message)
       setPhase('notJoined')
       throw err
     }
-  }, [referralCode, inviteCode, loadStatus])
+  }, [referralCode, inviteCode, loadStatus, currentNetwork])
+
+  // The init effect reads the latest joinWaitlist without re-running when referral params change.
+  const joinWaitlistRef = useRef(joinWaitlist)
+  joinWaitlistRef.current = joinWaitlist
 
   const refresh = useCallback(async () => {
     try {
@@ -171,7 +201,7 @@ export function useWaitlist(authReady: boolean) {
   }, [loadProgram, syncSessionAndStatus])
 
   useEffect(() => {
-    if (!authReady) return
+    if (!authReady || !isNetworkHydrated) return
 
     let cancelled = false
 
@@ -189,7 +219,23 @@ export function useWaitlist(authReady: boolean) {
 
         await withRetry(() => postUserSession(session.user.email))
         if (cancelled) return
-        await withRetry(() => loadStatus())
+        const data = await withRetry(() => loadStatus())
+        if (cancelled) return
+
+        if (data.status === 'waiting' || data.status === 'approved') {
+          // Already enrolled: make sure the wallet is also on the platform (accounts that
+          // enrolled before joining was part of it). Runs behind the page; failure is retried
+          // on the next visit.
+          syncPlatformMembership({
+            wallet: session.user.address,
+            email: session.user.email,
+            network: currentNetwork,
+          }).catch((error) => console.warn('[DripDrop] Platform join failed.', error))
+        } else {
+          // Signed in but not enrolled: enroll straight away, as iOS does. The join panel only
+          // shows if this fails, with the error and a retry.
+          await joinWaitlistRef.current().catch(() => undefined)
+        }
       } catch (err) {
         if (cancelled) return
         if (
@@ -214,7 +260,7 @@ export function useWaitlist(authReady: boolean) {
     return () => {
       cancelled = true
     }
-  }, [authReady, loadProgram, loadStatus])
+  }, [authReady, isNetworkHydrated, currentNetwork, loadProgram, loadStatus])
 
   useEffect(() => {
     if (phase !== 'waiting') return

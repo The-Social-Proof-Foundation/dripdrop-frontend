@@ -117,11 +117,21 @@ export async function fetchWaitlistStatus(): Promise<WaitlistStatus> {
   return apiFetch<WaitlistStatus>('/waitlist/status', { auth: true })
 }
 
-export async function postUserSession(email: string | null): Promise<void> {
+/**
+ * Syncs the signed-in wallet with the backend. Pass the digest of a `join_platform` transaction
+ * this device just sent, so the backend can record membership before the indexer catches up.
+ */
+export async function postUserSession(
+  email: string | null,
+  options: { platformJoinTxDigest?: string | null } = {},
+): Promise<void> {
+  const body: Record<string, string> = {}
+  if (email) body.email = email
+  if (options.platformJoinTxDigest) body.platformJoinTxDigest = options.platformJoinTxDigest
   await apiFetch('/user/session', {
     method: 'POST',
     auth: true,
-    body: JSON.stringify(email ? { email } : {}),
+    body: JSON.stringify(body),
   })
 }
 

@@ -11,6 +11,7 @@ import { CookieConsent } from '@/components/cookie-consent'
 import ThemeFavicon from '@/components/theme-favicon'
 import GoogleAnalytics from '@/lib/googleAnalytics'
 import { ReferralCapture } from '@/components/referral-capture'
+import { PlatformMembershipSync } from '@/components/platform-membership-sync'
 import { NetworkProvider } from '@/lib/network-context'
 import { usePathname } from 'next/navigation'
 
@@ -45,6 +46,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         <NetworkProvider>
           <MySocialAuthProvider>
             <ReferralCapture />
+            <PlatformMembershipSync />
             <AppShell>{children}</AppShell>
           </MySocialAuthProvider>
         </NetworkProvider>

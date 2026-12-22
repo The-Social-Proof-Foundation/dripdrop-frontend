@@ -48,6 +48,8 @@ export async function executeAccountTransaction(input: {
   network: NetworkType
   sender: string
   build: (tx: Transaction) => void
+  /** Always use the gas pool (when the network allows sponsorship), even if the account holds MYSO. */
+  forceSponsored?: boolean
 }): Promise<string> {
   const signer = await accountSigner(input.sender)
   const client = rpcClient(input.network)
@@ -57,6 +59,7 @@ export async function executeAccountTransaction(input: {
     signer,
     sender: input.sender,
     build: (tx) => input.build(tx),
+    forceSponsored: input.forceSponsored,
     executeOptions: { showEffects: true },
   })
   await client.waitForTransaction({ digest: response.digest }).catch(() => undefined)
