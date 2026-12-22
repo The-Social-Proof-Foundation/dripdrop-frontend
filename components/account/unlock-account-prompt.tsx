@@ -105,7 +105,7 @@ export function UnlockAccountPrompt() {
 
   return (
     <Dialog open={Boolean(address) && pathname !== '/login'} onOpenChange={(next) => !next && !busy && skip()}>
-      <DialogContent className="max-w-[26rem] gap-0 p-0">
+      <DialogContent className="max-w-[26rem] gap-0 p-0" onOpenAutoFocus={(event) => event.preventDefault()}>
         <DialogHeader className="space-y-2 px-6 pb-4 pt-6 text-left">
           <DialogTitle className="text-xl tracking-tight">Unlock your account on this device</DialogTitle>
           <DialogDescription className="text-sm leading-relaxed">
