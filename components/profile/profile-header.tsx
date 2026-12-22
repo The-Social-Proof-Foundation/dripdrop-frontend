@@ -210,8 +210,9 @@ export function ProfileHeader({
 
   return (
     <div className="relative">
-      {/* Cover photo — wide banner with inset padding */}
-      <div className="p-[12px]">
+      {/* Cover photo — wide banner with inset padding. The top inset (8px) is half the nav's 16px
+          top offset, so the cover's edge sits midway between the window edge and the nav. */}
+      <div className="px-[12px] pb-[12px] pt-2">
         <div className="relative mx-auto h-[280px] w-full max-w-4xl overflow-hidden rounded-2xl bg-zinc-800 sm:h-[320px] sm:rounded-3xl">
           <Image
             src={coverSrc}

@@ -9,7 +9,7 @@ import { LiquidGlassMaterial } from '@/components/nav/liquid-glass-capsule'
 gsap.registerPlugin(ScrollSmoother)
 
 /** Same idea as the walkthrough "Swipe up to continue" hint: a chevron that rises a little. */
-export function ScrollHint() {
+export function ScrollHint({ children }: { children?: React.ReactNode }) {
   const [gone, setGone] = useState(false)
   const goneRef = useRef(false)
 
@@ -31,7 +31,7 @@ export function ScrollHint() {
   return (
     <div
       className="pointer-events-none flex flex-col items-center gap-3 transition-opacity duration-300 ease-out"
-      style={{ opacity: gone ? 0 : 1 }}
+      style={{ opacity: gone ? 0 : 1, visibility: gone ? 'hidden' : 'visible', transitionProperty: 'opacity, visibility' }}
     >
       <span className="scroll-hint-chevron inline-flex drop-shadow-[0_6px_10px_rgba(0,0,0,0.28)]">
         <LiquidGlassMaterial
@@ -45,6 +45,8 @@ export function ScrollHint() {
         <span className="sm:hidden">scroll down to continue</span>
         <span className="hidden sm:inline">Scroll down to continue</span>
       </span>
+      {/* Fades with the hint (e.g. the TestFlight countdown). */}
+      {children}
     </div>
   )
 }

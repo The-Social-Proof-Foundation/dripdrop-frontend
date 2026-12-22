@@ -83,10 +83,11 @@ export default function Home() {
             className="pointer-events-none absolute inset-x-0 z-20 -translate-y-full"
             style={{ top: 'calc(100dvh - 2.5dvh)' }}
           >
-            <ScrollHint />
-            <div className="mt-4 flex justify-center">
-              <AlphaCountdown />
-            </div>
+            <ScrollHint>
+              <div className="mt-1 flex justify-center">
+                <AlphaCountdown />
+              </div>
+            </ScrollHint>
           </div>
         </div>
 
