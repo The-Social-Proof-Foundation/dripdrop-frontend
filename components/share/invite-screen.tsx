@@ -1,8 +1,9 @@
 'use client'
 
+import { useEffect } from 'react'
 import Link from 'next/link'
 import { APP_STORE_URL, HAS_TESTFLIGHT_INVITE, TestFlightBadge } from '@/components/testflight-badge'
-import { useReferralHref } from '@/hooks/useReferralHref'
+import { captureReferralParamsFromSearch } from '@/lib/referral-storage'
 
 const pill =
   'rounded-full bg-primary px-6 py-3 text-base font-semibold text-primary-foreground no-underline shadow-lg'
@@ -10,8 +11,7 @@ const pill =
 const canInstall = Boolean(APP_STORE_URL) || HAS_TESTFLIGHT_INVITE
 
 /** App Store once published, then the TestFlight invite, then the waitlist. */
-function GetDripDrop() {
-  const waitlistHref = useReferralHref('/login?next=/waitlist')
+function GetDripDrop({ referralQuery }: { referralQuery: string }) {
   if (APP_STORE_URL) {
     return (
       <a href={APP_STORE_URL} className={pill}>
@@ -21,7 +21,7 @@ function GetDripDrop() {
   }
   if (HAS_TESTFLIGHT_INVITE) return <TestFlightBadge size="pill" />
   return (
-    <Link href={waitlistHref} className={pill}>
+    <Link href={`/login?next=/waitlist${referralQuery ? `&${referralQuery}` : ''}`} className={pill}>
       Join the Waitlist
     </Link>
   )
@@ -31,7 +31,12 @@ function GetDripDrop() {
  * The app is not opened automatically: an installed app already takes over the link, and Safari
  * shows an "address is invalid" alert to everyone else.
  */
-export function InviteScreen({ deepLink }: { deepLink: string }) {
+export function InviteScreen({ deepLink, referral }: { deepLink: string; referral: string | null }) {
+  const referralQuery = referral ? `ref=${encodeURIComponent(referral)}` : ''
+
+  // `/invite/{username}` has no `ref` param for the site-wide capture to pick up.
+  useEffect(() => captureReferralParamsFromSearch(referralQuery), [referralQuery])
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-background px-6 py-28 text-center text-foreground">
       <img src="/dripdrop-silhouette-black-sm.svg" alt="" className="h-20 w-20 dark:hidden" />
@@ -42,7 +47,7 @@ export function InviteScreen({ deepLink }: { deepLink: string }) {
           ? 'Get the app, then open this link again to find your friend.'
           : 'Reserve your spot for early access and join your friend.'}
       </p>
-      <GetDripDrop />
+      <GetDripDrop referralQuery={referralQuery} />
       <a href={deepLink} className="mt-6 text-[15px] text-muted-foreground underline-offset-4 hover:underline">
         Already have the app? Open DripDrop
       </a>

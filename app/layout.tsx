@@ -5,6 +5,8 @@ import { fontVariables } from '@/lib/fonts';
 import { getVideoDurationLabel } from '@/lib/video-config';
 
 export const metadata: Metadata = {
+  // Without this, link preview images are served to crawlers as http://localhost.
+  metadataBase: new URL('https://dripdrop.social'),
   title: 'DripDrop - Join the Waitlist',
   description: `Join the early access waitlist for the most fun ${getVideoDurationLabel()} video economy, all on-chain.`,
   icons: {
