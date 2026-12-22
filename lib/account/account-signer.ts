@@ -5,7 +5,7 @@
  * mysocial-frontend's `socialAccountSignature`: one member signs, the phrase key when its phrase is
  * on this device, otherwise the zkLogin member (ephemeral key + proof), and the member signature
  * is wrapped in the account multisig. Once the network requires post-quantum authorization only the
- * phrase member signs; there is no zkLogin fallback. A rotated phrase key (an on-chain address alias)
+ * phrase member signs; there is no zkLogin fallback, and the unlock dialog is opened. A rotated phrase key (an on-chain address alias)
  * signs transactions on its own; personal messages still need a member. Every caller that takes a `Signer` (signAndExecuteTransaction,
  * sponsored execution, signPersonalMessage) works unchanged.
  */
@@ -15,6 +15,7 @@ import type { MultiSigPublicKey } from '@socialproof/myso/multisig'
 
 import { accountKeysForMnemonic } from '@/lib/account/ensure-social-account'
 import { isRotatedKey } from '@/lib/account/phrase-alias'
+import { PhraseRequiredError, requestAccountUnlock } from '@/lib/account/unlock-requests'
 import { requirePqAuthorization } from '@/lib/account/pq-authorization'
 import { socialAccountPublicKey, type StoredAccount } from '@/lib/account/social-account'
 import { readDeviceMnemonic } from '@/lib/wallet-vault/device-key'
@@ -71,7 +72,8 @@ export class SocialAccountSigner extends Signer {
       return signature
     }
     if (await requirePqAuthorization().catch(() => false)) {
-      throw new Error('Add your recovery phrase on this device to sign.')
+      requestAccountUnlock()
+      throw new PhraseRequiredError()
     }
     const zk = await zkLoginMemberSignature(bytes, intent)
     if (!zk) throw new Error('Sign in again with Google or Apple to sign.')

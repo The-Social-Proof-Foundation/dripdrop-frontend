@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Loader2, LogIn } from 'lucide-react'
 
 import { useMySocialAuth } from '@/hooks/useMySocialAuth'
+import { PhraseRequiredError } from '@/lib/account/unlock-requests'
 import { getValidSession } from '@/lib/mysocial-session'
 import { useNetwork } from '@/lib/network-context'
 import { fetchPlatformMembership, type PlatformMembership } from '@/lib/platform-membership'
@@ -64,7 +65,13 @@ export function JoinPlatformButton({
       setJoined(true)
       onJoined?.()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not join DripDrop. Please try again.')
+      setError(
+        err instanceof PhraseRequiredError
+          ? 'Unlock your account with your passkey or recovery phrase, then try again.'
+          : err instanceof Error
+            ? err.message
+            : 'Could not join DripDrop. Please try again.',
+      )
     } finally {
       setJoining(false)
     }

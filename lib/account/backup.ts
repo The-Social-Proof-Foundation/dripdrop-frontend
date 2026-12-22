@@ -105,7 +105,7 @@ export async function recordVerifiedBackup(state: AccountBackupState, method: Ba
 }
 
 /** The account's vault as the server holds it (what another device would read). */
-async function loadServerVault(token: string): Promise<EncryptedVault | null> {
+export async function loadServerVault(token: string): Promise<EncryptedVault | null> {
   const response = await fetch(`${API}/wallet-vault`, { headers: { Authorization: `Bearer ${token}` } })
   if (response.status === 404) return null
   if (!response.ok) throw new Error('Could not read your account vault. Try again.')

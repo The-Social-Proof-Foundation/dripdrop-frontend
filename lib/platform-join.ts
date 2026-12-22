@@ -12,6 +12,7 @@ import { createMySoGraphQLClient } from '@/lib/myso-graphql-client'
 import type { NetworkType } from '@/lib/network-utils'
 import { postUserSession } from '@/lib/dripdrop-api'
 import { fetchPlatformMembership } from '@/lib/platform-membership'
+import { PhraseRequiredError } from '@/lib/account/unlock-requests'
 
 export type PlatformJoinResult =
   /** Joined by this call; `digest` is the join transaction, which the backend verifies. */
@@ -125,6 +126,7 @@ async function joinIfNeeded(wallet: string, network: NetworkType): Promise<Platf
     })
     return { status: 'joined', digest }
   } catch (error) {
+    if (error instanceof PhraseRequiredError) throw error
     const raw = error instanceof Error ? error.message : String(error)
     if (isAlreadyJoinedAbort(raw)) return { status: 'already_member' }
     throw new Error(joinErrorMessage(raw))

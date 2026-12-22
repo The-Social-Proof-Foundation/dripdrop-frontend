@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 
 import { useMySocialAuth } from '@/hooks/useMySocialAuth'
+import { ACCOUNT_UNLOCKED_EVENT } from '@/lib/account/unlock-requests'
 import { fetchWaitlistStatus } from '@/lib/dripdrop-api'
 import { getValidSession } from '@/lib/mysocial-session'
 import { useNetwork } from '@/lib/network-context'
@@ -37,6 +38,13 @@ export function PlatformMembershipSync() {
   const pathname = usePathname()
   const { isAuthenticated, isLoading } = useMySocialAuth()
   const { currentNetwork, isNetworkHydrated } = useNetwork()
+  // Retry once the phrase is unlocked on this device, in case the join needed it.
+  const [unlocks, setUnlocks] = useState(0)
+  useEffect(() => {
+    const onUnlocked = () => setUnlocks((n) => n + 1)
+    window.addEventListener(ACCOUNT_UNLOCKED_EVENT, onUnlocked)
+    return () => window.removeEventListener(ACCOUNT_UNLOCKED_EVENT, onUnlocked)
+  }, [])
 
   useEffect(() => {
     // The waitlist page runs the same check as part of its own load.
@@ -68,7 +76,7 @@ export function PlatformMembershipSync() {
     return () => {
       cancelled = true
     }
-  }, [isAuthenticated, isLoading, isNetworkHydrated, currentNetwork, pathname])
+  }, [isAuthenticated, isLoading, isNetworkHydrated, currentNetwork, pathname, unlocks])
 
   return null
 }

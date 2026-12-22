@@ -2,6 +2,7 @@
 
 import { ThemeProvider } from '@/components/theme-provider'
 import { SecureAccountPrompt } from '@/components/account/secure-account-prompt'
+import { UnlockAccountPrompt } from '@/components/account/unlock-account-prompt'
 import { MySocialAuthProvider } from '@/components/mysocial-auth-provider'
 import { QueryProvider } from '@/components/providers/query-provider'
 import { SiteNav } from '@/components/nav/site-nav'
@@ -26,6 +27,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
       {children}
       {showFooter && <Footer />}
       <SecureAccountPrompt />
+      <UnlockAccountPrompt />
       <Toaster />
       <CookieConsent />
       <ThemeFavicon />
