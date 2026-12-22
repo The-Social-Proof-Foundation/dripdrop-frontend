@@ -328,7 +328,7 @@ export function ProfileHeader({
                   ) : (
                     <Copy className="h-3 w-3 shrink-0 transition-colors group-hover:text-foreground" />
                   )}
-                  <span className="truncate font-mono">
+                  <span className="truncate font-medium tabular-nums">
                     {abbreviateAddress(walletAddress, 10, 10)}
                   </span>
                 </button>
