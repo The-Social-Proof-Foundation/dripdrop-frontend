@@ -4,6 +4,7 @@ import { useEffect, useId, useState, type ComponentType } from 'react'
 import { motion } from 'framer-motion'
 import { Ban, Bookmark, Hourglass, LayoutGrid, Wallet } from 'lucide-react'
 
+import { JoinPlatformButton } from '@/components/join-platform-button'
 import { ProfileHoldings } from '@/components/profile/profile-holdings'
 import { ProfilePostsGrid } from '@/components/profile/profile-posts-grid'
 import type { ProfilePostList } from '@/lib/dripdrop-api'
@@ -94,7 +95,7 @@ export function ProfileTabs({ wallet, isOwn }: { wallet: string; isOwn: boolean 
             ))}
           </div>
         ) : active === 'posts' && (membership === 'not_member' || membership === 'banned') ? (
-          <MembershipNotice membership={membership} isOwn={isOwn} />
+          <MembershipNotice membership={membership} isOwn={isOwn} onJoined={() => setMembership('member')} />
         ) : (
           <ProfilePostsGrid wallet={wallet} list={active} isOwn={isOwn} />
         )}
@@ -105,7 +106,15 @@ export function ProfileTabs({ wallet, isOwn }: { wallet: string; isOwn: boolean 
 
 
 /** The Posts tab for a profile that can't post on DripDrop: not joined yet, or banned. */
-function MembershipNotice({ membership, isOwn }: { membership: 'not_member' | 'banned'; isOwn: boolean }) {
+function MembershipNotice({
+  membership,
+  isOwn,
+  onJoined,
+}: {
+  membership: 'not_member' | 'banned'
+  isOwn: boolean
+  onJoined: () => void
+}) {
   if (membership === 'banned') {
     return (
       <div className="flex flex-col items-center px-8 py-16 text-center">
@@ -130,6 +139,7 @@ function MembershipNotice({ membership, isOwn }: { membership: 'not_member' | 'b
           ? "Once you're admitted from the waitlist and join, your posts will show up here."
           : 'Their posts will show up here once they join DripDrop.'}
       </p>
+      {isOwn && <JoinPlatformButton membership="not_member" onJoined={onJoined} className="mt-5" />}
     </div>
   )
 }

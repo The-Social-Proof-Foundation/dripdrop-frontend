@@ -257,7 +257,13 @@ export function ProfileHeader({
                   imageGradientPending,
                 }}
               >
-                <div className="relative h-full w-full overflow-hidden rounded-full border-[3px] border-background bg-background">
+                <div
+                  className={cn(
+                    'relative h-full w-full overflow-hidden rounded-full bg-background',
+                    // The SPT ring already frames the avatar; the border is only for ringless avatars.
+                    !showRing && 'border-[3px] border-background',
+                  )}
+                >
                   {isLoading ? (
                     <div className="h-full w-full animate-pulse bg-muted" aria-hidden />
                   ) : profilePhoto ? (

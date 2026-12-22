@@ -7,6 +7,7 @@ import { WaitlistCenteredLayout } from '@/components/waitlist/waitlist-centered-
 import { JoinWaitlistPanel } from '@/components/waitlist/join-waitlist-panel'
 import { WaitingRoom } from '@/components/waitlist/waiting-room'
 import { ApprovedMark, ApprovedPanel } from '@/components/waitlist/approved-panel'
+import { JoinPlatformButton } from '@/components/join-platform-button'
 import { useMySocialAuth } from '@/hooks/useMySocialAuth'
 import { useWaitlist, type WaitlistPhase } from '@/hooks/useWaitlist'
 import { useReferralParams } from '@/hooks/useReferralParams'
@@ -81,15 +82,23 @@ function WaitlistDashboard() {
       </div>
     )
   } else if (phase === 'approved') {
-    content = <ApprovedPanel variant="page" />
+    content = (
+      <>
+        <ApprovedPanel variant="page" />
+        <JoinPlatformButton className="mt-6" />
+      </>
+    )
   } else if (phase === 'waiting' && status) {
     content = (
-      <WaitingRoom
-        status={status}
-        error={error}
-        onSubmitInvite={submitInviteCode}
-        variant="page"
-      />
+      <>
+        <WaitingRoom
+          status={status}
+          error={error}
+          onSubmitInvite={submitInviteCode}
+          variant="page"
+        />
+        <JoinPlatformButton className="mt-6" />
+      </>
     )
   } else if (phase === 'notJoined') {
     content = (

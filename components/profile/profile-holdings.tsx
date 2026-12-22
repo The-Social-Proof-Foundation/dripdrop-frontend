@@ -44,6 +44,19 @@ function formatUsd(n: number | null): string {
   return n.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 }
 
+/** A USD amount with the cents in the secondary color (and, when `centsClassName` says so, lighter). */
+function Usd({ value, centsClassName }: { value: number | null; centsClassName?: string }) {
+  const text = formatUsd(value)
+  const dot = text.lastIndexOf('.')
+  if (dot < 0 || text.startsWith('<')) return <>{text}</>
+  return (
+    <>
+      {text.slice(0, dot)}
+      <span className={cn('text-muted-foreground', centsClassName)}>{text.slice(dot)}</span>
+    </>
+  )
+}
+
 /** Integer bright, decimals dimmed, symbol small: the wallet sidebar's amount line. */
 function Amount({ value, suffix }: { value: string; suffix: string }) {
   const [int, frac] = value.split('.')
@@ -203,7 +216,7 @@ function NativeRow({
       </td>
       <td className={CELL_RIGHT}>
         <div className="flex flex-col items-end gap-0.5">
-          <span className="text-base tabular-nums text-foreground">{formatUsd(valueUsd)}</span>
+          <span className="text-base tabular-nums text-foreground"><Usd value={valueUsd} /></span>
           {changePct != null && <ChangeBadge pct={changePct} />}
         </div>
       </td>
@@ -275,7 +288,7 @@ function SptRow({ token, valueUsd }: { token: SptHolding; valueUsd: number | nul
       <td className={CELL_RIGHT}>
         <div className="flex items-center justify-end gap-2">
           <div className="flex flex-col items-end gap-0.5">
-            <span className="text-base tabular-nums text-foreground">{formatUsd(valueUsd)}</span>
+            <span className="text-base tabular-nums text-foreground"><Usd value={valueUsd} /></span>
             {token.windowReturnPct != null && <ChangeBadge pct={token.windowReturnPct} />}
           </div>
           {href && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />}
@@ -325,7 +338,7 @@ function TotalValueCard({
         <div className="mx-auto mt-2 h-9 w-32 animate-pulse rounded-md bg-muted" />
       ) : (
         <p className="mt-1 text-4xl font-semibold tabular-nums tracking-tight text-foreground">
-          {totalUsd == null ? '—' : formatUsd(totalUsd)}
+          {totalUsd == null ? '—' : <Usd value={totalUsd} centsClassName="font-normal" />}
         </p>
       )}
       {!loading && changePct != null && (
