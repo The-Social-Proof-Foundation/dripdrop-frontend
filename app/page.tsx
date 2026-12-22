@@ -1,12 +1,13 @@
 "use client"
 
-// The older Hana Spline scene is still commented out in the hero. The live header
-// is the static cover photo below it.
+// The older Hana Spline scene and the static cover photo are still commented out in the hero.
+// The live header is SplineHeader.
 // import { useState } from "react"
 // import Script from "next/script"
 import { Footer } from "@/components/footer"
 import { HeroIntro } from "@/components/home/hero-intro"
 import { AlphaCountdown } from "@/components/home/alpha-countdown"
+import { SplineHeader } from "@/components/home/spline-header"
 import { PhoneFan } from "@/components/home/phone-showcase"
 import { ScrollHint } from "@/components/home/scroll-hint"
 import { FeatureBento } from "@/components/home/feature-bento"
@@ -21,10 +22,11 @@ export default function Home() {
   return (
     <ScrollSmootherWrapper>
       {/* --spline-h: height of the Spline backdrop. --phone-h: height of the hero phones (they fade out at the bottom). */}
-      <main className="relative min-h-screen [--phone-h:min(46vh,520px)] [--spline-h:76vh]">
+      <main className="relative min-h-screen [--phone-h:min(46vh,520px)] [--spline-h:76vh] [--header-h:max(61.87vw,760px)]">
         {/* Hero fills the first screen. Copy sits up top; the phones rest on the bottom edge. */}
         <div className="relative flex min-h-screen w-full flex-col overflow-x-clip">
-          <div className="pointer-events-none absolute inset-x-0 top-[12dvh] z-30 flex justify-center">
+          {/* <div className="pointer-events-none absolute inset-x-0 top-[12dvh] z-30 flex justify-center"> */}
+          <div className="pointer-events-none absolute inset-x-0 top-[calc(var(--header-h)*0.1+124px)] z-30 flex justify-center">
             <AlphaCountdown />
           </div>
           {/* Spline backdrop: disabled for now. To bring it back, uncomment this, the imports and the
@@ -59,15 +61,18 @@ export default function Home() {
           ) : null}
           */}
 
-          {/* Cover banner. The nav floats over the top of it. */}
+          {/* Cover banner. The nav floats over the top of it.
           <img
             src="/dripdrop-cover.jpg"
             alt=""
             className="pointer-events-none block h-64 w-full select-none object-fill [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.72)_18%,transparent_78%)] sm:h-80 md:h-96"
           />
+          */}
+          <SplineHeader className="absolute inset-x-0 top-[calc(108px-var(--header-h)*0.15)]" />
 
           {/* Content under the cover (the text and button animate in; the phones don't) */}
-          <div className="relative -mt-40 flex flex-1 flex-col pointer-events-none sm:-mt-52 md:-mt-64">
+          {/* <div className="relative -mt-40 flex flex-1 flex-col pointer-events-none sm:-mt-52 md:-mt-64"> */}
+          <div className="relative flex flex-1 flex-col pointer-events-none pt-[calc(var(--header-h)*0.1+176px)]">
             <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 text-center">
               {/* Headline, subheader and CTA with the GSAP intro */}
               <HeroIntro />
