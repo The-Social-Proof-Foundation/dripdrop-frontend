@@ -22,7 +22,7 @@ const FAN = [
 export function PhoneFan({ className }: { className?: string }) {
   return (
     <div
-      className={cn('relative mx-auto h-[min(60vh,640px)] w-full', className)}
+      className={cn('relative mx-auto mt-[clamp(24px,6vh,72px)] h-[min(54vh,600px)] w-full', className)}
       style={{
         maskImage: 'linear-gradient(to bottom, black 46%, transparent 78%)',
         WebkitMaskImage: 'linear-gradient(to bottom, black 46%, transparent 78%)',
