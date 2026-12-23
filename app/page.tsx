@@ -1,13 +1,13 @@
 "use client"
 
-// The older Hana Spline scene and the static cover photo are still commented out in the hero.
-// The live header is SplineHeader.
+// The older Hana Spline scene and SplineHeader are commented out in the hero.
+// The live header is the static cover photo.
 // import { useState } from "react"
 // import Script from "next/script"
 import { Footer } from "@/components/footer"
 import { HeroIntro } from "@/components/home/hero-intro"
 import { AlphaCountdown } from "@/components/home/alpha-countdown"
-import { SplineHeader } from "@/components/home/spline-header"
+// import { SplineHeader } from "@/components/home/spline-header"
 import { PhoneFan } from "@/components/home/phone-showcase"
 import { ScrollHint } from "@/components/home/scroll-hint"
 import { FeatureBento } from "@/components/home/feature-bento"
@@ -58,18 +58,18 @@ export default function Home() {
           ) : null}
           */}
 
-          {/* Cover banner. The nav floats over the top of it.
+          {/* Cover banner. The nav floats over the top of it. The Spline header (SplineHeader) is
+              off for now; to bring it back, swap this img for
+              <SplineHeader className="absolute inset-x-0 top-[calc(108px-var(--header-h)*0.15)]" />
+              and give the content below pt-[calc(var(--header-h)*0.04+96px)] instead of the -mt. */}
           <img
             src="/dripdrop-cover.jpg"
             alt=""
             className="pointer-events-none block h-64 w-full select-none object-fill [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.72)_18%,transparent_78%)] sm:h-80 md:h-96"
           />
-          */}
-          <SplineHeader className="absolute inset-x-0 top-[calc(108px-var(--header-h)*0.15)]" />
 
           {/* Content under the cover (the text and button animate in; the phones don't) */}
-          {/* <div className="relative -mt-40 flex flex-1 flex-col pointer-events-none sm:-mt-52 md:-mt-64"> */}
-          <div className="relative flex flex-1 flex-col pointer-events-none pt-[calc(var(--header-h)*0.04+96px)]">
+          <div className="relative -mt-40 flex flex-1 flex-col pointer-events-none sm:-mt-52 md:-mt-64">
             <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 text-center">
               {/* Headline, subheader and CTA with the GSAP intro */}
               <HeroIntro />
