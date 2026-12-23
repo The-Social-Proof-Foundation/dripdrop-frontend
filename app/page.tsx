@@ -69,7 +69,7 @@ export default function Home() {
 
           {/* Content under the cover (the text and button animate in; the phones don't) */}
           {/* <div className="relative -mt-40 flex flex-1 flex-col pointer-events-none sm:-mt-52 md:-mt-64"> */}
-          <div className="relative flex flex-1 flex-col pointer-events-none pt-[calc(var(--header-h)*0.1+176px)]">
+          <div className="relative flex flex-1 flex-col pointer-events-none pt-[calc(var(--header-h)*0.04+96px)]">
             <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 text-center">
               {/* Headline, subheader and CTA with the GSAP intro */}
               <HeroIntro />
