@@ -247,6 +247,9 @@ export function ProfileHeader({
                 className="relative h-full w-full"
                 ringProps={{
                   ...RESERVATION_MEDIA_AVATAR_PRESETS.walletProfile.ring,
+                  // Extra gap so the ring doesn't hug the large profile avatar.
+                  padding: 6,
+                  strokeWidth: 5,
                   isOwnProfile: viewingOwnProfile,
                   showLabel: !hasSocialProofToken,
                   showLock: true,
