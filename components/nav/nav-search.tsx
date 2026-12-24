@@ -11,6 +11,9 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Reac
 import { useRouter } from 'next/navigation'
 import { ChevronRight, History, Loader2, Search, X } from 'lucide-react'
 import { useProfileBadges } from '@/hooks/useProfileBadges'
+import { useMySocialProfile } from '@/hooks/useMySocialProfile'
+import { getProfileReservationRing } from '@/lib/profile-graphql'
+import { RESERVATION_MEDIA_AVATAR_PRESETS } from '@/components/ui/profile-reservation-identity/presets'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 import { LiquidGlassMaterial } from '@/components/nav/liquid-glass-capsule'
 import { ReservationMediaAvatar } from '@/components/ui/profile-reservation-identity/reservation-media-avatar'
@@ -256,6 +259,9 @@ function SearchRow({
   // Search rows carry the badge; recent rows don't, so look it up on chain (cached per wallet).
   const resolved = useProfileBadges(user.selectedBadge === undefined ? user.walletAddress : null)
   const badge = user.selectedBadge === undefined ? resolved.nameBadge : toProfileBadge(user.selectedBadge)
+  // SPT reservation ring, as on the profile page (cached per wallet by the GraphQL query).
+  const { profile } = useMySocialProfile(user.walletAddress)
+  const { showRing, ringPercent } = getProfileReservationRing(profile)
 
   return (
     <button
@@ -272,8 +278,16 @@ function SearchRow({
         preset="mdMarquee"
         imageSrc={user.profileImage}
         imageAlt={name}
-        ringColorMode="preset"
+        ringColorMode={user.profileImage ? 'syncFromImage' : 'preset'}
+        showRing={showRing}
+        ringPercent={ringPercent}
+        ringProps={{
+          ...RESERVATION_MEDIA_AVATAR_PRESETS.mdMarquee.ring,
+          showLabel: false,
+          holdProgressUntilImageGradient: Boolean(user.profileImage),
+        }}
         innerClassName="border border-border bg-card"
+        className="shrink-0"
       />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex min-w-0 items-center gap-1">
