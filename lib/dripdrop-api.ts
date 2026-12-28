@@ -493,67 +493,6 @@ export function staffSetCatalogCategory(discoveryAssetId: string, category: Cura
   })
 }
 
-/** Proof of Creativity's seed import, through dripdrop-backend. */
-export type SeedImportOverview = {
-  settings: {
-    paused: boolean
-    ramp_start: number
-    ramp_per_day: number
-    total_target: number
-    max_failure_rate: number
-    updated_by: string | null
-    updated_at: string | null
-  }
-  ramp: {
-    admitted: number
-    cap_today: number
-    started_at: string | null
-    recent_jobs: number
-    recent_failed: number
-    holding: boolean
-  }
-  sources: Array<{
-    id: string
-    name: string | null
-    adapter_type: string
-    enabled: boolean
-    trust_score: number
-    last_polled_at: string | null
-    max_assets_override: number | null
-    yaml_max_assets: string | null
-    assets: number
-    fingerprinted: number
-    in_progress: number
-    failed: number
-    reusable: number
-    duplicates: number
-  }>
-}
-
-export type SeedImportSettingsPatch = Partial<
-  Pick<SeedImportOverview['settings'], 'paused' | 'ramp_start' | 'ramp_per_day' | 'total_target' | 'max_failure_rate'>
->
-
-export function fetchSeedImport(): Promise<SeedImportOverview> {
-  return apiFetch('/staff/curated-pages/import', { auth: true })
-}
-
-export function staffUpdateSeedImport(patch: SeedImportSettingsPatch): Promise<SeedImportOverview> {
-  return apiFetch('/staff/curated-pages/import/settings', { method: 'PUT', auth: true, body: JSON.stringify(patch) })
-}
-
-/** `max_assets: null` goes back to the source's default cap. */
-export function staffUpdateSeedSource(
-  sourceId: string,
-  patch: { enabled?: boolean; trust_score?: number; max_assets?: number | null },
-): Promise<SeedImportOverview> {
-  return apiFetch(`/staff/curated-pages/import/sources/${encodeURIComponent(sourceId)}`, {
-    method: 'PUT',
-    auth: true,
-    body: JSON.stringify(patch),
-  })
-}
-
 /** Emergency pause stops new posts at once; resume picks up where it stopped. */
 export function staffSetCuratedPagesPaused(paused: boolean, reason?: string): Promise<{ settings: CuratedPagesSettings }> {
   return apiFetch(`/staff/curated-pages/${paused ? 'pause' : 'resume'}`, {

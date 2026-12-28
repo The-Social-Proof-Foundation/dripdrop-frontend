@@ -11,7 +11,6 @@ import {
   CURATED_CATEGORIES,
   fetchCuratedCatalog,
   fetchCuratedPagesOverview,
-  fetchSeedImport,
   staffSetCatalogBlocked,
   staffCreateCuratedPage,
   staffDeleteCuratedPage,
@@ -19,15 +18,20 @@ import {
   staffSetCuratedPagesPaused,
   staffUpdateCuratedPage,
   staffUpdateCuratedPagesSettings,
-  staffUpdateSeedImport,
-  staffUpdateSeedSource,
   type CuratedCatalogItem,
   type CuratedCategory,
   type CuratedPagesEditable,
   type CuratedPagesOverview,
+} from '@/lib/dripdrop-api'
+import { useMySocialAuth } from '@/hooks/useMySocialAuth'
+import { useNetwork } from '@/lib/network-context'
+import {
+  fetchSeedImport,
+  updateSeedImport,
+  updateSeedSource,
   type SeedImportOverview,
   type SeedImportSettingsPatch,
-} from '@/lib/dripdrop-api'
+} from '@/lib/poc-admin'
 import { cn } from '@/lib/utils'
 import { AdminSurface, StatusLine, errorText, formatWhen, useHud } from './admin-ui'
 
@@ -727,6 +731,9 @@ function importDraft(overview: SeedImportOverview): Record<string, string> {
 export function SeedImportAdmin({ variant = 'dialog', open: openProp = false, onOpenChange = () => {} }: AdminProps) {
   const open = variant === 'page' || openProp
   const hud = useHud()
+  const { session } = useMySocialAuth()
+  const { currentNetwork } = useNetwork()
+  const wallet = session?.user.address ?? null
   const [overview, setOverview] = useState<SeedImportOverview | null>(null)
   const [draft, setDraft] = useState<Record<string, string>>({})
   const [caps, setCaps] = useState<Record<string, string>>({})
@@ -739,15 +746,15 @@ export function SeedImportAdmin({ variant = 'dialog', open: openProp = false, on
     setCaps(Object.fromEntries(next.sources.map((src) => [src.id, src.max_assets_override?.toString() ?? ''])))
   }, [])
   useEffect(() => {
-    if (!open) {
+    if (!open || !wallet) {
       setOverview(null)
       return
     }
     setError(null)
-    fetchSeedImport()
+    fetchSeedImport(wallet, currentNetwork)
       .then(show)
       .catch((err) => setError(errorText(err)))
-  }, [open, show])
+  }, [open, show, wallet, currentNetwork])
 
   const settingsPatch = (): SeedImportSettingsPatch | null => {
     if (!overview) return null
@@ -785,6 +792,10 @@ export function SeedImportAdmin({ variant = 'dialog', open: openProp = false, on
           ['Target', s.total_target.toLocaleString()],
           ['Started', ramp.started_at ? formatWhen(ramp.started_at) : 'Not yet'],
           ['Failed (24h)', `${ramp.recent_failed} of ${ramp.recent_jobs}`],
+          ['Reusable works', overview.registry.reusable.toLocaleString()],
+          ['On chain', overview.registry.on_chain.toLocaleString()],
+          ['Creators approved', overview.registry.approved_creators.toLocaleString()],
+          ['Creator vaults', overview.registry.vaults.toLocaleString()],
         ]
       : []
 
@@ -796,7 +807,7 @@ export function SeedImportAdmin({ variant = 'dialog', open: openProp = false, on
       hud={hud.element}
       size="lg"
       title="Seed import"
-      description="How fast Proof of Creativity fingerprints existing works, and from which sources."
+      description="Proof of Creativity fingerprints existing works, registers the reusable ones on chain, and creates vaults for creators their sources identify. Needs the wallet holding PoCAdminCap."
     >
       {error && <StatusLine tone="bad">{error}</StatusLine>}
       {!overview && !error && (
@@ -813,12 +824,9 @@ export function SeedImportAdmin({ variant = 'dialog', open: openProp = false, on
           ) : (
             <StatusLine tone="good">Running</StatusLine>
           )}
-          <dl className="grid grid-cols-2 overflow-hidden rounded-xl border border-border bg-card">
-            {stats.map(([label, value], i) => (
-              <div
-                key={label}
-                className={cn('flex flex-col gap-1 px-3 py-2.5', i % 2 === 0 && 'border-r border-border', i < 2 && 'border-b border-border')}
-              >
+          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {stats.map(([label, value]) => (
+              <div key={label} className="flex flex-col gap-1 rounded-xl border border-border bg-card px-3 py-2.5">
                 <dt className="text-xs text-muted-foreground">{label}</dt>
                 <dd className="text-sm font-medium tabular-nums text-foreground">{value}</dd>
               </div>
@@ -849,7 +857,7 @@ export function SeedImportAdmin({ variant = 'dialog', open: openProp = false, on
               onClick={() =>
                 void run(
                   'pause',
-                  () => staffUpdateSeedImport({ paused: !s.paused }),
+                  () => updateSeedImport(wallet!, currentNetwork, { paused: !s.paused }),
                   s.paused ? 'Import resumed' : 'Import paused',
                   'Could not update the import',
                 )
@@ -860,7 +868,7 @@ export function SeedImportAdmin({ variant = 'dialog', open: openProp = false, on
             </Button>
             <Button
               disabled={busy !== null || !dirty}
-              onClick={() => pending && void run('save', () => staffUpdateSeedImport(pending), 'Settings saved', 'Could not save settings')}
+              onClick={() => pending && void run('save', () => updateSeedImport(wallet!, currentNetwork, pending), 'Settings saved', 'Could not save settings')}
               className="h-10 rounded-xl"
             >
               {busy === 'save' ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save changes'}
@@ -888,7 +896,7 @@ export function SeedImportAdmin({ variant = 'dialog', open: openProp = false, on
                       onCheckedChange={(enabled) =>
                         void run(
                           `src:${src.id}`,
-                          () => staffUpdateSeedSource(src.id, { enabled }),
+                          () => updateSeedSource(wallet!, currentNetwork, src.id, { enabled }),
                           enabled ? 'Source on' : 'Source off',
                           'Could not update the source',
                         )
@@ -912,7 +920,7 @@ export function SeedImportAdmin({ variant = 'dialog', open: openProp = false, on
                       onClick={() =>
                         void run(
                           `cap:${src.id}`,
-                          () => staffUpdateSeedSource(src.id, { max_assets: capValue === '' ? null : Number(capValue) }),
+                          () => updateSeedSource(wallet!, currentNetwork, src.id, { max_assets: capValue === '' ? null : Number(capValue) }),
                           capValue === '' ? 'Back to default cap' : 'Cap saved',
                           'Could not save the cap',
                         )
