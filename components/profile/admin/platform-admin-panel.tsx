@@ -9,8 +9,6 @@ import {
   Clock,
   Loader2,
   Clapperboard,
-  DatabaseZap,
-  Library,
   Megaphone,
   Search,
   ShieldCheck,
@@ -18,6 +16,7 @@ import {
   Undo2,
   X,
 } from 'lucide-react'
+import Link from 'next/link'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
@@ -58,9 +57,8 @@ import {
 } from '@/lib/staff/platform-staff'
 import { cn } from '@/lib/utils'
 import { AdminDialog, HUD_SUCCESS_MS, StatusLine, errorText, formatWhen, useHud } from './admin-ui'
-import { CuratedCatalogDialog, CuratedPagesDialog, SeedImportDialog } from './curated-admin-dialogs'
 
-type ActionId = 'grant' | 'ban' | 'unban' | 'invites' | 'waitlist' | 'announce' | 'curated' | 'catalog' | 'import'
+type ActionId = 'grant' | 'ban' | 'unban' | 'invites' | 'waitlist' | 'announce' | 'curated'
 
 type Action = {
   id: ActionId
@@ -68,6 +66,8 @@ type Action = {
   description: string
   icon: ComponentType<{ className?: string }>
   allowed: (role: PlatformStaffRole) => boolean
+  /** Opens this page instead of a dialog. */
+  href?: string
   destructive?: boolean
   needsWaitlist?: boolean
 }
@@ -98,23 +98,10 @@ const ACTIONS: Action[] = [
   {
     id: 'curated',
     title: 'Curated pages',
-    description: 'Daily limits, campaign length and emergency pause for the curated pages.',
+    description: 'Pages, catalog, seed import, limits and emergency pause.',
     icon: Clapperboard,
     allowed: (r) => r.isDeveloper,
-  },
-  {
-    id: 'catalog',
-    title: 'Curated catalog',
-    description: 'Browse works the pages can post; block one or move it to another theme.',
-    icon: Library,
-    allowed: (r) => r.isDeveloper,
-  },
-  {
-    id: 'import',
-    title: 'Seed import',
-    description: 'Proof of Creativity import speed, pause, and per-source switches and caps.',
-    icon: DatabaseZap,
-    allowed: (r) => r.isDeveloper,
+    href: '/admin/curated',
   },
   {
     id: 'announce',
@@ -173,11 +160,14 @@ export function PlatformAdminPanel({ wallet }: { wallet: string }) {
         </span>
       </div>
       <div className="overflow-hidden rounded-2xl border border-border bg-card">
-        {actions.map((action) => (
-          <button
+        {actions.map((action) => {
+          const Row = action.href ? Link : 'button'
+          return (
+          <Row
             key={action.id}
-            type="button"
-            onClick={() => setOpen(action.id)}
+            href={action.href ?? ''}
+            type={action.href ? undefined : 'button'}
+            onClick={action.href ? undefined : () => setOpen(action.id)}
             className="group flex w-full items-center gap-3 border-b border-border px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-accent"
           >
             <span
@@ -193,16 +183,14 @@ export function PlatformAdminPanel({ wallet }: { wallet: string }) {
               <span className="truncate text-xs leading-tight text-muted-foreground">{action.description}</span>
             </span>
             <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-          </button>
-        ))}
+          </Row>
+          )
+        })}
       </div>
 
       <GrantAccessDialog open={open === 'grant'} onOpenChange={(v) => setOpen(v ? 'grant' : null)} />
       <InvitesDialog open={open === 'invites'} onOpenChange={(v) => setOpen(v ? 'invites' : null)} />
       <WaitlistDialog open={open === 'waitlist'} onOpenChange={(v) => setOpen(v ? 'waitlist' : null)} />
-      <CuratedPagesDialog open={open === 'curated'} onOpenChange={(v) => setOpen(v ? 'curated' : null)} />
-      <CuratedCatalogDialog open={open === 'catalog'} onOpenChange={(v) => setOpen(v ? 'catalog' : null)} />
-      <SeedImportDialog open={open === 'import'} onOpenChange={(v) => setOpen(v ? 'import' : null)} />
       <AnnouncementDialog
         sender={wallet}
         open={open === 'announce'}

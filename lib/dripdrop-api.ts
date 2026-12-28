@@ -382,17 +382,51 @@ export type CuratedPagesOverview = {
   health: { recentFinished: number; recentFailed: number; unattributed: number }
   /** `kind:status` → count, e.g. `video:published`. */
   jobs: Record<string, number>
-  pages: Array<{
-    handle: string
-    displayName: string
-    category: string
-    active: boolean
-    status: string
-    walletAddress: string | null
-    postsToday: number
-    lastError: string | null
-  }>
+  pages: CuratedPageRow[]
   failures: Array<{ id: string; kind: string; page_handle: string | null; last_error: string | null; updated_at: string }>
+}
+
+export type CuratedPageRow = {
+  handle: string
+  displayName: string
+  category: string
+  bio: string
+  /** Turned on by staff. */
+  enabled: boolean
+  /** Enabled and within the active-pages limit: the worker creates and posts from it. */
+  active: boolean
+  /** Its profile exists on chain and it joined DripDrop. */
+  live: boolean
+  status: 'new' | 'profile_created' | 'ready' | 'failed'
+  walletAddress: string | null
+  postsToday: number
+  lastError: string | null
+}
+
+export function staffCreateCuratedPage(input: {
+  handle: string
+  displayName: string
+  bio: string
+  category: string
+}): Promise<{ page: unknown }> {
+  return apiFetch('/staff/curated-pages/pages', { method: 'POST', auth: true, body: JSON.stringify(input) })
+}
+
+/** Name and bio only change before the page is live; theme and on/off any time. */
+export function staffUpdateCuratedPage(
+  handle: string,
+  patch: { displayName?: string; bio?: string; category?: string; active?: boolean },
+): Promise<{ page: unknown }> {
+  return apiFetch(`/staff/curated-pages/pages/${encodeURIComponent(handle)}`, {
+    method: 'PUT',
+    auth: true,
+    body: JSON.stringify(patch),
+  })
+}
+
+/** Only a page that never went live can be deleted. */
+export function staffDeleteCuratedPage(handle: string): Promise<unknown> {
+  return apiFetch(`/staff/curated-pages/pages/${encodeURIComponent(handle)}`, { method: 'DELETE', auth: true })
 }
 
 export function fetchCuratedPagesOverview(): Promise<CuratedPagesOverview> {

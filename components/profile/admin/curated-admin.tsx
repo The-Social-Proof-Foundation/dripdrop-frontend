@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { ChevronDown, ChevronRight, ExternalLink, Loader2, Search } from 'lucide-react'
+import { ChevronDown, ChevronRight, ExternalLink, Loader2, Plus, Search, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -13,8 +13,11 @@ import {
   fetchCuratedPagesOverview,
   fetchSeedImport,
   staffSetCatalogBlocked,
+  staffCreateCuratedPage,
+  staffDeleteCuratedPage,
   staffSetCatalogCategory,
   staffSetCuratedPagesPaused,
+  staffUpdateCuratedPage,
   staffUpdateCuratedPagesSettings,
   staffUpdateSeedImport,
   staffUpdateSeedSource,
@@ -26,11 +29,23 @@ import {
   type SeedImportSettingsPatch,
 } from '@/lib/dripdrop-api'
 import { cn } from '@/lib/utils'
-import { AdminDialog, StatusLine, errorText, formatWhen, useHud } from './admin-ui'
+import { AdminSurface, StatusLine, errorText, formatWhen, useHud } from './admin-ui'
 
-/** Curated pages admin: campaign controls, the works catalog, and PoC's seed import. */
+/**
+ * Curated pages admin: campaign and pages, the works catalog, and PoC's seed import. Each renders
+ * as a full section on /admin/curated (`variant="page"`) or as a dialog.
+ */
+
+type AdminProps = { variant?: 'dialog' | 'page'; open?: boolean; onOpenChange?: (open: boolean) => void }
 
 const MIST_PER_MYSO = 1_000_000_000
+
+const EMPTY_NEW_PAGE: { handle: string; displayName: string; bio: string; category: CuratedCategory } = {
+  handle: '',
+  displayName: '',
+  bio: '',
+  category: 'animals',
+}
 
 /** Fields the dialog edits, in display order. Spend is shown in MYSO and sent in MIST. */
 const CURATED_FIELDS: Array<{ key: keyof CuratedPagesEditable; label: string; unit?: string }> = [
@@ -62,14 +77,18 @@ function curatedDraft(overview: CuratedPagesOverview): Record<string, string> {
 
 const formatMyso = (mist: string) => `${(Number(mist) / MIST_PER_MYSO).toLocaleString(undefined, { maximumFractionDigits: 2 })} MYSO`
 
-export function CuratedPagesDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, onOpenChange = () => {} }: AdminProps) {
+  const open = variant === 'page' || openProp
   const hud = useHud()
   const [overview, setOverview] = useState<CuratedPagesOverview | null>(null)
   const [draft, setDraft] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState<'save' | 'pause' | null>(null)
+  const [busy, setBusy] = useState<'save' | 'pause' | 'page' | null>(null)
   const [confirmPause, setConfirmPause] = useState(false)
-  const [showPages, setShowPages] = useState(false)
+  const [showLimits, setShowLimits] = useState(false)
+  const [showAdd, setShowAdd] = useState(false)
+  const [newPage, setNewPage] = useState(EMPTY_NEW_PAGE)
+  const [busyPage, setBusyPage] = useState<string | null>(null)
 
   const load = () => {
     setError(null)
@@ -85,7 +104,7 @@ export function CuratedPagesDialog({ open, onOpenChange }: { open: boolean; onOp
     else {
       setOverview(null)
       setConfirmPause(false)
-      setShowPages(false)
+      setShowLimits(false)
     }
   }, [open])
 
@@ -150,11 +169,60 @@ export function CuratedPagesDialog({ open, onOpenChange }: { open: boolean; onOp
       ]
     : []
 
+  const pagesByCategory = overview
+    ? CURATED_CATEGORIES.map((category) => ({
+        category,
+        pages: overview.pages.filter((p) => p.category === category),
+      })).filter((group) => group.pages.length > 0)
+    : []
+  const pageCounts = overview
+    ? {
+        live: overview.pages.filter((p) => p.live).length,
+        failed: overview.pages.filter((p) => !p.live && p.status === 'failed').length,
+        settingUp: overview.pages.filter((p) => !p.live && p.active && p.status !== 'failed').length,
+        off: overview.pages.filter((p) => !p.live && !p.active).length,
+      }
+    : null
+
+  const pageAction = async (key: string, action: () => Promise<unknown>, done: string, failed: string) => {
+    setBusy('page')
+    setBusyPage(key)
+    try {
+      await action()
+      hud.success(done)
+      load()
+    } catch (err) {
+      hud.failure(failed, errorText(err))
+    } finally {
+      setBusy(null)
+      setBusyPage(null)
+    }
+  }
+
+  const addPage = () =>
+    void pageAction(
+      'new',
+      async () => {
+        await staffCreateCuratedPage({
+          handle: newPage.handle.trim().replace(/^@+/, '').toLowerCase(),
+          displayName: newPage.displayName.trim(),
+          bio: newPage.bio.trim(),
+          category: newPage.category,
+        })
+        setNewPage(EMPTY_NEW_PAGE)
+        setShowAdd(false)
+      },
+      'Page added: it goes live in about a minute',
+      'Could not add the page',
+    )
+
   return (
-    <AdminDialog
+    <AdminSurface
+      variant={variant}
       open={open}
       onOpenChange={onOpenChange}
       hud={hud.element}
+      size="lg"
       title="Curated pages"
       description="Themed pages repost open-licensed works from the Proof of Creativity registry, crediting each creator."
     >
@@ -164,58 +232,37 @@ export function CuratedPagesDialog({ open, onOpenChange }: { open: boolean; onOp
           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>
       )}
-      {overview && s && (
-        <div className="flex max-h-[65vh] flex-col gap-4 overflow-y-auto pr-1">
-          {s.paused ? (
-            <StatusLine tone="bad">Paused{s.pauseReason ? `: ${s.pauseReason}` : ''}</StatusLine>
-          ) : overview.today.limits.holding ? (
-            <StatusLine tone="bad">Holding at day-one limits: too many recent jobs failed.</StatusLine>
-          ) : (
-            <StatusLine tone="good">Running</StatusLine>
-          )}
-          <dl className="grid grid-cols-2 overflow-hidden rounded-xl border border-border bg-card">
-            {stats.map(([label, value], i) => (
-              <div
-                key={label}
+      {overview && s && pageCounts && (
+        <div className={cn('flex flex-col gap-5 [&>*]:shrink-0', variant === 'dialog' && 'max-h-[75vh] overflow-y-auto pr-1')}>
+          <div className="flex flex-wrap items-center gap-3">
+            <span
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium',
+                s.paused || overview.today.limits.holding
+                  ? 'border-destructive/40 text-destructive'
+                  : 'border-[#34C759]/40 text-[#34C759]',
+              )}
+            >
+              <span
                 className={cn(
-                  'flex flex-col gap-1 px-3 py-2.5',
-                  i % 2 === 0 && 'border-r border-border',
-                  i < stats.length - 2 && 'border-b border-border',
+                  'h-1.5 w-1.5 rounded-full',
+                  s.paused || overview.today.limits.holding ? 'bg-destructive' : 'bg-[#34C759]',
                 )}
-              >
-                <dt className="text-xs text-muted-foreground">{label}</dt>
-                <dd className="text-sm font-medium tabular-nums text-foreground">{value}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <div className="grid grid-cols-2 gap-2">
-            {CURATED_FIELDS.map(({ key, label, unit }) => (
-              <label key={key} className="flex flex-col gap-1">
-                <span className="px-1 text-xs text-muted-foreground">
-                  {label}
-                  {unit ? ` (${unit})` : ''}
-                </span>
-                <Input
-                  inputMode="decimal"
-                  value={draft[key] ?? ''}
-                  onChange={(e) => setDraft((d) => ({ ...d, [key]: e.target.value }))}
-                  className="h-9 rounded-lg tabular-nums"
-                />
-              </label>
-            ))}
-          </div>
-          {pending === null && <StatusLine tone="bad">Every field needs a number.</StatusLine>}
-
-          <div className="grid grid-cols-2 gap-2">
+              />
+              {s.paused ? 'Paused' : overview.today.limits.holding ? 'Holding at day-one limits' : 'Running'}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {s.campaignStartedAt ? `Day ${overview.campaignDay + 1} of ${s.campaignDays}` : 'Campaign not started'}
+            </span>
             <Button
+              size="sm"
               variant={s.paused ? 'outline' : 'destructive'}
               onClick={togglePause}
               disabled={busy !== null}
-              className="h-10 rounded-xl"
+              className="ml-auto h-8 rounded-lg px-3 text-xs"
             >
               {busy === 'pause' ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : s.paused ? (
                 'Resume'
               ) : confirmPause ? (
@@ -224,55 +271,224 @@ export function CuratedPagesDialog({ open, onOpenChange }: { open: boolean; onOp
                 'Emergency pause'
               )}
             </Button>
-            <Button onClick={save} disabled={busy !== null || !dirty} className="h-10 rounded-xl">
-              {busy === 'save' ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save changes'}
-            </Button>
           </div>
+          {s.paused && s.pauseReason && <StatusLine tone="bad">{s.pauseReason}</StatusLine>}
 
-          <button
-            type="button"
-            onClick={() => setShowPages((v) => !v)}
-            className="flex items-center gap-1.5 px-1 text-xs font-medium text-muted-foreground hover:text-foreground"
-          >
-            {showPages ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-            Pages ({overview.pages.filter((p) => p.active).length} active)
-          </button>
-          {showPages && (
-            <ul className="overflow-hidden rounded-xl border border-border">
-              {overview.pages.map((page) => (
-                <li
-                  key={page.handle}
-                  className="flex items-center gap-2 border-b border-border px-3 py-2 text-xs last:border-b-0"
-                  title={page.lastError ?? undefined}
+          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {stats.map(([label, value]) => (
+              <div key={label} className="flex flex-col gap-1 rounded-xl border border-border bg-card px-3 py-2.5">
+                <dt className="text-xs text-muted-foreground">{label}</dt>
+                <dd className="text-sm font-semibold tabular-nums text-foreground">{value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <section className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2 px-1">
+              <div className="flex flex-col">
+                <h3 className="text-sm font-semibold text-foreground">Pages</h3>
+                <p className="text-xs text-muted-foreground">
+                  {pageCounts.live} live · {pageCounts.settingUp} being created
+                  {pageCounts.failed ? ` · ${pageCounts.failed} failed` : ''}
+                  {pageCounts.off ? ` · ${pageCounts.off} off` : ''}
+                </p>
+              </div>
+              <Button size="sm" variant="outline" onClick={() => setShowAdd((v) => !v)} className="h-8 rounded-lg text-xs">
+                <Plus className="mr-1 h-3.5 w-3.5" />
+                Add page
+              </Button>
+            </div>
+            {pageCounts.settingUp > 0 && (
+              <StatusLine>
+                Pages are created on chain one at a time, about one every 30 seconds. A page stuck here usually means
+                the operator wallet is out of MYSO.
+              </StatusLine>
+            )}
+
+            {showAdd && (
+              <div className="grid gap-2 rounded-xl border border-border bg-card p-3 sm:grid-cols-2">
+                <Input
+                  value={newPage.displayName}
+                  onChange={(e) => setNewPage((p) => ({ ...p, displayName: e.target.value }))}
+                  placeholder="Name, e.g. Night Sky Club"
+                  className="h-9 rounded-lg"
+                />
+                <Input
+                  value={newPage.handle}
+                  onChange={(e) => setNewPage((p) => ({ ...p, handle: e.target.value }))}
+                  placeholder="@handle"
+                  className="h-9 rounded-lg"
+                  autoCapitalize="none"
+                />
+                <Input
+                  value={newPage.bio}
+                  onChange={(e) => setNewPage((p) => ({ ...p, bio: e.target.value }))}
+                  placeholder="Bio"
+                  className="h-9 rounded-lg sm:col-span-2"
+                />
+                <select
+                  value={newPage.category}
+                  onChange={(e) => setNewPage((p) => ({ ...p, category: e.target.value as CuratedCategory }))}
+                  className={SELECT_CLASS}
+                  aria-label="Theme"
                 >
-                  <span
-                    className={cn(
-                      'h-2 w-2 shrink-0 rounded-full',
-                      page.status === 'ready' ? 'bg-[#34C759]' : page.status === 'failed' ? 'bg-destructive' : 'bg-muted-foreground/40',
-                    )}
-                  />
-                  <span className={cn('min-w-0 flex-1 truncate', !page.active && 'text-muted-foreground')}>
-                    {page.displayName} <span className="text-muted-foreground">@{page.handle}</span>
-                  </span>
-                  <span className="tabular-nums text-muted-foreground">{page.postsToday} today</span>
-                </li>
-              ))}
-            </ul>
-          )}
+                  {CURATED_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+                <Button
+                  onClick={addPage}
+                  disabled={busy !== null || !newPage.handle.trim() || !newPage.displayName.trim() || !newPage.bio.trim()}
+                  className="h-9 rounded-lg"
+                >
+                  {busyPage === 'new' ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Create page'}
+                </Button>
+              </div>
+            )}
+
+            {pagesByCategory.map(({ category, pages }) => (
+              <div key={category} className="flex flex-col gap-1.5">
+                <p className="px-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{category}</p>
+                <div className="grid gap-1.5 sm:grid-cols-2">
+                  {pages.map((page) => {
+                    const state = page.live
+                      ? { label: 'Live', dot: 'bg-[#34C759]' }
+                      : page.status === 'failed'
+                        ? { label: 'Setup failed', dot: 'bg-destructive' }
+                        : page.active
+                          ? { label: 'Being created', dot: 'bg-amber-400' }
+                          : { label: 'Off', dot: 'bg-muted-foreground/40' }
+                    return (
+                      <div
+                        key={page.handle}
+                        className={cn(
+                          'flex flex-col gap-1 rounded-xl border border-border bg-card px-3 py-2',
+                          !page.enabled && 'opacity-60',
+                        )}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className={cn('h-2 w-2 shrink-0 rounded-full', state.dot)} />
+                          <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{page.displayName}</span>
+                          <Switch
+                            checked={page.enabled}
+                            disabled={busy !== null}
+                            onCheckedChange={(active) =>
+                              void pageAction(
+                                page.handle,
+                                () => staffUpdateCuratedPage(page.handle, { active }),
+                                active ? 'Page on' : 'Page off',
+                                'Could not update the page',
+                              )
+                            }
+                            className={IOS_SWITCH}
+                            aria-label={`${page.displayName} on`}
+                          />
+                        </div>
+                        <div className="flex items-center gap-1.5 pl-4 text-xs text-muted-foreground">
+                          {page.live ? (
+                            <a href={`/${page.handle}`} target="_blank" rel="noreferrer" className="hover:text-foreground hover:underline">
+                              @{page.handle}
+                            </a>
+                          ) : (
+                            <span>@{page.handle}</span>
+                          )}
+                          <span>·</span>
+                          <span>{state.label}</span>
+                          {page.live && (
+                            <>
+                              <span>·</span>
+                              <span className="tabular-nums">{page.postsToday} today</span>
+                            </>
+                          )}
+                          {!page.live && (
+                            <button
+                              type="button"
+                              disabled={busy !== null}
+                              onClick={() =>
+                                void pageAction(
+                                  page.handle,
+                                  () => staffDeleteCuratedPage(page.handle),
+                                  'Page deleted',
+                                  'Could not delete the page',
+                                )
+                              }
+                              className="ml-auto text-muted-foreground hover:text-destructive disabled:opacity-50"
+                              aria-label={`Delete ${page.displayName}`}
+                            >
+                              {busyPage === page.handle ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                            </button>
+                          )}
+                        </div>
+                        {page.status === 'failed' && page.lastError && (
+                          <p className="line-clamp-2 pl-4 text-xs text-destructive" title={page.lastError}>
+                            {page.lastError}
+                          </p>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
+          </section>
 
           {overview.failures.length > 0 && (
-            <div className="flex flex-col gap-1">
-              <p className="px-1 text-xs font-medium text-muted-foreground">Recent failures</p>
-              {overview.failures.slice(0, 5).map((f) => (
-                <p key={f.id} className="truncate px-1 text-xs text-muted-foreground" title={f.last_error ?? undefined}>
-                  {formatWhen(f.updated_at)} · {f.page_handle ? `@${f.page_handle}` : f.kind} · {f.last_error ?? 'failed'}
-                </p>
-              ))}
-            </div>
+            <section className="flex flex-col gap-1.5">
+              <h3 className="px-1 text-sm font-semibold text-foreground">Recent failures</h3>
+              <div className="flex flex-col overflow-hidden rounded-xl border border-border">
+                {overview.failures.slice(0, 8).map((f) => (
+                  <p
+                    key={f.id}
+                    className="truncate border-b border-border px-3 py-2 text-xs text-muted-foreground last:border-b-0"
+                    title={f.last_error ?? undefined}
+                  >
+                    <span className="text-foreground">{formatWhen(f.updated_at)}</span> ·{' '}
+                    {f.page_handle ? `@${f.page_handle}` : f.kind} · {f.last_error ?? 'failed'}
+                  </p>
+                ))}
+              </div>
+            </section>
           )}
+
+          <section className="flex flex-col gap-3">
+            <button
+              type="button"
+              onClick={() => setShowLimits((v) => !v)}
+              className="flex items-center gap-1.5 px-1 text-sm font-semibold text-foreground"
+            >
+              {showLimits ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+              Limits and campaign
+            </button>
+            {showLimits && (
+              <>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {CURATED_FIELDS.map(({ key, label, unit }) => (
+                    <label key={key} className="flex flex-col gap-1">
+                      <span className="px-1 text-xs text-muted-foreground">
+                        {label}
+                        {unit ? ` (${unit})` : ''}
+                      </span>
+                      <Input
+                        inputMode="decimal"
+                        value={draft[key] ?? ''}
+                        onChange={(e) => setDraft((d) => ({ ...d, [key]: e.target.value }))}
+                        className="h-9 rounded-lg tabular-nums"
+                      />
+                    </label>
+                  ))}
+                </div>
+                {pending === null && <StatusLine tone="bad">Every field needs a number.</StatusLine>}
+                <Button onClick={save} disabled={busy !== null || !dirty} className="h-10 self-end rounded-xl px-6">
+                  {busy === 'save' ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save changes'}
+                </Button>
+              </>
+            )}
+          </section>
         </div>
       )}
-    </AdminDialog>
+    </AdminSurface>
   )
 }
 
@@ -291,7 +507,8 @@ const STATE_LABEL: Record<CuratedCatalogItem['state'], string> = {
 const PAGE_SIZE = 25
 
 /** Browse the works the pages can post; block one, or move it to another page's theme. */
-export function CuratedCatalogDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function CuratedCatalogAdmin({ variant = 'dialog', open: openProp = false, onOpenChange = () => {} }: AdminProps) {
+  const open = variant === 'page' || openProp
   const hud = useHud()
   const [query, setQuery] = useState('')
   const [debounced, setDebounced] = useState('')
@@ -356,10 +573,12 @@ export function CuratedCatalogDialog({ open, onOpenChange }: { open: boolean; on
   }
 
   return (
-    <AdminDialog
+    <AdminSurface
+      variant={variant}
       open={open}
       onOpenChange={onOpenChange}
       hud={hud.element}
+      size="lg"
       title="Curated catalog"
       description="Open-licensed works the pages can post, most popular first. Block anything that should never go out."
     >
@@ -406,7 +625,7 @@ export function CuratedCatalogDialog({ open, onOpenChange }: { open: boolean; on
         </div>
       )}
       {items && (
-        <div className="flex max-h-[55vh] flex-col overflow-y-auto rounded-xl border border-border">
+        <div className={cn('flex flex-col rounded-xl border border-border [&>*]:shrink-0', variant === 'dialog' && 'max-h-[60vh] overflow-y-auto')}>
           {items.length === 0 && <p className="px-3 py-6 text-center text-xs text-muted-foreground">No works match.</p>}
           {items.map((item) => (
             <div key={item.discoveryAssetId} className="flex flex-col gap-1.5 border-b border-border px-3 py-2.5 last:border-b-0">
@@ -483,7 +702,7 @@ export function CuratedCatalogDialog({ open, onOpenChange }: { open: boolean; on
           )}
         </div>
       )}
-    </AdminDialog>
+    </AdminSurface>
   )
 }
 
@@ -505,7 +724,8 @@ function importDraft(overview: SeedImportOverview): Record<string, string> {
 }
 
 /** Proof of Creativity's seed import: the ramp, a pause, and each source's switch and cap. */
-export function SeedImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function SeedImportAdmin({ variant = 'dialog', open: openProp = false, onOpenChange = () => {} }: AdminProps) {
+  const open = variant === 'page' || openProp
   const hud = useHud()
   const [overview, setOverview] = useState<SeedImportOverview | null>(null)
   const [draft, setDraft] = useState<Record<string, string>>({})
@@ -569,10 +789,12 @@ export function SeedImportDialog({ open, onOpenChange }: { open: boolean; onOpen
       : []
 
   return (
-    <AdminDialog
+    <AdminSurface
+      variant={variant}
       open={open}
       onOpenChange={onOpenChange}
       hud={hud.element}
+      size="lg"
       title="Seed import"
       description="How fast Proof of Creativity fingerprints existing works, and from which sources."
     >
@@ -583,7 +805,7 @@ export function SeedImportDialog({ open, onOpenChange }: { open: boolean; onOpen
         </div>
       )}
       {overview && s && ramp && (
-        <div className="flex max-h-[65vh] flex-col gap-4 overflow-y-auto pr-1">
+        <div className={cn('flex flex-col gap-4 [&>*]:shrink-0', variant === 'dialog' && 'max-h-[75vh] overflow-y-auto pr-1')}>
           {s.paused ? (
             <StatusLine tone="bad">Paused: no sources are polled and nothing new is fingerprinted.</StatusLine>
           ) : ramp.holding ? (
@@ -709,6 +931,6 @@ export function SeedImportDialog({ open, onOpenChange }: { open: boolean; onOpen
           </div>
         </div>
       )}
-    </AdminDialog>
+    </AdminSurface>
   )
 }

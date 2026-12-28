@@ -1,7 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { usePathname } from 'next/navigation'
 import { Fingerprint, KeyRound, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -15,33 +14,13 @@ import {
   unlockAccountWithPhrase,
 } from '@/lib/account/unlock'
 import { subscribeAccountUnlockRequests } from '@/lib/account/unlock-requests'
-import { MYSOCIAL_AUTH_CHANGED_EVENT } from '@/lib/mysocial-auth-events'
-
-const SKIPPED_KEY = 'dripdrop_account_unlock_skipped'
-
-function skipped(address: string): boolean {
-  try {
-    return sessionStorage.getItem(SKIPPED_KEY) === address
-  } catch {
-    return false
-  }
-}
-
-function markSkipped(address: string) {
-  try {
-    sessionStorage.setItem(SKIPPED_KEY, address)
-  } catch {
-    /* storage unavailable: the dialog just asks again next page */
-  }
-}
 
 /**
- * After a Google/Apple sign-in on a device that doesn't hold the account's recovery phrase: asks
- * for the MySocial passkey or the phrase, so the ML-DSA-65 key signs. Skipping keeps zkLogin
- * signing and is remembered for this browser session; a signature that needs the phrase reopens it.
+ * Asks for the MySocial passkey or recovery phrase only when a signature needs the account's
+ * ML-DSA-65 phrase key and it isn't on this device (`requestAccountUnlock`, raised by the account
+ * signer). Signing in never opens it: until then the zkLogin member signs, as in mysocial-frontend.
  */
 export function UnlockAccountPrompt() {
-  const pathname = usePathname()
   const [address, setAddress] = useState<string | null>(null)
   const [hasPasskey, setHasPasskey] = useState(false)
   const [step, setStep] = useState<'choose' | 'phrase'>('choose')
@@ -50,7 +29,7 @@ export function UnlockAccountPrompt() {
   const [error, setError] = useState<string | null>(null)
   const checking = useRef(false)
 
-  const open = useCallback(async (force: boolean) => {
+  const open = useCallback(async () => {
     if (checking.current) return
     checking.current = true
     try {
@@ -59,7 +38,6 @@ export function UnlockAccountPrompt() {
         setAddress(null)
         return
       }
-      if (!force && skipped(account.address)) return
       const passkey = await accountHasPasskey().catch(() => false)
       setHasPasskey(passkey)
       setStep(passkey ? 'choose' : 'phrase')
@@ -71,22 +49,9 @@ export function UnlockAccountPrompt() {
     }
   }, [])
 
-  useEffect(() => {
-    if (pathname === '/login') return
-    const check = () => void open(false)
-    check()
-    window.addEventListener(MYSOCIAL_AUTH_CHANGED_EVENT, check)
-    const unsubscribe = subscribeAccountUnlockRequests(() => void open(true))
-    return () => {
-      window.removeEventListener(MYSOCIAL_AUTH_CHANGED_EVENT, check)
-      unsubscribe()
-    }
-  }, [open, pathname])
+  useEffect(() => subscribeAccountUnlockRequests(() => void open()), [open])
 
-  const skip = () => {
-    if (address) markSkipped(address)
-    setAddress(null)
-  }
+  const close = () => setAddress(null)
 
   const run = async (kind: 'passkey' | 'phrase', action: () => Promise<void>) => {
     setBusy(kind)
@@ -104,14 +69,14 @@ export function UnlockAccountPrompt() {
   }
 
   return (
-    <Dialog open={Boolean(address) && pathname !== '/login'} onOpenChange={(next) => !next && !busy && skip()}>
+    <Dialog open={Boolean(address)} onOpenChange={(next) => !next && !busy && close()}>
       <DialogContent className="max-w-[26rem] gap-0 p-0" onOpenAutoFocus={(event) => event.preventDefault()}>
         <DialogHeader className="space-y-2 px-6 pb-4 pt-6 text-left">
           <DialogTitle className="text-xl tracking-tight">Unlock your account on this device</DialogTitle>
           <DialogDescription className="text-sm leading-relaxed">
             {step === 'phrase'
               ? 'Enter the 12 or 24 words of your MySocial recovery phrase. They stay on this device and are never sent anywhere.'
-              : "You're signed in. Unlock your account key with your MySocial passkey or recovery phrase so you can sign with it here."}
+              : 'This needs your account key. Unlock it with your MySocial passkey or recovery phrase.'}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-3 px-6 pb-6">
@@ -190,9 +155,9 @@ export function UnlockAccountPrompt() {
             variant="ghost"
             className="w-full text-muted-foreground"
             disabled={Boolean(busy)}
-            onClick={skip}
+            onClick={close}
           >
-            Skip for now
+            Not now
           </Button>
         </div>
       </DialogContent>

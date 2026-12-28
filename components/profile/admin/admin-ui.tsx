@@ -93,6 +93,7 @@ export function AdminDialog({
   description,
   children,
   hud,
+  size = 'md',
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -101,10 +102,15 @@ export function AdminDialog({
   children: ReactNode
   /** useHud().element */
   hud?: ReactNode
+  /** `lg` for dashboards with lists and grids. */
+  size?: 'md' | 'lg'
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md gap-5 rounded-2xl" onOpenAutoFocus={(e) => e.preventDefault()}>
+      <DialogContent
+        className={cn('gap-5 rounded-2xl', size === 'lg' ? 'max-w-3xl' : 'max-w-md')}
+        onOpenAutoFocus={(e) => e.preventDefault()}
+      >
         <DialogHeader className="text-left">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
@@ -141,4 +147,46 @@ export function formatWhen(iso: string | null): string {
     hour: 'numeric',
     minute: '2-digit',
   })
+}
+
+/**
+ * An admin tool's frame: a dialog from the profile panel, or a full-width section on an admin page.
+ * In `page` mode `open` is ignored and the HUD covers the section.
+ */
+export function AdminSurface({
+  variant,
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  hud,
+  size,
+}: {
+  variant: 'dialog' | 'page'
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  title: string
+  description: string
+  children: ReactNode
+  hud?: ReactNode
+  size?: 'md' | 'lg'
+}) {
+  if (variant === 'dialog') {
+    return (
+      <AdminDialog open={open} onOpenChange={onOpenChange} title={title} description={description} hud={hud} size={size}>
+        {children}
+      </AdminDialog>
+    )
+  }
+  return (
+    <section className="relative flex flex-col gap-5">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-lg font-semibold text-foreground">{title}</h2>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+      {children}
+      {hud}
+    </section>
+  )
 }
