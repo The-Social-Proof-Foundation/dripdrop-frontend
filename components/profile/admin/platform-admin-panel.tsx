@@ -8,6 +8,9 @@ import {
   ChevronRight,
   Clock,
   Loader2,
+  Clapperboard,
+  DatabaseZap,
+  Library,
   Megaphone,
   Search,
   ShieldCheck,
@@ -54,8 +57,10 @@ import {
   type PlatformStaffRole,
 } from '@/lib/staff/platform-staff'
 import { cn } from '@/lib/utils'
+import { AdminDialog, HUD_SUCCESS_MS, StatusLine, errorText, formatWhen, useHud } from './admin-ui'
+import { CuratedCatalogDialog, CuratedPagesDialog, SeedImportDialog } from './curated-admin-dialogs'
 
-type ActionId = 'grant' | 'ban' | 'unban' | 'invites' | 'waitlist' | 'announce'
+type ActionId = 'grant' | 'ban' | 'unban' | 'invites' | 'waitlist' | 'announce' | 'curated' | 'catalog' | 'import'
 
 type Action = {
   id: ActionId
@@ -88,6 +93,27 @@ const ACTIONS: Action[] = [
     title: 'Waitlist controls',
     description: 'Pause or resume admissions, or admit the next batch.',
     icon: Clock,
+    allowed: (r) => r.isDeveloper,
+  },
+  {
+    id: 'curated',
+    title: 'Curated pages',
+    description: 'Daily limits, campaign length and emergency pause for the curated pages.',
+    icon: Clapperboard,
+    allowed: (r) => r.isDeveloper,
+  },
+  {
+    id: 'catalog',
+    title: 'Curated catalog',
+    description: 'Browse works the pages can post; block one or move it to another theme.',
+    icon: Library,
+    allowed: (r) => r.isDeveloper,
+  },
+  {
+    id: 'import',
+    title: 'Seed import',
+    description: 'Proof of Creativity import speed, pause, and per-source switches and caps.',
+    icon: DatabaseZap,
     allowed: (r) => r.isDeveloper,
   },
   {
@@ -174,6 +200,9 @@ export function PlatformAdminPanel({ wallet }: { wallet: string }) {
       <GrantAccessDialog open={open === 'grant'} onOpenChange={(v) => setOpen(v ? 'grant' : null)} />
       <InvitesDialog open={open === 'invites'} onOpenChange={(v) => setOpen(v ? 'invites' : null)} />
       <WaitlistDialog open={open === 'waitlist'} onOpenChange={(v) => setOpen(v ? 'waitlist' : null)} />
+      <CuratedPagesDialog open={open === 'curated'} onOpenChange={(v) => setOpen(v ? 'curated' : null)} />
+      <CuratedCatalogDialog open={open === 'catalog'} onOpenChange={(v) => setOpen(v ? 'catalog' : null)} />
+      <SeedImportDialog open={open === 'import'} onOpenChange={(v) => setOpen(v ? 'import' : null)} />
       <AnnouncementDialog
         sender={wallet}
         open={open === 'announce'}
@@ -193,113 +222,6 @@ export function PlatformAdminPanel({ wallet }: { wallet: string }) {
 // ── Shared pieces ──────────────────────────────────────────────────────────────────────────
 
 const WALLET_RE = /^0x[0-9a-fA-F]{64}$/
-
-function errorText(err: unknown): string {
-  return err instanceof Error ? err.message : 'Something went wrong.'
-}
-
-type HudState = {
-  tone: 'pending' | 'success' | 'failure'
-  title: string
-  detail?: string
-} | null
-
-/** How long a success HUD stays up before fading away. */
-const HUD_SUCCESS_MS = 1600
-
-/**
- * Result HUD shown over a dialog's content: a spinner while working, a check that fades away on
- * success, or an error that stays until dismissed. Rendered inside the dialog, since Radix makes everything outside it inert.
- */
-function useHud() {
-  const [state, setState] = useState<HudState>(null)
-  useEffect(() => {
-    if (state?.tone !== 'success') return
-    const id = window.setTimeout(() => setState(null), HUD_SUCCESS_MS)
-    return () => window.clearTimeout(id)
-  }, [state])
-  return {
-    pending: (title: string, detail?: string) => setState({ tone: 'pending', title, detail }),
-    success: (title: string, detail?: string) => setState({ tone: 'success', title, detail }),
-    failure: (title: string, detail?: string) => setState({ tone: 'failure', title, detail }),
-    clear: () => setState(null),
-    element: <Hud state={state} onDismiss={() => setState(null)} />,
-  }
-}
-
-function Hud({ state, onDismiss }: { state: HudState; onDismiss: () => void }) {
-  if (!state) return null
-  const ok = state.tone === 'success'
-  const pending = state.tone === 'pending'
-  return (
-    <div
-      role={state.tone === 'failure' ? 'alert' : 'status'}
-      aria-live="assertive"
-      className="absolute inset-0 z-20 flex items-center justify-center rounded-2xl bg-background/60 p-6 backdrop-blur-sm animate-in fade-in duration-150"
-      onClick={ok ? onDismiss : undefined}
-    >
-      <div className="flex w-full max-w-[16rem] flex-col items-center gap-3 rounded-2xl border border-border bg-card px-5 py-6 text-center shadow-2xl animate-in zoom-in-90 duration-200">
-        <span
-          className={cn(
-            'flex h-14 w-14 items-center justify-center rounded-full',
-            pending
-              ? 'bg-accent text-foreground'
-              : ok
-                ? 'bg-[#34C759]/15 text-[#34C759]'
-                : 'bg-destructive/15 text-destructive',
-          )}
-        >
-          {pending ? (
-            <Loader2 className="h-7 w-7 animate-spin" />
-          ) : ok ? (
-            <Check className="h-7 w-7" strokeWidth={3} />
-          ) : (
-            <X className="h-7 w-7" strokeWidth={3} />
-          )}
-        </span>
-        <div className="flex flex-col gap-1">
-          <p className="text-base font-semibold text-foreground">{state.title}</p>
-          {state.detail && <p className="text-xs text-muted-foreground">{state.detail}</p>}
-        </div>
-        {state.tone === 'failure' && (
-          <Button variant="outline" onClick={onDismiss} className="mt-1 h-9 w-full rounded-xl">
-            OK
-          </Button>
-        )}
-      </div>
-    </div>
-  )
-}
-
-function AdminDialog({
-  open,
-  onOpenChange,
-  title,
-  description,
-  children,
-  hud,
-}: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  title: string
-  description: string
-  children: ReactNode
-  /** useHud().element */
-  hud?: ReactNode
-}) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md gap-5 rounded-2xl" onOpenAutoFocus={(e) => e.preventDefault()}>
-        <DialogHeader className="text-left">
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
-        {children}
-        {hud}
-      </DialogContent>
-    </Dialog>
-  )
-}
 
 type Target = {
   walletAddress: string
@@ -551,20 +473,6 @@ function useStaffUser(target: Target | null, open: boolean) {
   return { user, error, reload: () => setVersion((v) => v + 1) }
 }
 
-function StatusLine({ children, tone = 'muted' }: { children: ReactNode; tone?: 'muted' | 'good' | 'bad' }) {
-  return (
-    <p
-      className={cn(
-        'px-1 text-xs',
-        tone === 'good' && 'text-green-600 dark:text-green-400',
-        tone === 'bad' && 'text-destructive',
-        tone === 'muted' && 'text-muted-foreground',
-      )}
-    >
-      {children}
-    </p>
-  )
-}
 
 /** Resets the dialog's picked person whenever it closes. */
 function useTarget(open: boolean) {
@@ -671,17 +579,6 @@ function InvitesDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
   )
 }
 
-function formatWhen(iso: string | null): string {
-  if (!iso) return '—'
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  })
-}
 
 function WaitlistDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const hud = useHud()

@@ -335,6 +335,200 @@ export function staffReopenWaitlist(): Promise<unknown> {
   return apiFetch('/staff/waitlist/reopen', { method: 'POST', auth: true })
 }
 
+// ── Curated pages campaign (developer only) ─────────────────────────────────────────────────
+
+export type CuratedPagesSettings = {
+  dailyVideoLimit: number
+  dailyAudioLimit: number
+  rampStartVideo: number
+  rampStartAudio: number
+  rampDays: number
+  activePages: number
+  campaignDays: number
+  campaignStartedAt: string | null
+  maxClipSeconds: number
+  /** MIST, as a decimal string. */
+  dailySpendLimitMist: string
+  paused: boolean
+  pauseReason: string | null
+  catalogSyncedAt: string | null
+  updatedBy: string | null
+  updatedAt: string
+}
+
+export type CuratedPagesEditable = Partial<
+  Pick<
+    CuratedPagesSettings,
+    | 'dailyVideoLimit'
+    | 'dailyAudioLimit'
+    | 'rampStartVideo'
+    | 'rampStartAudio'
+    | 'rampDays'
+    | 'activePages'
+    | 'campaignDays'
+    | 'maxClipSeconds'
+  > & { dailySpendLimitMist: number }
+>
+
+export type CuratedPagesOverview = {
+  settings: CuratedPagesSettings
+  campaignDay: number
+  today: {
+    limits: { video: number; audio: number; holding: boolean }
+    videoStarted: number
+    audioStarted: number
+    spentMist: string
+  }
+  health: { recentFinished: number; recentFailed: number; unattributed: number }
+  /** `kind:status` → count, e.g. `video:published`. */
+  jobs: Record<string, number>
+  pages: Array<{
+    handle: string
+    displayName: string
+    category: string
+    active: boolean
+    status: string
+    walletAddress: string | null
+    postsToday: number
+    lastError: string | null
+  }>
+  failures: Array<{ id: string; kind: string; page_handle: string | null; last_error: string | null; updated_at: string }>
+}
+
+export function fetchCuratedPagesOverview(): Promise<CuratedPagesOverview> {
+  return apiFetch<CuratedPagesOverview>('/staff/curated-pages', { auth: true })
+}
+
+export function staffUpdateCuratedPagesSettings(patch: CuratedPagesEditable): Promise<{ settings: CuratedPagesSettings }> {
+  return apiFetch('/staff/curated-pages/settings', { method: 'PUT', auth: true, body: JSON.stringify(patch) })
+}
+
+export const CURATED_CATEGORIES = [
+  'animals', 'comedy', 'history', 'science', 'travel', 'sports', 'art', 'music', 'education',
+] as const
+export type CuratedCategory = (typeof CURATED_CATEGORIES)[number]
+export type CuratedCatalogState = 'available' | 'queued' | 'published' | 'failed' | 'blocked'
+
+export type CuratedCatalogItem = {
+  discoveryAssetId: string
+  source: string | null
+  mediaType: string
+  url: string
+  title: string | null
+  creatorName: string | null
+  license: string | null
+  sourcePageUrl: string | null
+  popularityScore: number | null
+  category: CuratedCategory | null
+  state: CuratedCatalogState
+  pageHandle: string | null
+  postId: string | null
+  lastError: string | null
+  blockedBy: string | null
+}
+
+export function fetchCuratedCatalog(filter: {
+  q?: string
+  category?: string
+  mediaType?: string
+  state?: string
+  limit?: number
+  offset?: number
+}): Promise<{ total: number; items: CuratedCatalogItem[] }> {
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(filter)) {
+    if (value !== undefined && value !== '') params.set(key, String(value))
+  }
+  return apiFetch(`/staff/curated-pages/catalog?${params}`, { auth: true })
+}
+
+/** A blocked work is never posted; one waiting to be posted is dropped. */
+export function staffSetCatalogBlocked(discoveryAssetId: string, blocked: boolean): Promise<unknown> {
+  return apiFetch(`/staff/curated-pages/catalog/${encodeURIComponent(discoveryAssetId)}/block`, {
+    method: 'POST',
+    auth: true,
+    body: JSON.stringify({ blocked }),
+  })
+}
+
+export function staffSetCatalogCategory(discoveryAssetId: string, category: CuratedCategory): Promise<unknown> {
+  return apiFetch(`/staff/curated-pages/catalog/${encodeURIComponent(discoveryAssetId)}/category`, {
+    method: 'PUT',
+    auth: true,
+    body: JSON.stringify({ category }),
+  })
+}
+
+/** Proof of Creativity's seed import, through dripdrop-backend. */
+export type SeedImportOverview = {
+  settings: {
+    paused: boolean
+    ramp_start: number
+    ramp_per_day: number
+    total_target: number
+    max_failure_rate: number
+    updated_by: string | null
+    updated_at: string | null
+  }
+  ramp: {
+    admitted: number
+    cap_today: number
+    started_at: string | null
+    recent_jobs: number
+    recent_failed: number
+    holding: boolean
+  }
+  sources: Array<{
+    id: string
+    name: string | null
+    adapter_type: string
+    enabled: boolean
+    trust_score: number
+    last_polled_at: string | null
+    max_assets_override: number | null
+    yaml_max_assets: string | null
+    assets: number
+    fingerprinted: number
+    in_progress: number
+    failed: number
+    reusable: number
+    duplicates: number
+  }>
+}
+
+export type SeedImportSettingsPatch = Partial<
+  Pick<SeedImportOverview['settings'], 'paused' | 'ramp_start' | 'ramp_per_day' | 'total_target' | 'max_failure_rate'>
+>
+
+export function fetchSeedImport(): Promise<SeedImportOverview> {
+  return apiFetch('/staff/curated-pages/import', { auth: true })
+}
+
+export function staffUpdateSeedImport(patch: SeedImportSettingsPatch): Promise<SeedImportOverview> {
+  return apiFetch('/staff/curated-pages/import/settings', { method: 'PUT', auth: true, body: JSON.stringify(patch) })
+}
+
+/** `max_assets: null` goes back to the source's default cap. */
+export function staffUpdateSeedSource(
+  sourceId: string,
+  patch: { enabled?: boolean; trust_score?: number; max_assets?: number | null },
+): Promise<SeedImportOverview> {
+  return apiFetch(`/staff/curated-pages/import/sources/${encodeURIComponent(sourceId)}`, {
+    method: 'PUT',
+    auth: true,
+    body: JSON.stringify(patch),
+  })
+}
+
+/** Emergency pause stops new posts at once; resume picks up where it stopped. */
+export function staffSetCuratedPagesPaused(paused: boolean, reason?: string): Promise<{ settings: CuratedPagesSettings }> {
+  return apiFetch(`/staff/curated-pages/${paused ? 'pause' : 'resume'}`, {
+    method: 'POST',
+    auth: true,
+    body: JSON.stringify(paused ? { reason } : {}),
+  })
+}
+
 /**
  * - `low`: each person gets it at their best time (send-time optimization), never in quiet hours.
  * - `normal`: now, as a regular push.
