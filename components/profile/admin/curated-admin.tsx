@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { ChevronDown, ChevronRight, ExternalLink, Loader2, Plus, Search, Trash2 } from 'lucide-react'
+import { ChevronRight, ExternalLink, Loader2, Plus, Search, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -33,7 +33,7 @@ import {
   type SeedImportSettingsPatch,
 } from '@/lib/poc-admin'
 import { cn } from '@/lib/utils'
-import { AdminSurface, StatusLine, errorText, formatWhen, useHud } from './admin-ui'
+import { AdminSelect, AdminSurface, StatePill, StatusLine, errorText, formatWhen, useHud, type PillTone } from './admin-ui'
 
 /**
  * Curated pages admin: campaign and pages, the works catalog, and PoC's seed import. Each renders
@@ -239,22 +239,10 @@ export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, 
       {overview && s && pageCounts && (
         <div className={cn('flex flex-col gap-5 [&>*]:shrink-0', variant === 'dialog' && 'max-h-[75vh] overflow-y-auto pr-1')}>
           <div className="flex flex-wrap items-center gap-3">
-            <span
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium',
-                s.paused || overview.today.limits.holding
-                  ? 'border-destructive/40 text-destructive'
-                  : 'border-[#34C759]/40 text-[#34C759]',
-              )}
-            >
-              <span
-                className={cn(
-                  'h-1.5 w-1.5 rounded-full',
-                  s.paused || overview.today.limits.holding ? 'bg-destructive' : 'bg-[#34C759]',
-                )}
-              />
+            <StatePill tone={s.paused ? 'bad' : overview.today.limits.holding ? 'warn' : 'good'}>
+              <span className="h-1.5 w-1.5 rounded-full bg-current" />
               {s.paused ? 'Paused' : overview.today.limits.holding ? 'Holding at day-one limits' : 'Running'}
-            </span>
+            </StatePill>
             <span className="text-xs text-muted-foreground">
               {s.campaignStartedAt ? `Day ${overview.campaignDay + 1} of ${s.campaignDays}` : 'Campaign not started'}
             </span>
@@ -330,18 +318,17 @@ export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, 
                   placeholder="Bio"
                   className="h-9 rounded-lg sm:col-span-2"
                 />
-                <select
+                <AdminSelect
                   value={newPage.category}
                   onChange={(e) => setNewPage((p) => ({ ...p, category: e.target.value as CuratedCategory }))}
-                  className={SELECT_CLASS}
                   aria-label="Theme"
                 >
                   {CURATED_CATEGORIES.map((c) => (
                     <option key={c} value={c}>
-                      {c}
+                      {themeLabel(c)}
                     </option>
                   ))}
-                </select>
+                </AdminSelect>
                 <Button
                   onClick={addPage}
                   disabled={busy !== null || !newPage.handle.trim() || !newPage.displayName.trim() || !newPage.bio.trim()}
@@ -354,7 +341,7 @@ export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, 
 
             {pagesByCategory.map(({ category, pages }) => (
               <div key={category} className="flex flex-col gap-1.5">
-                <p className="px-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{category}</p>
+                <p className="px-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{themeLabel(category)}</p>
                 <div className="grid gap-1.5 sm:grid-cols-2">
                   {pages.map((page) => {
                     const state = page.live
@@ -362,7 +349,7 @@ export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, 
                       : page.status === 'failed'
                         ? { label: 'Setup failed', dot: 'bg-destructive' }
                         : page.active
-                          ? { label: 'Being created', dot: 'bg-amber-400' }
+                          ? { label: 'Being created', dot: 'bg-amber-500' }
                           : { label: 'Off', dot: 'bg-muted-foreground/40' }
                     return (
                       <div
@@ -441,7 +428,7 @@ export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, 
           {overview.failures.length > 0 && (
             <section className="flex flex-col gap-1.5">
               <h3 className="px-1 text-sm font-semibold text-foreground">Recent failures</h3>
-              <div className="flex flex-col overflow-hidden rounded-xl border border-border">
+              <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-card">
                 {overview.failures.slice(0, 8).map((f) => (
                   <p
                     key={f.id}
@@ -460,9 +447,10 @@ export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, 
             <button
               type="button"
               onClick={() => setShowLimits((v) => !v)}
-              className="flex items-center gap-1.5 px-1 text-sm font-semibold text-foreground"
+              className="flex items-center gap-1.5 self-start px-1 text-sm font-semibold text-foreground"
+              aria-expanded={showLimits}
             >
-              {showLimits ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+              <ChevronRight className={cn('h-4 w-4 text-muted-foreground transition-transform', showLimits && 'rotate-90')} />
               Limits and campaign
             </button>
             {showLimits && (
@@ -497,15 +485,38 @@ export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, 
 }
 
 
-const SELECT_CLASS =
-  'h-9 rounded-lg border border-input bg-background px-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring'
-
 const STATE_LABEL: Record<CuratedCatalogItem['state'], string> = {
   available: 'Not posted',
   queued: 'Posting',
   published: 'Posted',
   failed: 'Failed',
   blocked: 'Blocked',
+}
+
+const STATE_TONE: Record<CuratedCatalogItem['state'], PillTone> = {
+  available: 'neutral',
+  queued: 'info',
+  published: 'good',
+  failed: 'warn',
+  blocked: 'bad',
+}
+
+const MEDIA_LABEL: Record<string, string> = { video: 'Video', image: 'Picture', audio: 'Audio' }
+
+function themeLabel(category: string): string {
+  return category.charAt(0).toUpperCase() + category.slice(1)
+}
+
+/** The pages post video and audio only; a picture's old failed job means nothing now. */
+function catalogStatus(item: CuratedCatalogItem): { label: string; tone: PillTone } {
+  if (item.mediaType === 'image' && item.state !== 'published' && item.state !== 'blocked') {
+    return { label: 'Pictures aren’t posted', tone: 'neutral' }
+  }
+  const label = STATE_LABEL[item.state]
+  return {
+    label: item.pageHandle && item.state !== 'available' ? `${label} · @${item.pageHandle}` : label,
+    tone: STATE_TONE[item.state],
+  }
 }
 
 const PAGE_SIZE = 25
@@ -593,32 +604,34 @@ export function CuratedCatalogAdmin({ variant = 'dialog', open: openProp = false
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search titles or creators"
-            className="h-9 rounded-lg pl-9"
+            className="h-9 rounded-lg pl-9 text-sm"
           />
         </div>
-        <div className="grid grid-cols-3 gap-2">
-          <select value={category} onChange={(e) => setCategory(e.target.value)} className={SELECT_CLASS} aria-label="Theme">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <AdminSelect value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Theme">
             <option value="">All themes</option>
             {CURATED_CATEGORIES.map((c) => (
               <option key={c} value={c}>
-                {c}
+                {themeLabel(c)}
               </option>
             ))}
-          </select>
-          <select value={state} onChange={(e) => setState(e.target.value)} className={SELECT_CLASS} aria-label="State">
+          </AdminSelect>
+          <AdminSelect value={state} onChange={(e) => setState(e.target.value)} aria-label="State">
             <option value="">Any state</option>
             {Object.entries(STATE_LABEL).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
             ))}
-          </select>
-          <select value={mediaType} onChange={(e) => setMediaType(e.target.value)} className={SELECT_CLASS} aria-label="Media">
+          </AdminSelect>
+          <AdminSelect value={mediaType} onChange={(e) => setMediaType(e.target.value)} aria-label="Media">
             <option value="">All media</option>
-            <option value="video">Video</option>
-            <option value="image">Image</option>
-            <option value="audio">Audio</option>
-          </select>
+            {Object.entries(MEDIA_LABEL).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </AdminSelect>
         </div>
       </div>
 
@@ -629,77 +642,82 @@ export function CuratedCatalogAdmin({ variant = 'dialog', open: openProp = false
         </div>
       )}
       {items && (
-        <div className={cn('flex flex-col rounded-xl border border-border [&>*]:shrink-0', variant === 'dialog' && 'max-h-[60vh] overflow-y-auto')}>
+        <div className={cn('flex flex-col overflow-hidden rounded-xl border border-border bg-card [&>*]:shrink-0', variant === 'dialog' && 'max-h-[60vh] overflow-y-auto')}>
           {items.length === 0 && <p className="px-3 py-6 text-center text-xs text-muted-foreground">No works match.</p>}
-          {items.map((item) => (
-            <div key={item.discoveryAssetId} className="flex flex-col gap-1.5 border-b border-border px-3 py-2.5 last:border-b-0">
-              <div className="flex items-start gap-2">
+          {items.map((item) => {
+            const status = catalogStatus(item)
+            const busy = busyId === item.discoveryAssetId
+            const blocked = item.state === 'blocked'
+            const showError = item.state === 'failed' && item.mediaType !== 'image' && item.lastError
+            return (
+              <div
+                key={item.discoveryAssetId}
+                className="flex flex-col gap-2 border-b border-border px-4 py-3 last:border-b-0 sm:flex-row sm:items-center sm:gap-3"
+              >
                 <div className="min-w-0 flex-1">
-                  <a
-                    href={item.sourcePageUrl ?? item.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-1 text-sm font-medium text-foreground hover:underline"
-                  >
-                    <span className="truncate">{item.title || 'Untitled'}</span>
-                    <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground" />
-                  </a>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {[item.creatorName, item.license?.toUpperCase(), item.mediaType, item.source].filter(Boolean).join(' · ')}
+                  <div className="flex min-w-0 items-center gap-2">
+                    <a
+                      href={item.sourcePageUrl ?? item.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group flex min-w-0 items-center gap-1 text-sm font-medium text-foreground"
+                    >
+                      <span className="truncate group-hover:underline">{item.title || 'Untitled'}</span>
+                      <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground" />
+                    </a>
+                    <StatePill tone={status.tone} title={item.lastError ?? undefined}>
+                      {status.label}
+                    </StatePill>
+                  </div>
+                  <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                    {[MEDIA_LABEL[item.mediaType] ?? item.mediaType, item.creatorName, item.license?.toUpperCase(), item.source]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </p>
+                  {showError && (
+                    <p className="mt-1 line-clamp-1 text-xs text-amber-700 dark:text-amber-400" title={item.lastError ?? undefined}>
+                      {item.lastError}
+                    </p>
+                  )}
                 </div>
-                <span
-                  className={cn(
-                    'shrink-0 rounded-full border px-2 py-0.5 text-[11px]',
-                    item.state === 'blocked' || item.state === 'failed'
-                      ? 'border-destructive/40 text-destructive'
-                      : item.state === 'published'
-                        ? 'border-[#34C759]/40 text-[#34C759]'
-                        : 'border-border text-muted-foreground',
+                <div className="flex shrink-0 items-center gap-2">
+                  {item.mediaType !== 'image' && (
+                    <AdminSelect
+                      size="sm"
+                      wrapperClassName="w-36"
+                      value={item.category ?? 'education'}
+                      onChange={(e) => void moveCategory(item, e.target.value as CuratedCategory)}
+                      disabled={busy || item.state === 'published'}
+                      aria-label="Theme"
+                    >
+                      {CURATED_CATEGORIES.map((c) => (
+                        <option key={c} value={c}>
+                          {themeLabel(c)}
+                        </option>
+                      ))}
+                    </AdminSelect>
                   )}
-                  title={item.lastError ?? undefined}
-                >
-                  {STATE_LABEL[item.state]}
-                  {item.pageHandle && item.state !== 'available' ? ` · @${item.pageHandle}` : ''}
-                </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void toggleBlock(item)}
+                    disabled={busy}
+                    className={cn(
+                      'h-8 w-20 rounded-lg text-xs',
+                      !blocked && 'text-muted-foreground hover:border-destructive/40 hover:text-destructive',
+                    )}
+                  >
+                    {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : blocked ? 'Unblock' : 'Block'}
+                  </Button>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <select
-                  value={item.category ?? 'education'}
-                  onChange={(e) => void moveCategory(item, e.target.value as CuratedCategory)}
-                  disabled={busyId === item.discoveryAssetId || item.state === 'published'}
-                  className={cn(SELECT_CLASS, 'h-8 flex-1')}
-                  aria-label="Theme"
-                >
-                  {CURATED_CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-                <Button
-                  variant={item.state === 'blocked' ? 'outline' : 'ghost'}
-                  size="sm"
-                  onClick={() => void toggleBlock(item)}
-                  disabled={busyId === item.discoveryAssetId}
-                  className={cn('h-8 rounded-lg text-xs', item.state !== 'blocked' && 'text-destructive')}
-                >
-                  {busyId === item.discoveryAssetId ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : item.state === 'blocked' ? (
-                    'Unblock'
-                  ) : (
-                    'Block'
-                  )}
-                </Button>
-              </div>
-            </div>
-          ))}
+            )
+          })}
           {items.length < total && (
             <button
               type="button"
               onClick={() => load(items.length)}
-              className="py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+              className="py-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
             >
               Show more ({(total - items.length).toLocaleString()} left)
             </button>
@@ -875,7 +893,7 @@ export function SeedImportAdmin({ variant = 'dialog', open: openProp = false, on
             </Button>
           </div>
 
-          <div className="flex flex-col overflow-hidden rounded-xl border border-border">
+          <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-card">
             {overview.sources.map((src) => {
               const capDirty = (caps[src.id] ?? '') !== (src.max_assets_override?.toString() ?? '')
               const capValue = caps[src.id]?.trim() ?? ''

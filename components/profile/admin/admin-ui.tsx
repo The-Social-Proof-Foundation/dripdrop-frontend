@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
-import { Check, Loader2, X } from 'lucide-react'
+import { useEffect, useState, type ReactNode, type SelectHTMLAttributes } from 'react'
+import { Check, ChevronDown, Loader2, X } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -188,5 +188,63 @@ export function AdminSurface({
       {children}
       {hud}
     </section>
+  )
+}
+
+/**
+ * A native select with the admin's own chevron: browsers draw theirs at different insets, which
+ * left the arrows misaligned from field to field.
+ */
+export function AdminSelect({
+  className,
+  wrapperClassName,
+  size = 'md',
+  children,
+  ...props
+}: Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> & { wrapperClassName?: string; size?: 'sm' | 'md' }) {
+  return (
+    <div className={cn('relative min-w-0', wrapperClassName)}>
+      <select
+        {...props}
+        className={cn(
+          'w-full appearance-none truncate rounded-lg border border-input bg-background pl-3 pr-9 text-foreground',
+          'transition-colors hover:bg-accent/50 focus:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+          'disabled:cursor-not-allowed disabled:opacity-50',
+          size === 'sm' ? 'h-8 text-xs' : 'h-9 text-sm',
+          className,
+        )}
+      >
+        {children}
+      </select>
+      <ChevronDown
+        className={cn(
+          'pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground',
+          size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4',
+        )}
+        aria-hidden
+      />
+    </div>
+  )
+}
+
+export type PillTone = 'neutral' | 'info' | 'good' | 'warn' | 'bad'
+
+const PILL_TONE: Record<PillTone, string> = {
+  neutral: 'bg-muted text-muted-foreground',
+  info: 'bg-sky-500/15 text-sky-600 dark:text-sky-400',
+  good: 'bg-[#34C759]/15 text-[#248A3D] dark:text-[#34C759]',
+  warn: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
+  bad: 'bg-destructive/15 text-destructive',
+}
+
+/** A small filled status label, one color per meaning across the admin. */
+export function StatePill({ tone, children, title }: { tone: PillTone; children: ReactNode; title?: string }) {
+  return (
+    <span
+      title={title}
+      className={cn('inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium', PILL_TONE[tone])}
+    >
+      {children}
+    </span>
   )
 }
