@@ -140,7 +140,7 @@ export function HeroIntro() {
 
   return (
     <div ref={root} className="invisible flex flex-col items-center">
-      <div className="mb-4 flex w-full flex-col items-center">
+      <div className="mb-[var(--hero-gap)] flex w-full flex-col items-center">
         <h1
           data-hero-title
           aria-label="The Most Fun Short-Form Social Video Economy"
@@ -230,7 +230,7 @@ export function HeroIntro() {
         </h1>
       </div>
 
-      <div data-hero-cta className="pointer-events-auto flex flex-col items-center gap-4 pb-10">
+      <div data-hero-cta className="pointer-events-auto flex flex-col items-center gap-4">
         <HomeWaitlistCta />
       </div>
     </div>

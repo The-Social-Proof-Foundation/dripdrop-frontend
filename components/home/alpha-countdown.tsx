@@ -47,7 +47,7 @@ export function AlphaCountdown() {
       style={{ display: 'inline-flex', alignItems: 'center', padding: '4px 18px 6px 14px' }}
     >
       <span aria-hidden>🚨</span>
-      <span className="text-muted-foreground" style={{ marginLeft: 10 }}>
+      <span className="text-foreground" style={{ marginLeft: 10 }}>
         TestFlight Dropping In:
       </span>
       <span className="font-semibold tabular-nums" style={{ marginLeft: 14 }}>

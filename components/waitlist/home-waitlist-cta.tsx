@@ -163,8 +163,8 @@ export function HomeWaitlistCta() {
       className="h-12 gap-2 rounded-full px-5 text-base font-semibold font-sans bg-primary text-primary-foreground shadow-lg transition-[transform,background-color] duration-150 ease-out hover:scale-[1.04] hover:bg-primary/90 active:scale-[0.96] motion-reduce:transform-none disabled:opacity-70"
     >
       <Link href={href}>
-        <Icon className="h-4 w-4" aria-hidden />
         {isLoading ? 'Join the Waitlist' : label}
+        <Icon className="h-4 w-4" aria-hidden />
       </Link>
     </Button>
   )

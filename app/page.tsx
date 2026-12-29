@@ -22,7 +22,7 @@ export default function Home() {
   return (
     <ScrollSmootherWrapper>
       {/* --spline-h: height of the Spline backdrop. --phone-h: height of the hero phones (they fade out at the bottom). */}
-      <main className="relative min-h-screen [--phone-h:min(46vh,520px)] [--spline-h:76vh] [--header-h:max(61.87vw,760px)]">
+      <main className="relative min-h-screen [--hero-gap:clamp(24px,6vh,72px)] [--phone-h:min(46vh,520px)] [--spline-h:76vh] [--header-h:max(61.87vw,760px)]">
         {/* Hero fills the first screen. Copy sits up top; the phones rest on the bottom edge. */}
         <div className="relative flex min-h-screen w-full flex-col overflow-x-clip">
           {/* <div className="pointer-events-none absolute inset-x-0 top-[12dvh] z-30 flex justify-center"> */}
@@ -70,7 +70,10 @@ export default function Home() {
 
           {/* Content under the cover (the text and button animate in; the phones don't) */}
           <div className="relative -mt-40 flex flex-1 flex-col pointer-events-none sm:-mt-52 md:-mt-64">
-            <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 text-center">
+            <div className="relative z-10 flex flex-1 flex-col items-center justify-end px-4 text-center">
+              <div className="mb-6 md:mb-8">
+                <AlphaCountdown />
+              </div>
               {/* Headline, subheader and CTA with the GSAP intro */}
               <HeroIntro />
             </div>
@@ -83,11 +86,7 @@ export default function Home() {
             className="pointer-events-none absolute inset-x-0 z-20 -translate-y-full"
             style={{ top: 'calc(100dvh - 2.5dvh)' }}
           >
-            <ScrollHint>
-              <div className="mt-1 flex justify-center">
-                <AlphaCountdown />
-              </div>
-            </ScrollHint>
+            <ScrollHint />
           </div>
         </div>
 

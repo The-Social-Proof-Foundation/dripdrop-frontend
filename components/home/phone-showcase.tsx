@@ -3,11 +3,20 @@
 import Image from 'next/image'
 import { cn } from '@/lib/utils'
 
+/** A light and dark capture of the same screen; each shows in its theme. */
+type Screen = { light: string; dark: string }
+
 /**
  * Screenshot slots, left to right. Drop app screenshots (iPhone portrait, ~1179×2556)
  * into /public and put their paths here; `null` draws an empty screen.
  */
-const SCREENS: (string | null)[] = [null, null, null, null, null]
+const SCREENS: (Screen | null)[] = [
+  null,
+  { light: '/screens/swap-light.webp', dark: '/screens/swap-dark.webp' },
+  null,
+  null,
+  null,
+]
 
 /** Stacked fan: offset from centre (% of phone width), scale, and turn. */
 const FAN = [
@@ -22,7 +31,7 @@ const FAN = [
 export function PhoneFan({ className }: { className?: string }) {
   return (
     <div
-      className={cn('relative mx-auto mt-[clamp(24px,6vh,72px)] h-[min(54vh,600px)] w-full', className)}
+      className={cn('relative mx-auto mt-[var(--hero-gap)] h-[min(54vh,600px)] w-full', className)}
       style={{
         maskImage: 'linear-gradient(to bottom, black 46%, transparent 78%)',
         WebkitMaskImage: 'linear-gradient(to bottom, black 46%, transparent 78%)',
@@ -59,14 +68,14 @@ function PhoneSilhouette({
   dimmed,
   scale,
 }: {
-  src: string | null
+  src: Screen | null
   index: number
   dimmed: boolean
   scale: number
 }) {
   const outer = `calc(18cqw / ${scale})`
-  const bezel = `calc(3.4cqw / ${scale})`
-  const screen = `calc(14.6cqw / ${scale})`
+  const bezel = `calc(2.6cqw / ${scale})`
+  const screen = `calc(15.4cqw / ${scale})`
   return (
     <div className="h-full w-full [container-type:size]">
       <div
@@ -83,7 +92,10 @@ function PhoneSilhouette({
         style={{ borderRadius: screen }}
       >
         {src ? (
-          <Image src={src} alt={`DripDrop screen ${index + 1}`} fill sizes="260px" className="object-cover" />
+          <>
+            <Image src={src.light} alt={`DripDrop screen ${index + 1}`} fill sizes="260px" className="object-cover dark:hidden" />
+            <Image src={src.dark} alt={`DripDrop screen ${index + 1}`} fill sizes="260px" className="hidden object-cover dark:block" />
+          </>
         ) : null}
         {/* Dynamic Island: 126×37pt on the 402×874pt 16 Pro display. */}
         <span aria-hidden className="absolute left-1/2 top-[1.5%] h-[4.2%] w-[31%] -translate-x-1/2 rounded-full bg-black" />
