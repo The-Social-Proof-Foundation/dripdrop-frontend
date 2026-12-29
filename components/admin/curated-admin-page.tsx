@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { ArrowLeft, Loader2, ShieldAlert } from 'lucide-react'
 
 import { CuratedCatalogAdmin, CuratedPagesAdmin, SeedImportAdmin } from '@/components/profile/admin/curated-admin'
+import { BeneficiaryVaultsAdmin } from '@/components/profile/admin/curated-vaults-admin'
 import { useMySocialAuth } from '@/hooks/useMySocialAuth'
 import { usePlatformStaff } from '@/hooks/usePlatformStaff'
 import { cn } from '@/lib/utils'
@@ -13,6 +14,7 @@ import { cn } from '@/lib/utils'
 const TABS = [
   { id: 'pages', label: 'Pages & campaign' },
   { id: 'catalog', label: 'Catalog' },
+  { id: 'vaults', label: 'Vaults' },
   { id: 'import', label: 'Seed import' },
 ] as const
 type TabId = (typeof TABS)[number]['id']
@@ -90,6 +92,7 @@ export function CuratedAdminPage() {
 
       {tab === 'pages' && <CuratedPagesAdmin variant="page" />}
       {tab === 'catalog' && <CuratedCatalogAdmin variant="page" />}
+      {tab === 'vaults' && <BeneficiaryVaultsAdmin />}
       {tab === 'import' && <SeedImportAdmin variant="page" />}
     </main>
   )

@@ -340,9 +340,6 @@ export function staffReopenWaitlist(): Promise<unknown> {
 export type CuratedPagesSettings = {
   dailyVideoLimit: number
   dailyAudioLimit: number
-  rampStartVideo: number
-  rampStartAudio: number
-  rampDays: number
   activePages: number
   campaignDays: number
   campaignStartedAt: string | null
@@ -361,9 +358,6 @@ export type CuratedPagesEditable = Partial<
     CuratedPagesSettings,
     | 'dailyVideoLimit'
     | 'dailyAudioLimit'
-    | 'rampStartVideo'
-    | 'rampStartAudio'
-    | 'rampDays'
     | 'activePages'
     | 'campaignDays'
     | 'maxClipSeconds'
@@ -374,7 +368,7 @@ export type CuratedPagesOverview = {
   settings: CuratedPagesSettings
   campaignDay: number
   today: {
-    limits: { video: number; audio: number; holding: boolean }
+    limits: { video: number; audio: number }
     videoStarted: number
     audioStarted: number
     spentMist: string

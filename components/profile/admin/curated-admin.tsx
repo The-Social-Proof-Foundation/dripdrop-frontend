@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { ChevronRight, ExternalLink, Loader2, Plus, Search, Trash2 } from 'lucide-react'
+import { ChevronRight, ExternalLink, ImageOff, Loader2, Music, Plus, Search, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -33,18 +33,36 @@ import {
   type SeedImportSettingsPatch,
 } from '@/lib/poc-admin'
 import { cn } from '@/lib/utils'
-import { AdminSelect, AdminSurface, StatePill, StatusLine, errorText, formatWhen, useHud, type PillTone } from './admin-ui'
+import {
+  AdminSelect,
+  AdminSurface,
+  StatePill,
+  StatusLine,
+  errorText,
+  formatWhen,
+  useHud,
+  type PillTone,
+} from './admin-ui'
 
 /**
  * Curated pages admin: campaign and pages, the works catalog, and PoC's seed import. Each renders
  * as a full section on /admin/curated (`variant="page"`) or as a dialog.
  */
 
-type AdminProps = { variant?: 'dialog' | 'page'; open?: boolean; onOpenChange?: (open: boolean) => void }
+type AdminProps = {
+  variant?: 'dialog' | 'page'
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}
 
 const MIST_PER_MYSO = 1_000_000_000
 
-const EMPTY_NEW_PAGE: { handle: string; displayName: string; bio: string; category: CuratedCategory } = {
+const EMPTY_NEW_PAGE: {
+  handle: string
+  displayName: string
+  bio: string
+  category: CuratedCategory
+} = {
   handle: '',
   displayName: '',
   bio: '',
@@ -52,12 +70,13 @@ const EMPTY_NEW_PAGE: { handle: string; displayName: string; bio: string; catego
 }
 
 /** Fields the dialog edits, in display order. Spend is shown in MYSO and sent in MIST. */
-const CURATED_FIELDS: Array<{ key: keyof CuratedPagesEditable; label: string; unit?: string }> = [
+const CURATED_FIELDS: Array<{
+  key: keyof CuratedPagesEditable
+  label: string
+  unit?: string
+}> = [
   { key: 'dailyVideoLimit', label: 'Videos per day' },
   { key: 'dailyAudioLimit', label: 'Audio per day' },
-  { key: 'rampStartVideo', label: 'Day-one videos' },
-  { key: 'rampStartAudio', label: 'Day-one audio' },
-  { key: 'rampDays', label: 'Ramp length', unit: 'days' },
   { key: 'activePages', label: 'Active pages' },
   { key: 'campaignDays', label: 'Campaign length', unit: 'days' },
   { key: 'maxClipSeconds', label: 'Longest clip', unit: 's' },
@@ -69,9 +88,6 @@ function curatedDraft(overview: CuratedPagesOverview): Record<string, string> {
   return {
     dailyVideoLimit: String(s.dailyVideoLimit),
     dailyAudioLimit: String(s.dailyAudioLimit),
-    rampStartVideo: String(s.rampStartVideo),
-    rampStartAudio: String(s.rampStartAudio),
-    rampDays: String(s.rampDays),
     activePages: String(s.activePages),
     campaignDays: String(s.campaignDays),
     maxClipSeconds: String(s.maxClipSeconds),
@@ -79,7 +95,8 @@ function curatedDraft(overview: CuratedPagesOverview): Record<string, string> {
   }
 }
 
-const formatMyso = (mist: string) => `${(Number(mist) / MIST_PER_MYSO).toLocaleString(undefined, { maximumFractionDigits: 2 })} MYSO`
+const formatMyso = (mist: string) =>
+  `${(Number(mist) / MIST_PER_MYSO).toLocaleString(undefined, { maximumFractionDigits: 2 })} MYSO`
 
 export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, onOpenChange = () => {} }: AdminProps) {
   const open = variant === 'page' || openProp
@@ -162,16 +179,20 @@ export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, 
   }
 
   const s = overview?.settings
-  const stats: [string, ReactNode][] = overview && s
-    ? [
-        ['Videos today', `${overview.today.videoStarted} of ${overview.today.limits.video}`],
-        ['Audio today', `${overview.today.audioStarted} of ${overview.today.limits.audio}`],
-        ['Campaign day', s.campaignStartedAt ? `${overview.campaignDay + 1} of ${s.campaignDays}` : 'Not started'],
-        ['Gas today', formatMyso(overview.today.spentMist)],
-        ['Published', `${overview.jobs['video:published'] ?? 0} videos · ${overview.jobs['audio:published'] ?? 0} audio`],
-        ['Failed (24h)', `${overview.health.recentFailed} of ${overview.health.recentFinished}`],
-      ]
-    : []
+  const stats: [string, ReactNode][] =
+    overview && s
+      ? [
+          ['Videos today', `${overview.today.videoStarted} of ${overview.today.limits.video}`],
+          ['Audio today', `${overview.today.audioStarted} of ${overview.today.limits.audio}`],
+          ['Campaign day', s.campaignStartedAt ? `${overview.campaignDay + 1} of ${s.campaignDays}` : 'Not started'],
+          ['Gas today', formatMyso(overview.today.spentMist)],
+          [
+            'Published',
+            `${overview.jobs['video:published'] ?? 0} videos · ${overview.jobs['audio:published'] ?? 0} audio`,
+          ],
+          ['Failed (24h)', `${overview.health.recentFailed} of ${overview.health.recentFinished}`],
+        ]
+      : []
 
   const pagesByCategory = overview
     ? CURATED_CATEGORIES.map((category) => ({
@@ -228,7 +249,7 @@ export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, 
       hud={hud.element}
       size="lg"
       title="Curated pages"
-      description="Themed pages repost open-licensed works from the Proof of Creativity registry, crediting each creator."
+      description="Themed pages repost open-licensed short videos from Wikimedia Commons and the Internet Archive, crediting each creator."
     >
       {error && <StatusLine tone="bad">{error}</StatusLine>}
       {!overview && !error && (
@@ -237,11 +258,16 @@ export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, 
         </div>
       )}
       {overview && s && pageCounts && (
-        <div className={cn('flex flex-col gap-5 [&>*]:shrink-0', variant === 'dialog' && 'max-h-[75vh] overflow-y-auto pr-1')}>
+        <div
+          className={cn(
+            'flex flex-col gap-5 [&>*]:shrink-0',
+            variant === 'dialog' && 'max-h-[75vh] overflow-y-auto pr-1',
+          )}
+        >
           <div className="flex flex-wrap items-center gap-3">
-            <StatePill tone={s.paused ? 'bad' : overview.today.limits.holding ? 'warn' : 'good'}>
+            <StatePill tone={s.paused ? 'bad' : 'good'}>
               <span className="h-1.5 w-1.5 rounded-full bg-current" />
-              {s.paused ? 'Paused' : overview.today.limits.holding ? 'Holding at day-one limits' : 'Running'}
+              {s.paused ? 'Paused' : 'Running'}
             </StatePill>
             <span className="text-xs text-muted-foreground">
               {s.campaignStartedAt ? `Day ${overview.campaignDay + 1} of ${s.campaignDays}` : 'Campaign not started'}
@@ -285,7 +311,12 @@ export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, 
                   {pageCounts.off ? ` · ${pageCounts.off} off` : ''}
                 </p>
               </div>
-              <Button size="sm" variant="outline" onClick={() => setShowAdd((v) => !v)} className="h-8 rounded-lg text-xs">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setShowAdd((v) => !v)}
+                className="h-8 rounded-lg text-xs"
+              >
                 <Plus className="mr-1 h-3.5 w-3.5" />
                 Add page
               </Button>
@@ -320,7 +351,12 @@ export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, 
                 />
                 <AdminSelect
                   value={newPage.category}
-                  onChange={(e) => setNewPage((p) => ({ ...p, category: e.target.value as CuratedCategory }))}
+                  onChange={(e) =>
+                    setNewPage((p) => ({
+                      ...p,
+                      category: e.target.value as CuratedCategory,
+                    }))
+                  }
                   aria-label="Theme"
                 >
                   {CURATED_CATEGORIES.map((c) => (
@@ -331,7 +367,9 @@ export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, 
                 </AdminSelect>
                 <Button
                   onClick={addPage}
-                  disabled={busy !== null || !newPage.handle.trim() || !newPage.displayName.trim() || !newPage.bio.trim()}
+                  disabled={
+                    busy !== null || !newPage.handle.trim() || !newPage.displayName.trim() || !newPage.bio.trim()
+                  }
                   className="h-9 rounded-lg"
                 >
                   {busyPage === 'new' ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Create page'}
@@ -341,7 +379,9 @@ export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, 
 
             {pagesByCategory.map(({ category, pages }) => (
               <div key={category} className="flex flex-col gap-1.5">
-                <p className="px-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{themeLabel(category)}</p>
+                <p className="px-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                  {themeLabel(category)}
+                </p>
                 <div className="grid gap-1.5 sm:grid-cols-2">
                   {pages.map((page) => {
                     const state = page.live
@@ -361,14 +401,19 @@ export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, 
                       >
                         <div className="flex items-center gap-2">
                           <span className={cn('h-2 w-2 shrink-0 rounded-full', state.dot)} />
-                          <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{page.displayName}</span>
+                          <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+                            {page.displayName}
+                          </span>
                           <Switch
                             checked={page.enabled}
                             disabled={busy !== null}
                             onCheckedChange={(active) =>
                               void pageAction(
                                 page.handle,
-                                () => staffUpdateCuratedPage(page.handle, { active }),
+                                () =>
+                                  staffUpdateCuratedPage(page.handle, {
+                                    active,
+                                  }),
                                 active ? 'Page on' : 'Page off',
                                 'Could not update the page',
                               )
@@ -379,7 +424,12 @@ export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, 
                         </div>
                         <div className="flex items-center gap-1.5 pl-4 text-xs text-muted-foreground">
                           {page.live ? (
-                            <a href={`/${page.handle}`} target="_blank" rel="noreferrer" className="hover:text-foreground hover:underline">
+                            <a
+                              href={`/${page.handle}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="hover:text-foreground hover:underline"
+                            >
                               @{page.handle}
                             </a>
                           ) : (
@@ -408,7 +458,11 @@ export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, 
                               className="ml-auto text-muted-foreground hover:text-destructive disabled:opacity-50"
                               aria-label={`Delete ${page.displayName}`}
                             >
-                              {busyPage === page.handle ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                              {busyPage === page.handle ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <Trash2 className="h-3.5 w-3.5" />
+                              )}
                             </button>
                           )}
                         </div>
@@ -450,7 +504,9 @@ export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, 
               className="flex items-center gap-1.5 self-start px-1 text-sm font-semibold text-foreground"
               aria-expanded={showLimits}
             >
-              <ChevronRight className={cn('h-4 w-4 text-muted-foreground transition-transform', showLimits && 'rotate-90')} />
+              <ChevronRight
+                className={cn('h-4 w-4 text-muted-foreground transition-transform', showLimits && 'rotate-90')}
+              />
               Limits and campaign
             </button>
             {showLimits && (
@@ -484,7 +540,6 @@ export function CuratedPagesAdmin({ variant = 'dialog', open: openProp = false, 
   )
 }
 
-
 const STATE_LABEL: Record<CuratedCatalogItem['state'], string> = {
   available: 'Not posted',
   queued: 'Posting',
@@ -501,14 +556,21 @@ const STATE_TONE: Record<CuratedCatalogItem['state'], PillTone> = {
   blocked: 'bad',
 }
 
-const MEDIA_LABEL: Record<string, string> = { video: 'Video', image: 'Picture', audio: 'Audio' }
+const MEDIA_LABEL: Record<string, string> = {
+  video: 'Video',
+  image: 'Picture',
+  audio: 'Audio',
+}
 
 function themeLabel(category: string): string {
   return category.charAt(0).toUpperCase() + category.slice(1)
 }
 
 /** The pages post video and audio only; a picture's old failed job means nothing now. */
-function catalogStatus(item: CuratedCatalogItem): { label: string; tone: PillTone } {
+function catalogStatus(item: CuratedCatalogItem): {
+  label: string
+  tone: PillTone
+} {
   if (item.mediaType === 'image' && item.state !== 'published' && item.state !== 'blocked') {
     return { label: 'Pictures aren’t posted', tone: 'neutral' }
   }
@@ -521,8 +583,43 @@ function catalogStatus(item: CuratedCatalogItem): { label: string; tone: PillTon
 
 const PAGE_SIZE = 25
 
+/** A still of the work: the picture itself, a video's opening frame, or a note for audio. */
+function CatalogPreview({ item }: { item: CuratedCatalogItem }) {
+  const [failed, setFailed] = useState(false)
+  const frame = 'h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-border bg-muted'
+  if (item.mediaType === 'audio' || failed) {
+    const Icon = item.mediaType === 'audio' ? Music : ImageOff
+    return (
+      <div className={cn(frame, 'flex items-center justify-center text-muted-foreground')}>
+        <Icon className="h-5 w-5" />
+      </div>
+    )
+  }
+  if (item.mediaType === 'video') {
+    return (
+      <video
+        // Seeking past 0 makes browsers paint a frame instead of a black box.
+        src={`${item.url}#t=1`}
+        preload="metadata"
+        muted
+        playsInline
+        onError={() => setFailed(true)}
+        className={cn(frame, 'object-cover')}
+      />
+    )
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- remote catalog media on many hosts
+    <img src={item.url} alt="" loading="lazy" onError={() => setFailed(true)} className={cn(frame, 'object-cover')} />
+  )
+}
+
 /** Browse the works the pages can post; block one, or move it to another page's theme. */
-export function CuratedCatalogAdmin({ variant = 'dialog', open: openProp = false, onOpenChange = () => {} }: AdminProps) {
+export function CuratedCatalogAdmin({
+  variant = 'dialog',
+  open: openProp = false,
+  onOpenChange = () => {},
+}: AdminProps) {
   const open = variant === 'page' || openProp
   const hud = useHud()
   const [query, setQuery] = useState('')
@@ -534,7 +631,6 @@ export function CuratedCatalogAdmin({ variant = 'dialog', open: openProp = false
   const [total, setTotal] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
-
   useEffect(() => {
     const id = window.setTimeout(() => setDebounced(query.trim()), 300)
     return () => window.clearTimeout(id)
@@ -543,7 +639,14 @@ export function CuratedCatalogAdmin({ variant = 'dialog', open: openProp = false
   const load = useCallback(
     (offset: number) => {
       setError(null)
-      fetchCuratedCatalog({ q: debounced, category, state, mediaType, limit: PAGE_SIZE, offset })
+      fetchCuratedCatalog({
+        q: debounced,
+        category,
+        state,
+        mediaType,
+        limit: PAGE_SIZE,
+        offset,
+      })
         .then((page) => {
           setTotal(page.total)
           setItems((prev) => (offset === 0 ? page.items : [...(prev ?? []), ...page.items]))
@@ -567,7 +670,9 @@ export function CuratedCatalogAdmin({ variant = 'dialog', open: openProp = false
     setBusyId(item.discoveryAssetId)
     try {
       await staffSetCatalogBlocked(item.discoveryAssetId, blocking)
-      replace(item.discoveryAssetId, { state: blocking ? 'blocked' : item.postId ? 'published' : 'available' })
+      replace(item.discoveryAssetId, {
+        state: blocking ? 'blocked' : item.postId ? 'published' : 'available',
+      })
     } catch (err) {
       hud.failure(blocking ? 'Could not block this work' : 'Could not unblock this work', errorText(err))
     } finally {
@@ -642,7 +747,12 @@ export function CuratedCatalogAdmin({ variant = 'dialog', open: openProp = false
         </div>
       )}
       {items && (
-        <div className={cn('flex flex-col overflow-hidden rounded-xl border border-border bg-card [&>*]:shrink-0', variant === 'dialog' && 'max-h-[60vh] overflow-y-auto')}>
+        <div
+          className={cn(
+            'flex flex-col overflow-hidden rounded-xl border border-border bg-card [&>*]:shrink-0',
+            variant === 'dialog' && 'max-h-[60vh] overflow-y-auto',
+          )}
+        >
           {items.length === 0 && <p className="px-3 py-6 text-center text-xs text-muted-foreground">No works match.</p>}
           {items.map((item) => {
             const status = catalogStatus(item)
@@ -654,31 +764,42 @@ export function CuratedCatalogAdmin({ variant = 'dialog', open: openProp = false
                 key={item.discoveryAssetId}
                 className="flex flex-col gap-2 border-b border-border px-4 py-3 last:border-b-0 sm:flex-row sm:items-center sm:gap-3"
               >
-                <div className="min-w-0 flex-1">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <a
-                      href={item.sourcePageUrl ?? item.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="group flex min-w-0 items-center gap-1 text-sm font-medium text-foreground"
-                    >
-                      <span className="truncate group-hover:underline">{item.title || 'Untitled'}</span>
-                      <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground" />
-                    </a>
-                    <StatePill tone={status.tone} title={item.lastError ?? undefined}>
-                      {status.label}
-                    </StatePill>
-                  </div>
-                  <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                    {[MEDIA_LABEL[item.mediaType] ?? item.mediaType, item.creatorName, item.license?.toUpperCase(), item.source]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </p>
-                  {showError && (
-                    <p className="mt-1 line-clamp-1 text-xs text-amber-700 dark:text-amber-400" title={item.lastError ?? undefined}>
-                      {item.lastError}
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <CatalogPreview item={item} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <a
+                        href={item.sourcePageUrl ?? item.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="group flex min-w-0 items-center gap-1 text-sm font-medium text-foreground"
+                      >
+                        <span className="truncate group-hover:underline">{item.title || 'Untitled'}</span>
+                        <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground" />
+                      </a>
+                      <StatePill tone={status.tone} title={item.lastError ?? undefined}>
+                        {status.label}
+                      </StatePill>
+                    </div>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                      {[
+                        MEDIA_LABEL[item.mediaType] ?? item.mediaType,
+                        item.creatorName,
+                        item.license?.toUpperCase(),
+                        item.source,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                     </p>
-                  )}
+                    {showError && (
+                      <p
+                        className="mt-1 line-clamp-1 text-xs text-amber-700 dark:text-amber-400"
+                        title={item.lastError ?? undefined}
+                      >
+                        {item.lastError}
+                      </p>
+                    )}
+                  </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                   {item.mediaType !== 'image' && (
@@ -728,7 +849,11 @@ export function CuratedCatalogAdmin({ variant = 'dialog', open: openProp = false
   )
 }
 
-const IMPORT_FIELDS: Array<{ key: keyof SeedImportSettingsPatch & string; label: string; percent?: boolean }> = [
+const IMPORT_FIELDS: Array<{
+  key: keyof SeedImportSettingsPatch & string
+  label: string
+  percent?: boolean
+}> = [
   { key: 'ramp_start', label: 'Day-one works' },
   { key: 'ramp_per_day', label: 'More per day' },
   { key: 'total_target', label: 'Total target' },
@@ -834,7 +959,12 @@ export function SeedImportAdmin({ variant = 'dialog', open: openProp = false, on
         </div>
       )}
       {overview && s && ramp && (
-        <div className={cn('flex flex-col gap-4 [&>*]:shrink-0', variant === 'dialog' && 'max-h-[75vh] overflow-y-auto pr-1')}>
+        <div
+          className={cn(
+            'flex flex-col gap-4 [&>*]:shrink-0',
+            variant === 'dialog' && 'max-h-[75vh] overflow-y-auto pr-1',
+          )}
+        >
           {s.paused ? (
             <StatusLine tone="bad">Paused: no sources are polled and nothing new is fingerprinted.</StatusLine>
           ) : ramp.holding ? (
@@ -875,18 +1005,35 @@ export function SeedImportAdmin({ variant = 'dialog', open: openProp = false, on
               onClick={() =>
                 void run(
                   'pause',
-                  () => updateSeedImport(wallet!, currentNetwork, { paused: !s.paused }),
+                  () =>
+                    updateSeedImport(wallet!, currentNetwork, {
+                      paused: !s.paused,
+                    }),
                   s.paused ? 'Import resumed' : 'Import paused',
                   'Could not update the import',
                 )
               }
               className="h-10 rounded-xl"
             >
-              {busy === 'pause' ? <Loader2 className="h-4 w-4 animate-spin" /> : s.paused ? 'Resume import' : 'Pause import'}
+              {busy === 'pause' ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : s.paused ? (
+                'Resume import'
+              ) : (
+                'Pause import'
+              )}
             </Button>
             <Button
               disabled={busy !== null || !dirty}
-              onClick={() => pending && void run('save', () => updateSeedImport(wallet!, currentNetwork, pending), 'Settings saved', 'Could not save settings')}
+              onClick={() =>
+                pending &&
+                void run(
+                  'save',
+                  () => updateSeedImport(wallet!, currentNetwork, pending),
+                  'Settings saved',
+                  'Could not save settings',
+                )
+              }
               className="h-10 rounded-xl"
             >
               {busy === 'save' ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save changes'}
@@ -914,7 +1061,10 @@ export function SeedImportAdmin({ variant = 'dialog', open: openProp = false, on
                       onCheckedChange={(enabled) =>
                         void run(
                           `src:${src.id}`,
-                          () => updateSeedSource(wallet!, currentNetwork, src.id, { enabled }),
+                          () =>
+                            updateSeedSource(wallet!, currentNetwork, src.id, {
+                              enabled,
+                            }),
                           enabled ? 'Source on' : 'Source off',
                           'Could not update the source',
                         )
@@ -938,7 +1088,10 @@ export function SeedImportAdmin({ variant = 'dialog', open: openProp = false, on
                       onClick={() =>
                         void run(
                           `cap:${src.id}`,
-                          () => updateSeedSource(wallet!, currentNetwork, src.id, { max_assets: capValue === '' ? null : Number(capValue) }),
+                          () =>
+                            updateSeedSource(wallet!, currentNetwork, src.id, {
+                              max_assets: capValue === '' ? null : Number(capValue),
+                            }),
                           capValue === '' ? 'Back to default cap' : 'Cap saved',
                           'Could not save the cap',
                         )
@@ -952,7 +1105,9 @@ export function SeedImportAdmin({ variant = 'dialog', open: openProp = false, on
               )
             })}
             {overview.sources.length === 0 && (
-              <p className="px-3 py-6 text-center text-xs text-muted-foreground">No seed sources have been polled yet.</p>
+              <p className="px-3 py-6 text-center text-xs text-muted-foreground">
+                No seed sources have been polled yet.
+              </p>
             )}
           </div>
         </div>
