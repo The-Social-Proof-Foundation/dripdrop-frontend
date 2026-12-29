@@ -81,17 +81,15 @@ export type SeedImportOverview = {
   network: string
   settings: {
     paused: boolean
-    ramp_start: number
-    ramp_per_day: number
-    total_target: number
     max_failure_rate: number
     updated_by: string | null
     updated_at: string | null
   }
   ramp: {
     admitted: number
-    cap_today: number
-    started_at: string | null
+    /** Seed fingerprint jobs waiting now; PoC tops this up to `queue_target`, with no daily limit. */
+    queued: number
+    queue_target: number
     recent_jobs: number
     recent_failed: number
     holding: boolean
@@ -117,7 +115,7 @@ export type SeedImportOverview = {
 }
 
 export type SeedImportSettingsPatch = Partial<
-  Pick<SeedImportOverview['settings'], 'paused' | 'ramp_start' | 'ramp_per_day' | 'total_target' | 'max_failure_rate'>
+  Pick<SeedImportOverview['settings'], 'paused' | 'max_failure_rate'>
 >
 
 export function fetchSeedImport(wallet: string, network: NetworkType): Promise<SeedImportOverview> {

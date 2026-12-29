@@ -854,23 +854,17 @@ const IMPORT_FIELDS: Array<{
   label: string
   percent?: boolean
 }> = [
-  { key: 'ramp_start', label: 'Day-one works' },
-  { key: 'ramp_per_day', label: 'More per day' },
-  { key: 'total_target', label: 'Total target' },
   { key: 'max_failure_rate', label: 'Hold above failure rate', percent: true },
 ]
 
 function importDraft(overview: SeedImportOverview): Record<string, string> {
   const s = overview.settings
   return {
-    ramp_start: String(s.ramp_start),
-    ramp_per_day: String(s.ramp_per_day),
-    total_target: String(s.total_target),
     max_failure_rate: String(Math.round(s.max_failure_rate * 100)),
   }
 }
 
-/** Proof of Creativity's seed import: the ramp, a pause, and each source's switch and cap. */
+/** Proof of Creativity's seed import (no daily limit): a pause, the failure hold, and each source's switch and cap. */
 export function SeedImportAdmin({ variant = 'dialog', open: openProp = false, onOpenChange = () => {} }: AdminProps) {
   const open = variant === 'page' || openProp
   const hud = useHud()
@@ -931,9 +925,8 @@ export function SeedImportAdmin({ variant = 'dialog', open: openProp = false, on
   const stats: [string, ReactNode][] =
     overview && s && ramp
       ? [
-          ['Fingerprinting', `${ramp.admitted.toLocaleString()} of ${ramp.cap_today.toLocaleString()} today`],
-          ['Target', s.total_target.toLocaleString()],
-          ['Started', ramp.started_at ? formatWhen(ramp.started_at) : 'Not yet'],
+          ['Fingerprinted', ramp.admitted.toLocaleString()],
+          ['In queue', ramp.queued.toLocaleString()],
           ['Failed (24h)', `${ramp.recent_failed} of ${ramp.recent_jobs}`],
           ['Reusable works', overview.registry.reusable.toLocaleString()],
           ['On chain', overview.registry.on_chain.toLocaleString()],
@@ -972,7 +965,7 @@ export function SeedImportAdmin({ variant = 'dialog', open: openProp = false, on
           ) : (
             <StatusLine tone="good">Running</StatusLine>
           )}
-          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {stats.map(([label, value]) => (
               <div key={label} className="flex flex-col gap-1 rounded-xl border border-border bg-card px-3 py-2.5">
                 <dt className="text-xs text-muted-foreground">{label}</dt>
