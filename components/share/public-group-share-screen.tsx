@@ -12,7 +12,7 @@ export function PublicGroupShareScreen({ group }: { group: PublicGroupShare | nu
   }
   const avatar = largeGroupImage(group.avatarUrl)
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center bg-black px-6 text-center text-white">
+    <main className="flex min-h-[100dvh] flex-col items-center justify-center bg-black px-6 text-center text-white">
       <OpenInAppTrigger href={group.deepLink} />
       {avatar ? (
         <img src={avatar} alt="" className="h-28 w-28 rounded-full object-cover ring-4 ring-white/10" />

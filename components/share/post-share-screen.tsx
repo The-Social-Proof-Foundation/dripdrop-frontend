@@ -74,9 +74,9 @@ export function PostShareScreen({ preview }: { preview: PostSharePreview | null 
 
   const href = preview.deepLink
   return (
-    <main className="relative min-h-dvh bg-black">
+    <main className="relative min-h-[100dvh] bg-black">
       {preview.image ? (
-        <img src={preview.image} alt="" className="h-dvh w-full object-cover" />
+        <img src={preview.image} alt="" className="h-[100dvh] w-full object-cover" />
       ) : null}
       <a
         href={href}

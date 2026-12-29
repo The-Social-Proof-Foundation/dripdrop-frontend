@@ -26,7 +26,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
       {showNav && <SiteNav />}
       {showFooter ? (
         // Short pages still put the footer at the bottom of the window; long ones push it down.
-        <div className="flex min-h-dvh flex-col">
+        <div className="flex min-h-[100dvh] flex-col">
           <div className="flex-1">{children}</div>
           <Footer />
         </div>
